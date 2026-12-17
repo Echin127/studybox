@@ -1,0 +1,223 @@
+{
+ "language": "java",
+ "version": 1,
+ "setup": "",
+ "functions": [
+  {
+   "id": "fjava01",
+   "name": "students (sample data)",
+   "category": "Sample data",
+   "syntax": "String[] names, String[] courses, double[] marks",
+   "desc": "The practice dataset used by the other entries: **12 students** with a course and a mark. Each column is an array, and the same position in every array is the same student. Open **View data** to see the whole table.",
+   "keywords": [
+    "students",
+    "dataset",
+    "parallel arrays"
+   ],
+   "examples": [
+    {
+     "code": "public class Main {\n    public static void main(String[] args) {\n        String[] names = {\"Aisha\", \"Ben\", \"Carla\", \"Dan\", \"Emi\", \"Finn\", \"Gita\", \"Hamish\", \"Isla\", \"Jonas\", \"Kira\", \"Leo\"};\n        String[] courses = {\"Computing\", \"Physics\", \"Computing\", \"Maths\", \"Physics\", \"Maths\", \"Computing\", \"Maths\", \"Physics\", \"Computing\", \"Maths\", \"Physics\"};\n        double[] marks = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n\n        for (int i = 0; i < names.length; i++) {\n            System.out.println(names[i] + \" \" + courses[i] + \" \" + marks[i]);\n        }\n    }\n}",
+     "note": "Print every student with their course and mark"
+    }
+   ]
+  },
+  {
+   "id": "fjava02",
+   "name": "for loop",
+   "category": "Loops",
+   "syntax": "for (int i = 0; i < n; i++) { ... }",
+   "desc": "Repeats a block a set number of times. Array positions start at 0, so loop while `i < array.length`, not `<=`.",
+   "keywords": [
+    "loop",
+    "repeat",
+    "average"
+   ],
+   "examples": [
+    {
+     "code": "public class Main {\n    public static void main(String[] args) {\n        double[] marks = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n\n        double total = 0;\n        for (int i = 0; i < marks.length; i++) {\n            total += marks[i];\n        }\n        System.out.println(total / marks.length);\n    }\n}",
+     "note": "Average mark"
+    }
+   ]
+  },
+  {
+   "id": "fjava03",
+   "name": "for each loop",
+   "category": "Loops",
+   "syntax": "for (type item : collection) { ... }",
+   "desc": "Goes through every item without using an index. Use a normal `for` loop when you need the position.",
+   "keywords": [
+    "loop",
+    "iterate",
+    "maximum"
+   ],
+   "examples": [
+    {
+     "code": "public class Main {\n    public static void main(String[] args) {\n        double[] marks = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n\n        double best = marks[0];\n        for (double m : marks) {\n            if (m > best) best = m;\n        }\n        System.out.println(best);\n    }\n}",
+     "note": "Highest mark"
+    }
+   ]
+  },
+  {
+   "id": "fjava04",
+   "name": "if / else if / else",
+   "category": "Control flow",
+   "syntax": "if (condition) { ... } else if (condition) { ... } else { ... }",
+   "desc": "Runs the first block whose condition is true. Put the strictest condition first.",
+   "keywords": [
+    "condition",
+    "branch",
+    "grade"
+   ],
+   "examples": [
+    {
+     "code": "public class Main {\n    public static void main(String[] args) {\n        double[] marks = {78.5, 64.0, 39.5};\n        for (double m : marks) {\n            if (m >= 80) System.out.println(m + \" HD\");\n            else if (m >= 70) System.out.println(m + \" D\");\n            else if (m >= 50) System.out.println(m + \" Pass\");\n            else System.out.println(m + \" Fail\");\n        }\n    }\n}",
+     "note": "Turn marks into grades"
+    }
+   ]
+  },
+  {
+   "id": "fjava05",
+   "name": "System.out.printf()",
+   "category": "Output",
+   "syntax": "System.out.printf(format, values...)",
+   "desc": "Prints formatted text. `%s` is text, `%d` a whole number, `%.1f` a decimal with 1 place and `%n` a new line. `%-8s` pads text to 8 characters.",
+   "keywords": [
+    "print",
+    "format",
+    "round"
+   ],
+   "examples": [
+    {
+     "code": "public class Main {\n    public static void main(String[] args) {\n        String[] names = {\"Aisha\", \"Ben\", \"Carla\"};\n        double[] marks = {78.5, 64.0, 91.0};\n        for (int i = 0; i < names.length; i++) {\n            System.out.printf(\"%-8s %5.1f%n\", names[i], marks[i]);\n        }\n    }\n}",
+     "note": "Line up a table"
+    }
+   ]
+  },
+  {
+   "id": "fjava06",
+   "name": ".equals()",
+   "category": "Strings",
+   "syntax": "text1.equals(text2)",
+   "desc": "Checks whether two strings hold the same characters. `==` checks whether they are the same object, so do not use it to compare text.",
+   "keywords": [
+    "compare",
+    "string",
+    "filter"
+   ],
+   "examples": [
+    {
+     "code": "public class Main {\n    public static void main(String[] args) {\n        String[] names = {\"Aisha\", \"Ben\", \"Carla\", \"Dan\", \"Emi\", \"Finn\", \"Gita\", \"Hamish\", \"Isla\", \"Jonas\", \"Kira\", \"Leo\"};\n        String[] courses = {\"Computing\", \"Physics\", \"Computing\", \"Maths\", \"Physics\", \"Maths\", \"Computing\", \"Maths\", \"Physics\", \"Computing\", \"Maths\", \"Physics\"};\n\n        for (int i = 0; i < names.length; i++) {\n            if (courses[i].equals(\"Maths\")) System.out.println(names[i]);\n        }\n    }\n}",
+     "note": "Students taking Maths"
+    }
+   ]
+  },
+  {
+   "id": "fjava07",
+   "name": "Arrays.sort()",
+   "category": "Arrays",
+   "syntax": "Arrays.sort(array)",
+   "desc": "Sorts an array from lowest to highest. It changes the original array. Needs `import java.util.Arrays;`.",
+   "keywords": [
+    "sort",
+    "order",
+    "median"
+   ],
+   "examples": [
+    {
+     "code": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        double[] marks = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n\n        Arrays.sort(marks);\n        System.out.println(Arrays.toString(marks));\n        int mid = marks.length / 2;\n        System.out.println((marks[mid - 1] + marks[mid]) / 2);\n    }\n}",
+     "note": "Sort the marks and find the median"
+    }
+   ]
+  },
+  {
+   "id": "fjava08",
+   "name": "ArrayList",
+   "category": "Collections",
+   "syntax": "List<Type> list = new ArrayList<>();",
+   "desc": "A list that can grow. Use `add`, `get(i)`, `remove` and `size()`. It holds objects, so use `Integer` and `Double` instead of `int` and `double`.",
+   "keywords": [
+    "list",
+    "dynamic array",
+    "append"
+   ],
+   "examples": [
+    {
+     "code": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        String[] names = {\"Aisha\", \"Ben\", \"Carla\", \"Dan\", \"Emi\", \"Finn\", \"Gita\", \"Hamish\", \"Isla\", \"Jonas\", \"Kira\", \"Leo\"};\n        double[] marks = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n\n        List<String> passed = new ArrayList<>();\n        for (int i = 0; i < names.length; i++) {\n            if (marks[i] >= 50) passed.add(names[i]);\n        }\n        System.out.println(passed.size() + \" passed: \" + passed);\n    }\n}",
+     "note": "Collect the students who passed"
+    }
+   ]
+  },
+  {
+   "id": "fjava09",
+   "name": "HashMap",
+   "category": "Collections",
+   "syntax": "Map<Key, Value> map = new HashMap<>();",
+   "desc": "Stores values by key. `getOrDefault(key, 0)` avoids a null when the key is not there yet. `TreeMap` works the same way but keeps its keys sorted.",
+   "keywords": [
+    "dictionary",
+    "count",
+    "group by"
+   ],
+   "examples": [
+    {
+     "code": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) {\n        String[] courses = {\"Computing\", \"Physics\", \"Computing\", \"Maths\", \"Physics\", \"Maths\", \"Computing\", \"Maths\", \"Physics\", \"Computing\", \"Maths\", \"Physics\"};\n\n        Map<String, Integer> counts = new HashMap<>();\n        for (String c : courses) {\n            counts.put(c, counts.getOrDefault(c, 0) + 1);\n        }\n        for (String c : counts.keySet()) {\n            System.out.println(c + \": \" + counts.get(c));\n        }\n    }\n}",
+     "note": "Count students in each course"
+    }
+   ]
+  },
+  {
+   "id": "fjava10",
+   "name": "Methods",
+   "category": "Methods and classes",
+   "syntax": "static returnType name(type parameter) { ... }",
+   "desc": "A named block of code you can reuse. `static` lets `main` call it without creating an object. Use `void` when nothing is returned.",
+   "keywords": [
+    "function",
+    "return",
+    "parameter"
+   ],
+   "examples": [
+    {
+     "code": "public class Main {\n    static double average(double[] values) {\n        double total = 0;\n        for (double v : values) total += v;\n        return total / values.length;\n    }\n\n    public static void main(String[] args) {\n        double[] marks = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n        System.out.println(average(marks));\n    }\n}",
+     "note": "A method that averages an array"
+    }
+   ]
+  },
+  {
+   "id": "fjava11",
+   "name": "Classes",
+   "category": "Methods and classes",
+   "syntax": "class Name { fields; Name(...) { ... } methods }",
+   "desc": "Groups data with the methods that use it. The constructor has the same name as the class and runs when you call `new`.",
+   "keywords": [
+    "object",
+    "constructor",
+    "this"
+   ],
+   "examples": [
+    {
+     "code": "public class Main {\n    static class Student {\n        String name;\n        double mark;\n\n        Student(String name, double mark) {\n            this.name = name;\n            this.mark = mark;\n        }\n\n        boolean passed() {\n            return mark >= 50;\n        }\n    }\n\n    public static void main(String[] args) {\n        Student s = new Student(\"Aisha\", 78.5);\n        System.out.println(s.name + \" passed: \" + s.passed());\n    }\n}",
+     "note": "A Student class"
+    }
+   ]
+  },
+  {
+   "id": "fjava12",
+   "name": "try / catch",
+   "category": "Errors",
+   "syntax": "try { ... } catch (ExceptionType e) { ... }",
+   "desc": "Handles an error instead of letting it stop the program. Catch the specific exception you expect.",
+   "keywords": [
+    "exception",
+    "error",
+    "parse"
+   ],
+   "examples": [
+    {
+     "code": "public class Main {\n    public static void main(String[] args) {\n        String[] typed = {\"78.5\", \"absent\", \"91\"};\n        for (String t : typed) {\n            try {\n                System.out.println(Double.parseDouble(t));\n            } catch (NumberFormatException e) {\n                System.out.println(\"Not a number: \" + t);\n            }\n        }\n    }\n}",
+     "note": "Skip a mark that is not a number"
+    }
+   ]
+  }
+ ]
+}

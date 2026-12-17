@@ -1,0 +1,302 @@
+{
+ "language": "sql",
+ "version": 1,
+ "setup": "",
+ "functions": [
+  {
+   "id": "fsql01",
+   "name": "SELECT ... FROM",
+   "category": "Basics",
+   "syntax": "SELECT column1, column2 FROM table;",
+   "desc": "Chooses which columns to show. `*` means every column. Every query in this dictionary runs on the practice **customers** and **orders** tables.",
+   "keywords": [
+    "select",
+    "columns",
+    "all rows"
+   ],
+   "examples": [
+    {
+     "code": "SELECT * FROM customers;\n\nSELECT name, city FROM customers;",
+     "note": "Every customer, then just two columns"
+    }
+   ]
+  },
+  {
+   "id": "fsql02",
+   "name": "WHERE",
+   "category": "Filtering",
+   "syntax": "SELECT ... FROM table WHERE condition;",
+   "desc": "Keeps only the rows where the condition is true. Combine conditions with `AND` and `OR`, and put text in single quotes.",
+   "keywords": [
+    "filter",
+    "condition",
+    "and",
+    "or"
+   ],
+   "examples": [
+    {
+     "code": "SELECT name, salary\nFROM customers\nWHERE city = 'Perth' AND salary > 70000;",
+     "note": "Customers in Perth earning over 70,000"
+    }
+   ]
+  },
+  {
+   "id": "fsql03",
+   "name": "IN, BETWEEN and LIKE",
+   "category": "Filtering",
+   "syntax": "WHERE col IN (a, b)  |  WHERE col BETWEEN x AND y  |  WHERE col LIKE 'A%'",
+   "desc": "`IN` matches any value in a list, `BETWEEN` includes both ends, and `LIKE` matches patterns: `%` is any run of characters and `_` is exactly one.",
+   "keywords": [
+    "list",
+    "range",
+    "pattern",
+    "wildcard"
+   ],
+   "examples": [
+    {
+     "code": "SELECT name, city FROM customers WHERE city IN ('Sydney', 'Melbourne');\n\nSELECT * FROM orders WHERE order_date BETWEEN '2024-03-01' AND '2024-05-31';\n\nSELECT name FROM customers WHERE name LIKE '%e%';",
+     "note": "Three ways to narrow the rows"
+    }
+   ]
+  },
+  {
+   "id": "fsql04",
+   "name": "ORDER BY and LIMIT",
+   "category": "Sorting",
+   "syntax": "SELECT ... ORDER BY column [ASC | DESC] LIMIT n;",
+   "desc": "Sorts the result, smallest first unless you add `DESC`. `LIMIT` keeps only the first few rows, which is how you find a \"top 3\".",
+   "keywords": [
+    "sort",
+    "top",
+    "highest",
+    "first"
+   ],
+   "examples": [
+    {
+     "code": "SELECT name, salary\nFROM customers\nORDER BY salary DESC\nLIMIT 3;",
+     "note": "The three highest salaries"
+    }
+   ]
+  },
+  {
+   "id": "fsql05",
+   "name": "DISTINCT",
+   "category": "Sorting",
+   "syntax": "SELECT DISTINCT column FROM table;",
+   "desc": "Removes repeated rows from the result.",
+   "keywords": [
+    "unique",
+    "duplicates"
+   ],
+   "examples": [
+    {
+     "code": "SELECT DISTINCT city FROM customers ORDER BY city;",
+     "note": "Each city once"
+    }
+   ]
+  },
+  {
+   "id": "fsql06",
+   "name": "COUNT, SUM, AVG, MIN, MAX",
+   "category": "Grouping",
+   "syntax": "SELECT COUNT(*), AVG(column) FROM table;",
+   "desc": "Aggregate functions turn many rows into one value. `COUNT(*)` counts rows, and `COUNT(column)` skips empty values.",
+   "keywords": [
+    "aggregate",
+    "total",
+    "average",
+    "count"
+   ],
+   "examples": [
+    {
+     "code": "SELECT COUNT(*) AS customers,\n       AVG(salary) AS average,\n       MIN(salary) AS lowest,\n       MAX(salary) AS highest\nFROM customers;",
+     "note": "Summary of all salaries"
+    }
+   ]
+  },
+  {
+   "id": "fsql07",
+   "name": "GROUP BY",
+   "category": "Grouping",
+   "syntax": "SELECT column, COUNT(*) FROM table GROUP BY column;",
+   "desc": "Splits the rows into groups and runs the aggregate once per group. Every column you select must be grouped or inside an aggregate.",
+   "keywords": [
+    "group",
+    "per",
+    "each",
+    "summarise"
+   ],
+   "examples": [
+    {
+     "code": "SELECT city, COUNT(*) AS customers, ROUND(AVG(salary)) AS avg_salary\nFROM customers\nGROUP BY city\nORDER BY customers DESC;",
+     "note": "Customers and average salary per city"
+    }
+   ]
+  },
+  {
+   "id": "fsql08",
+   "name": "HAVING",
+   "category": "Grouping",
+   "syntax": "SELECT ... GROUP BY column HAVING condition;",
+   "desc": "Filters groups after they are made. Use `WHERE` for single rows and `HAVING` for conditions on an aggregate.",
+   "keywords": [
+    "filter groups",
+    "aggregate condition"
+   ],
+   "examples": [
+    {
+     "code": "SELECT city, COUNT(*) AS customers\nFROM customers\nGROUP BY city\nHAVING COUNT(*) > 1;",
+     "note": "Cities with more than one customer"
+    }
+   ]
+  },
+  {
+   "id": "fsql09",
+   "name": "INNER JOIN",
+   "category": "Joins",
+   "syntax": "SELECT ... FROM a JOIN b ON a.key = b.key;",
+   "desc": "Combines rows from two tables where the key matches. Rows with no match in the other table are left out. Short table names (aliases) keep the query readable.",
+   "keywords": [
+    "join",
+    "combine",
+    "match",
+    "foreign key"
+   ],
+   "examples": [
+    {
+     "code": "SELECT o.order_id, c.name, o.item, o.quantity\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nORDER BY o.order_id;",
+     "note": "Each order with the customer who placed it"
+    }
+   ]
+  },
+  {
+   "id": "fsql10",
+   "name": "LEFT JOIN",
+   "category": "Joins",
+   "syntax": "SELECT ... FROM a LEFT JOIN b ON a.key = b.key;",
+   "desc": "Keeps every row of the left table, with empty (NULL) values where the right table has no match. Useful for finding things that are missing.",
+   "keywords": [
+    "outer join",
+    "missing",
+    "null",
+    "no match"
+   ],
+   "examples": [
+    {
+     "code": "SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE o.order_id IS NULL;",
+     "note": "Customers who have never ordered"
+    }
+   ]
+  },
+  {
+   "id": "fsql11",
+   "name": "Joins with GROUP BY",
+   "category": "Joins",
+   "syntax": "SELECT a.col, SUM(...) FROM a JOIN b ON ... GROUP BY a.col;",
+   "desc": "Join first, then group, to total one table by something in the other.",
+   "keywords": [
+    "total per customer",
+    "revenue"
+   ],
+   "examples": [
+    {
+     "code": "SELECT c.name, ROUND(SUM(o.quantity * o.price), 2) AS spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.name\nORDER BY spent DESC;",
+     "note": "How much each customer has spent"
+    }
+   ]
+  },
+  {
+   "id": "fsql12",
+   "name": "CASE",
+   "category": "Expressions",
+   "syntax": "CASE WHEN condition THEN value ... ELSE value END",
+   "desc": "Gives a different value depending on a condition, like if/else inside a query.",
+   "keywords": [
+    "if",
+    "condition",
+    "category",
+    "band"
+   ],
+   "examples": [
+    {
+     "code": "SELECT name, salary,\n       CASE WHEN salary >= 90000 THEN 'High'\n            WHEN salary >= 70000 THEN 'Medium'\n            ELSE 'Low' END AS band\nFROM customers;",
+     "note": "Put salaries into bands"
+    }
+   ]
+  },
+  {
+   "id": "fsql13",
+   "name": "Subqueries",
+   "category": "Expressions",
+   "syntax": "SELECT ... WHERE column > (SELECT ...);",
+   "desc": "A query inside another query. The inner one runs first and its result is used by the outer one.",
+   "keywords": [
+    "nested",
+    "inner query",
+    "above average"
+   ],
+   "examples": [
+    {
+     "code": "SELECT name, salary\nFROM customers\nWHERE salary > (SELECT AVG(salary) FROM customers);",
+     "note": "Customers earning more than the average"
+    }
+   ]
+  },
+  {
+   "id": "fsql14",
+   "name": "Dates with strftime",
+   "category": "Expressions",
+   "syntax": "strftime('%Y-%m', date_column)",
+   "desc": "SQLite stores these dates as text like `2024-03-05`. `strftime` pulls out parts: `%Y` year, `%m` month and `%d` day.",
+   "keywords": [
+    "date",
+    "month",
+    "year",
+    "time"
+   ],
+   "examples": [
+    {
+     "code": "SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS orders\nFROM orders\nGROUP BY month\nORDER BY month;",
+     "note": "Orders per month"
+    }
+   ]
+  },
+  {
+   "id": "fsql15",
+   "name": "CREATE TABLE and INSERT",
+   "category": "Changing data",
+   "syntax": "CREATE TABLE name (column TYPE, ...);\nINSERT INTO name (columns) VALUES (...);",
+   "desc": "Makes a new table and adds rows to it. Each run starts with fresh practice tables, so nothing you make here is kept. Put tables you want every example to see in **Setup**.",
+   "keywords": [
+    "create",
+    "insert",
+    "new table",
+    "add rows"
+   ],
+   "examples": [
+    {
+     "code": "CREATE TABLE products (\n  name  TEXT PRIMARY KEY,\n  price REAL\n);\nINSERT INTO products (name, price) VALUES ('Notebook', 4.50), ('Pen', 1.20);\nSELECT * FROM products;",
+     "note": "A small table of products"
+    }
+   ]
+  },
+  {
+   "id": "fsql16",
+   "name": "UPDATE and DELETE",
+   "category": "Changing data",
+   "syntax": "UPDATE table SET column = value WHERE condition;\nDELETE FROM table WHERE condition;",
+   "desc": "Changes or removes existing rows. Always add a `WHERE`, or every row is changed. It is safe to try here, because each run starts with fresh tables.",
+   "keywords": [
+    "change",
+    "remove",
+    "edit rows"
+   ],
+   "examples": [
+    {
+     "code": "UPDATE customers SET salary = salary * 1.05 WHERE city = 'Perth';\nDELETE FROM orders WHERE customer_id = 8;\nDELETE FROM customers WHERE customer_id = 8;\nSELECT name, city, salary FROM customers;",
+     "note": "Give Perth customers a raise, then remove one customer"
+    }
+   ]
+  }
+ ]
+}

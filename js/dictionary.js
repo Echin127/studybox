@@ -1,0 +1,333 @@
+/* One dictionary: the category list, search, entries and running examples. */
+import { $, $$, esc, uid, plural, toast, cleanEntry, RUNNABLE, HAS_SETUP } from './util.js';
+import { state, getDict, saveDict, saveEntries, deleteEntry, flush } from './store.js';
+import { search, relatedGaps } from './search.js';
+import { renderMarkdown, typesetMath } from './markdown.js';
+import { sessions, SAMPLE_FILES } from './runtimes.js';
+import { showData } from './datasets.js';
+import { settings, onSettings, openSettings } from './settings.js';
+import { icon, openDialog, openMenu, confirmDialog, codeKeys, autosize, download, pickFiles } from './ui.js';
+
+onSettings(() => { if (dict && query) drawSide(); });
+const collapsed = {};         // dictionary id -> Set of closed categories
+let dict = null, entryId = null, query = '', shown = '';
+
+export function renderDictionary(view, id, wanted) {
+  const changed = dict?.id !== id || !$('.split', view);
+  dict = getDict(id);
+  if (changed) { query = ''; shown = ''; drawFrame(view); }
+  const small = matchMedia('(max-width: 760px)').matches;
+  entryId = dict.entries.some(e => e.id === wanted) ? wanted : null;
+  $('.split', view).classList.toggle('show-entry', !!entryId);
+  if (!entryId && !small) entryId = byCategory()[0]?.[1][0].id || null;
+  $('.bar h1', view).textContent = dict.title;
+  $('.split', view).style.setProperty('--dict-color', dict.color);
+  drawSide();
+  drawEntry();
+}
+export function leaveDictionary() { dict = null; }
+
+function byCategory() {
+  const map = new Map();
+  dict.entries.forEach(e => { if (!map.has(e.category)) map.set(e.category, []); map.get(e.category).push(e); });
+  return [...map].sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([c, list]) => [c, list.sort((a, b) => a.name.localeCompare(b.name))]);
+}
+
+function drawFrame(view) {
+  const run = RUNNABLE.has(dict.language);
+  view.innerHTML = `<header class="bar">
+      <div class="bar-title"><a class="back" href="#/guides" aria-label="Back to Programming Guides">${icon('back')}</a><h1></h1></div>
+      <input class="input search" type="search" placeholder="Search by name or by what it does" aria-label="Search entries" autocomplete="off" spellcheck="false">
+      <button class="btn btn-primary" data-b="new">New entry</button>
+      <span class="spacer"></span>
+      <span class="save" role="status"></span>
+      ${HAS_SETUP.has(dict.language) ? '<button class="btn btn-secondary extra" data-b="setup">Setup</button>' : ''}
+      ${SAMPLE_FILES[dict.language] ? '<button class="btn btn-secondary extra" data-b="data">Add files</button>' : ''}
+      <button class="btn btn-secondary extra" data-b="import">Import</button><button class="btn btn-secondary extra" data-b="export">Export</button>
+      <button class="btn btn-secondary extra" data-b="view">View data</button>
+      <button class="btn btn-secondary only-small" data-b="more" aria-haspopup="true" aria-label="More actions">${icon('more')}More</button>
+      <button class="btn btn-ghost icon-btn" data-b="settings" aria-label="Settings" title="Settings">${icon('gear')}</button>
+    </header>
+    <div class="split"><nav class="side" aria-label="Entries"></nav><main class="main"></main></div>`;
+  const on = (b, fn) => { const el = $(`[data-b=${b}]`, view); if (el) el.onclick = () => fn(el); };
+  on('new', () => editEntry());
+  on('setup', editSetup);
+  on('settings', openSettings);
+  on('data', editData);
+  on('view', async () => { const d = dict, s = sessions[d.language]; showData(d.language, s ? await s.files() : []); });
+  on('import', importEntries);
+  on('export', () => exportDict(dict));
+  // On phones the buttons above are hidden and offered from one menu instead.
+  on('more', el => openMenu(el, $$('.bar .extra', view).map(b => [b.textContent, () => b.click()])));
+  const s = $('.search', view);
+  s.oninput = () => { query = s.value.trim(); drawSide(); if (query) $('.split').classList.remove('show-entry'); };
+  s.onkeydown = e => {
+    if (e.key === 'Enter') { const first = $('.side .item'); if (query && first) location.hash = first.getAttribute('href'); }
+    if (e.key === 'Escape') { s.value = ''; query = ''; drawSide(); }
+  };
+  $('.side', view).onclick = e => {
+    const tog = e.target.closest('[data-cat]'), ren = e.target.closest('[data-rename]'), all = e.target.closest('[data-all]');
+    const shut = collapsed[dict.id] ??= new Set();
+    if (tog) { const c = tog.dataset.cat; if (!shut.delete(c)) shut.add(c); drawSide(); $$('.side [data-cat]').find(b => b.dataset.cat === c)?.focus(); }
+    if (ren) renameCategory(ren.dataset.rename);
+    if (all) { const cats = byCategory().map(x => x[0]); if (shut.size) shut.clear(); else cats.forEach(c => shut.add(c)); drawSide(); }
+  };
+  drawSave();
+}
+
+export function drawSave() {
+  const el = $('.save');
+  if (!el) return;
+  el.classList.toggle('error', state.save === 'error');
+  if (state.save === 'error') {
+    el.textContent = state.user ? `Not saved: ${state.saveError} ` : state.saveError;
+    if (state.user) {
+      const b = document.createElement('button');
+      b.className = 'btn btn-secondary'; b.textContent = 'Retry'; b.onclick = () => flush();
+      el.append(b);
+    }
+  } else el.textContent = state.save === 'saving' ? 'Saving…' : state.user ? 'Saved' : 'Saved in this browser';
+}
+
+function drawSide() {
+  const side = $('.side');
+  if (!dict.entries.length) { side.innerHTML = '<div class="side-empty">No entries yet.</div>'; return; }
+  const link = (e, sub = '') => `<a class="item" href="#/d/${dict.id}/${e.id}" title="${esc(e.name)}"${e.id === entryId ? ' aria-current="true"' : ''}>${esc(e.name)}${sub}</a>`;
+  if (query) {
+    const found = search(dict.entries, query, dict.language, settings.searchDesc);
+    side.innerHTML = found.length ? `<div class="results">${found.map(e => link(e, `<small>${esc(e.category)}</small>`)).join('')}</div>`
+      : `<div class="side-empty">Nothing matches “${esc(query)}”.</div>`;
+    return;
+  }
+  const shut = collapsed[dict.id] || new Set();
+  side.innerHTML = byCategory().map(([c, list]) => `<div class="cat">
+      <button class="cat-toggle" data-cat="${esc(c)}" aria-expanded="${!shut.has(c)}">${icon('down')}<span>${esc(c)}</span><span class="n">${list.length}</span></button>
+      <button class="cat-rename" data-rename="${esc(c)}" aria-label="Rename ${esc(c)}">${icon('pen')}</button></div>
+      ${shut.has(c) ? '' : list.map(e => link(e)).join('')}`).join('')
+    + `<div class="side-foot"><button class="btn btn-ghost" data-all>${shut.size ? 'Expand all' : 'Collapse all'}</button></div>`;
+}
+
+function drawEntry() {
+  const main = $('.main'), e = dict.entries.find(x => x.id === entryId);
+  // Saving something else must not wipe code being edited or output on screen.
+  const stamp = e ? JSON.stringify([dict.id, dict.language, e, relatedGaps(e, dict.entries, dict.language)]) : 'none' + dict.id + dict.entries.length;
+  if (stamp === shown) return;
+  shown = stamp;
+  if (!e) {
+    main.innerHTML = dict.entries.length ? '' : `<div class="message"><h2>No entries yet</h2>
+      <p>Add the first one yourself, or press Import to load a JSON file.</p>
+      <button class="btn btn-primary">New entry</button></div>`;
+    const b = $('button', main); if (b) b.onclick = () => editEntry();
+    return;
+  }
+  const run = RUNNABLE.has(dict.language), gaps = relatedGaps(e, dict.entries, dict.language);
+  main.innerHTML = `<article class="entry">
+    <div class="entry-head"><div>
+        <a class="btn btn-ghost only-small" href="#/d/${dict.id}">${icon('back')}All entries</a>
+        <h2 class="entry-name">${esc(e.name)}</h2>
+        <div class="tags"><span class="tag tag-cat">${esc(e.category)}</span>${e.keywords.map(k => `<span class="tag">${esc(k)}</span>`).join('')}</div></div>
+      <button class="btn btn-secondary" data-edit>Edit</button></div>
+    ${e.syntax ? `<section><h3>Syntax</h3><pre class="syntax">${esc(e.syntax)}</pre></section>` : ''}
+    ${e.desc ? `<section><h3>Description</h3><div class="desc">${renderMarkdown(e.desc)}</div></section>` : ''}
+    <section><h3>Examples</h3>${e.examples.map((x, i) => `<div class="example">
+        ${x.note ? `<div class="note">${esc(x.note)}</div>` : ''}
+        <textarea spellcheck="false" aria-label="Example ${i + 1} code">${esc(x.code)}</textarea>
+        <div class="example-bar">${run ? '<button class="btn btn-primary" data-run>Run</button>' : ''}
+          <button class="btn btn-secondary" data-copy>Copy</button>
+          <button class="btn btn-secondary" data-keep hidden>Save changes</button>
+          ${run ? '<span class="hint">Ctrl+Enter to run</span>' : ''}</div>
+        <div class="output" aria-live="polite" hidden><pre></pre><div class="plots"></div></div>
+      </div>`).join('') || '<p class="hint">No examples yet. Press Edit to add one.</p>'}</section>
+    ${gaps.length ? `<section><h3>Related functions you have not added</h3><div class="tags">${gaps.map(g => `<button class="tag" data-gap="${esc(g)}">${esc(g)}</button>`).join('')}</div></section>` : ''}
+  </article>`;
+  main.scrollTop = 0;
+  typesetMath(main);
+  $('[data-edit]', main).onclick = () => editEntry(e);
+  $$('[data-gap]', main).forEach(b => { b.onclick = () => editEntry(null, b.dataset.gap); });
+  $$('.example', main).forEach((box, i) => wireExample(box, e, i));
+}
+
+function wireExample(box, e, i) {
+  const ta = $('textarea', box), keep = $('[data-keep]', box), btn = $('[data-run]', box);
+  const run = btn && (() => runInto(btn, $('.output', box), ta.value, false));
+  autosize(ta);
+  ta.oninput = () => { autosize(ta); keep.hidden = ta.value === e.examples[i].code; };
+  codeKeys(ta, run);
+  if (btn) btn.onclick = run;
+  $('[data-copy]', box).onclick = () => navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => toast('This browser blocked copying'));
+  keep.onclick = () => {
+    e.examples[i].code = ta.value; e.updatedAt = Date.now();
+    keep.hidden = true;
+    shown = JSON.stringify([dict.id, dict.language, e, relatedGaps(e, dict.entries, dict.language)]);
+    saveEntries(dict.id, [e]);
+    toast('Example saved');
+  };
+}
+
+/* Runs code and paints the result. While it runs, the button becomes Stop. */
+async function runInto(btn, out, code, isSetup) {
+  const s = sessions[dict.language];
+  if (btn.dataset.busy) { s.stop(); return; }
+  const label = btn.textContent, pre = $('pre', out), plots = $('.plots', out);
+  btn.dataset.busy = '1'; btn.textContent = 'Stop';
+  out.hidden = false; pre.className = 'wrap'; pre.textContent = 'Running…'; plots.replaceChildren();
+  const res = await s.run(code, dict.setup, isSetup);
+  delete btn.dataset.busy; btn.textContent = label;
+  pre.className = res.failed ? 'wrap' : '';
+  pre.replaceChildren(...res.blocks.flatMap((b, i) => {
+    const el = document.createElement('span');
+    el.className = b.type; el.textContent = b.text;
+    return i ? ['\n', el] : [el];
+  }));
+  if (!res.blocks.length && !res.images.length) { pre.className = 'wrap'; pre.textContent = 'Finished with nothing to print.'; }
+  plots.replaceChildren(...res.images.map(img => {
+    if (typeof img === 'string') { const el = new Image(); el.alt = 'Plot'; el.src = 'data:image/png;base64,' + img; return el; }
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Plot');
+    c.getContext('2d').drawImage(img, 0, 0); img.close?.();
+    return c;
+  }));
+}
+
+/* ---------------------------------------------------------------- dialogs */
+function editEntry(e, name = '') {
+  let examples = (e?.examples.length ? e.examples : [{ code: '', note: '' }]).map(x => ({ ...x }));
+  const d = dict;
+  const field = (id, label, control) => `<div class="field"><label for="${id}">${label}</label>${control}</div>`;
+  const dlg = openDialog({
+    title: e ? 'Edit entry' : 'New entry', wide: true, submit: 'Save',
+    footer: e ? '<button type="button" class="btn btn-secondary danger" data-del>Delete</button>' : '',
+    html: field('e-name', 'Name, as you would type it', `<input class="input" id="e-name" name="name" maxlength="200" autocomplete="off" spellcheck="false" value="${esc(e?.name || name)}">`)
+      + field('e-cat', 'Category', `<input class="input" id="e-cat" name="category" maxlength="100" list="e-cats" autocomplete="off" value="${esc(e?.category || '')}">
+          <datalist id="e-cats">${byCategory().map(([c]) => `<option value="${esc(c)}">`).join('')}</datalist>`)
+      + field('e-syn', 'Syntax', `<textarea class="input code" id="e-syn" name="syntax" rows="2" maxlength="5000" spellcheck="false">${esc(e?.syntax || '')}</textarea>`)
+      + field('e-desc', 'Description', `<textarea class="input" id="e-desc" name="desc" rows="4" maxlength="20000">${esc(e?.desc || '')}</textarea>`)
+      + field('e-kw', 'Keywords, separated by commas', `<input class="input" id="e-kw" name="keywords" autocomplete="off" placeholder="e.g. average, central tendency" value="${esc((e?.keywords || []).join(', '))}">`)
+      + '<div class="field"><span class="label">Examples</span><div data-exs></div><button type="button" class="btn btn-secondary" data-add>Add example</button></div>',
+    onSubmit(form) {
+      const f = form.elements, nm = f.name.value.trim();
+      if (!nm) { f.name.focus(); return 'A name is required.'; }
+      if (!getDict(d.id)) return 'This dictionary no longer exists.';
+      const now = Date.now();
+      const next = cleanEntry({
+        id: e?.id || uid(), createdAt: e?.createdAt || now, updatedAt: now, name: nm,
+        category: f.category.value.trim(), syntax: f.syntax.value.trimEnd(), desc: f.desc.value.trim(),
+        keywords: f.keywords.value.split(',').map(s => s.trim()).filter(Boolean),
+        examples: examples.map(x => ({ code: x.code.trimEnd(), note: x.note.trim() })).filter(x => x.code || x.note),
+      });
+      saveEntries(d.id, [next]);
+      location.hash = `#/d/${d.id}/${next.id}`;
+    },
+    onOpen(el, close) {
+      const wrap = $('[data-exs]', el);
+      const draw = () => {
+        wrap.innerHTML = examples.map((x, i) => `<div class="ex-edit"><div class="ex-edit-head"><span>Example ${i + 1}</span>
+            ${examples.length > 1 ? `<button type="button" class="btn btn-ghost danger" data-rm="${i}">Remove</button>` : ''}</div>
+          <input class="input" data-k="note" data-i="${i}" maxlength="2000" aria-label="Note for example ${i + 1}" placeholder="Note (optional)" value="${esc(x.note)}">
+          <textarea class="input code" data-k="code" data-i="${i}" rows="4" maxlength="20000" aria-label="Code for example ${i + 1}" spellcheck="false">${esc(x.code)}</textarea></div>`).join('');
+        $$('[data-k]', wrap).forEach(c => { c.oninput = () => { examples[c.dataset.i][c.dataset.k] = c.value; }; if (c.dataset.k === 'code') codeKeys(c); });
+        $$('[data-rm]', wrap).forEach(b => { b.onclick = () => { examples.splice(+b.dataset.rm, 1); draw(); }; });
+      };
+      draw();
+      $('[data-add]', el).onclick = () => { examples.push({ code: '', note: '' }); draw(); };
+      const del = $('[data-del]', el);
+      if (del) del.onclick = () => confirmDialog(`Delete ${e.name}?`, 'This cannot be undone.', 'Delete', () => {
+        close(); deleteEntry(d.id, e.id); location.hash = '#/d/' + d.id;
+      });
+      if (name) $('#e-cat', el).focus();
+    },
+  });
+  // Esc or Cancel with unsaved typing asks first, rather than discarding it.
+  const form = $('form', dlg), snap = () => JSON.stringify([[...new FormData(form)], examples]);
+  const before = snap();
+  const guard = ev => { if (snap() !== before && !confirm('Discard your changes?')) { ev.preventDefault(); ev.stopImmediatePropagation(); } };
+  dlg.addEventListener('cancel', guard);
+  $('[data-close]', dlg).addEventListener('click', guard, true);
+}
+
+function renameCategory(old) {
+  openDialog({
+    title: 'Rename category', submit: 'Rename',
+    html: `<div class="field"><label for="c-name">Name</label><input class="input" id="c-name" name="name" maxlength="100" value="${esc(old)}" autocomplete="off"></div>`,
+    onSubmit(form) {
+      const next = form.elements.name.value.trim();
+      if (!next) return 'A name is required.';
+      if (next === old) return;
+      const hit = dict.entries.filter(e => e.category === old);
+      hit.forEach(e => { e.category = next; e.updatedAt = Date.now(); });
+      if (collapsed[dict.id]?.delete(old)) collapsed[dict.id].add(next);
+      saveEntries(dict.id, hit);
+    },
+  });
+}
+
+function editSetup() {
+  const d = dict;
+  openDialog({
+    title: 'Setup', wide: true, submit: 'Save',
+    html: `<p>${d.language === 'SQL' ? 'Runs before every example. Use it to create and fill your own tables. The customers and orders tables are already there.' : 'Runs once before your first example. Use it for imports and loading data.'}</p>
+      <textarea class="input code" name="setup" rows="9" maxlength="20000" spellcheck="false" aria-label="Setup code">${esc(d.setup)}</textarea>
+      <div class="example"><div class="output" aria-live="polite" hidden><pre></pre><div class="plots"></div></div></div>`,
+    footer: '<button type="button" class="btn btn-secondary" data-run>Run now</button>',
+    onOpen(el) {
+      const ta = $('textarea', el), btn = $('[data-run]', el), go = () => runInto(btn, $('.output', el), ta.value, true);
+      btn.onclick = go; codeKeys(ta, go);
+    },
+    onSubmit(form) { d.setup = form.elements.setup.value; saveDict(d); },
+  });
+}
+
+function editData() {
+  const lang = dict.language, s = sessions[lang];
+  openDialog({
+    title: 'Data files',
+    html: `<p>Read these from your code at <code>/data/</code>. Files you add stay on this device.</p><ul class="files"></ul>
+      <button type="button" class="btn btn-primary" data-add>Add files</button>`,
+    onOpen(el) {
+      const draw = async () => {
+        const mine = await s.files(), names = mine.map(f => f.name);
+        $('.files', el).innerHTML = SAMPLE_FILES[lang].filter(n => !names.includes(n)).map(n => `<li><code>/data/${esc(n)}</code><span class="hint">Sample</span></li>`).join('')
+          + mine.map(f => `<li><code>/data/${esc(f.name)}</code><button type="button" class="btn btn-ghost danger" data-rm="${esc(f.name)}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join('')
+          || '<li class="hint">No files yet.</li>';
+        $$('[data-rm]', el).forEach(b => { b.onclick = async () => { await s.removeFile(b.dataset.rm); draw(); }; });
+      };
+      draw();
+      $('[data-add]', el).onclick = async () => {
+        const list = await pickFiles({ multiple: true });
+        if (!list.length) return;
+        try { await s.addFiles(list); toast(`Added ${plural(list.length, 'file')}`); }
+        catch (x) { toast('Could not store that file: ' + x.message); }
+        draw();
+      };
+    },
+  });
+}
+
+/* ---------------------------------------------------------------- files */
+/* Same shape as the original apps' library files, plus the title and colour. */
+export function exportDict(d) {
+  const slug = d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dictionary';
+  download(slug + '.json', { language: d.language.toLowerCase(), version: 1, title: d.title, color: d.color, functions: d.entries, setup: d.setup });
+}
+async function importEntries() {
+  const d = dict, [file] = await pickFiles({ accept: '.json,application/json' });
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { /* reported below */ }
+  if (!Array.isArray(data?.functions)) { toast('That is not a dictionary file'); return; }
+  const list = data.functions.filter(f => f && typeof f === 'object').map(cleanEntry);
+  const have = new Set(d.entries.map(e => e.id)), over = list.filter(e => have.has(e.id)).length;
+  const other = data.language && String(data.language).toLowerCase() !== d.language.toLowerCase();
+  openDialog({
+    title: 'Import entries', submit: 'Import',
+    html: `<p>${esc(file.name)} has ${plural(list.length, 'entry', 'entries')}.${over ? ` ${over} of them will replace the version you have here.` : ''}</p>
+      ${other ? `<p>This file says it is for ${esc(data.language)}, but this dictionary is for ${esc(d.language)}.</p>` : ''}
+      ${data.setup ? `<label><input type="checkbox" name="setup"${d.setup.trim() ? '' : ' checked'}> Replace this dictionary's Setup code with the file's</label>` : ''}`,
+    onSubmit(form) {
+      if (form.elements.setup?.checked) { d.setup = String(data.setup).slice(0, 20000); saveDict(d); }
+      saveEntries(d.id, list);
+      toast(`Imported ${plural(list.length, 'entry', 'entries')}`);
+    },
+  });
+}

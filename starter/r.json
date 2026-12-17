@@ -1,0 +1,440 @@
+{
+  "language": "r",
+  "version": 1,
+  "functions": [
+    {
+      "id": "fmstxrdaxj6iv",
+      "createdAt": 1786771738905,
+      "name": "pnorm()",
+      "category": "Normal Distribution",
+      "syntax": "pnorm(q, mean = 0, sd = 1, lower.tail = TRUE)",
+      "desc": "Calculates p-value based on a given z-score (q), gives the area P(z ≤ q). Only use this for one sided test where H1 < 0. \nDuring hypothesis testing, the aim is to find the probability of a result, at least as extreme as the data suggests, occurring assuming the null hypothesis is true. (That is why low p-values indicate the null hypothesis is likely false). This is given by the RH tail, or 1-pnorm. Use this for H1 > 0 or for H1 ≠ 0, use 2(1-pnorm(abs(z))) to sum up both tails.",
+      "keywords": [
+        "normal",
+        "p-value",
+        "z-score"
+      ],
+      "examples": [
+        {
+          "code": "pnorm(1.645, 0, 1)",
+          "note": "Probability a value is less than 1.645 given pop. mean and std dev"
+        },
+        {
+          "code": "pnorm(1.5, 0, 1) - pnorm(1, 0, 1)",
+          "note": "Probability of a result lying within an interval"
+        },
+        {
+          "code": "z <- 0.584\n2 * (1 - pnorm(abs(z)))",
+          "note": "As part of hypothesis testing, to determine a two-sided p-value for the given z-score"
+        }
+      ],
+      "updatedAt": 1786854154162
+    },
+    {
+      "id": "fmstxu4lsk1rw",
+      "createdAt": 1786771867600,
+      "name": "data.frame()",
+      "category": "Data frames",
+      "syntax": "table_name = data.frame(cat1 = c('x1', 'x2'), cat2 = c('y1', 'y2'))",
+      "desc": "Creates a data frame. Header row given by cat1, cat2 etc., all subsequent row values given by a list",
+      "keywords": [
+        "data frame",
+        "table",
+        "create"
+      ],
+      "examples": [
+        {
+          "code": "table_name = data.frame(cat1 = c('x1', 'x2'), cat2 = c('y1','y2'))\ntable_name",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1786958122874
+    },
+    {
+      "id": "fmsty36ds0ocv",
+      "createdAt": 1786772289808,
+      "name": "prop.test()",
+      "category": "Proportions",
+      "syntax": "prop.test(x, n, p = NULL, alternative = \"two.sided\", correct = TRUE)",
+      "desc": "Returns the p-value and confidence interval for a test comparing the sample parameter x against a population parameter p. 'correct=' is a continuity correction, use False when comparing with manual calculation.",
+      "keywords": [
+        "proportion",
+        "test"
+      ],
+      "examples": [
+        {
+          "code": "prop.test(x = 45, n = 100, p = 0.5)",
+          "note": ""
+        },
+        {
+          "code": "prop.test(x=c(84, 66), n=c(112, 108))",
+          "note": "Determine the p-value and confidence interval for proportion difference"
+        }
+      ],
+      "updatedAt": 1786774116399
+    },
+    {
+      "id": "fmsty5rv2l69j",
+      "createdAt": 1786772410958,
+      "name": "binom.test()",
+      "category": "Binomial",
+      "syntax": "binom.test(x, n, p = 0.5, alternative = \"two.sided\")",
+      "desc": "Exact test for a sample proportion, using a binomial distribution instead of prop.test's normal distribution, better for small proportions.",
+      "keywords": [
+        "binomial",
+        "test"
+      ],
+      "examples": [
+        {
+          "code": "binom.test(x = 45, n = 100, p = 0.5)",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1786772410958
+    },
+    {
+      "id": "fmsty7epot1uw",
+      "createdAt": 1786772487228,
+      "name": "dbinom()",
+      "category": "Binomial",
+      "syntax": "dbinom(x, n, p)",
+      "desc": "Calculates the probability of achieving exactly x successes out of a sample n, given probability p.",
+      "keywords": [
+        "binomial",
+        "exact"
+      ],
+      "examples": [],
+      "updatedAt": 1786772487228
+    },
+    {
+      "id": "fmsu2jbiqaiio",
+      "createdAt": 1786779761426,
+      "name": "pbinom()",
+      "category": "Binomial",
+      "syntax": "pbinom(q, size=, prob=, lower.tail=)",
+      "desc": "Cumulative probability of binomial distribution, P(X ≤ q) by default. Use lower.tail=F for P(X > q).",
+      "keywords": [
+        "binomial",
+        "cumulative"
+      ],
+      "examples": [
+        {
+          "code": "pbinom(3, size = 10, prob = 0.5)",
+          "note": "P(X ≤ 3 | p = 0.5)"
+        },
+        {
+          "code": "pbinom(3-1, size=10, prob=0.5, lower.tail=F)",
+          "note": "P(X ≥ 3 | p = 0.5)"
+        }
+      ],
+      "updatedAt": 1786779788774
+    },
+    {
+      "id": "fmsvgh5uv9rxp",
+      "createdAt": 1786863641575,
+      "name": "dpois()",
+      "category": "Poisson",
+      "syntax": "dpois(k, λ)",
+      "desc": "Calculates probability of seeing exactly k events under a Poisson distribution with mean rate λ.",
+      "keywords": [
+        "poisson"
+      ],
+      "examples": [
+        {
+          "code": "dpois(2, 5)",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1786863641575
+    },
+    {
+      "id": "fmsx0dsm2ujsf",
+      "createdAt": 1786957542938,
+      "name": "matrix()",
+      "category": "Matrix",
+      "syntax": "m_name = matrix(data, nrow, ncol)",
+      "desc": "Builds a vector matrix. 'data' can be a range (e.g. 1:6) or a vector - ordered by columns then rows",
+      "keywords": [
+        "matrix",
+        "array",
+        "table",
+        "grid"
+      ],
+      "examples": [
+        {
+          "code": "matrix1 = matrix(c(1,2,3,4,5,6), nrow = 2, ncol = 3)\nmatrix1",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1786957573706
+    },
+    {
+      "id": "fmsx0hmfx4m9q",
+      "createdAt": 1786957721565,
+      "name": "fisher.test()",
+      "category": "Proportions",
+      "syntax": "fisher.test(x, alternative = \"two.sided\")",
+      "desc": "Fisher's Exact Test. Use 'greater'/'less' if there is no interest/reason to test for the opposite direction (e.g. testing for a drug to increase proportion of cured patients will use 'greater')",
+      "keywords": [
+        "fisher",
+        "proportions"
+      ],
+      "examples": [
+        {
+          "code": "matrix2 = matrix(c(21,14,3,10), nrow = 2)\nfisher.test(matrix2)",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1786957721565
+    },
+    {
+      "id": "fmsx0o62ofxgh",
+      "createdAt": 1786958026943,
+      "updatedAt": 1786958026943,
+      "name": "c()",
+      "category": "Vectors",
+      "syntax": "c(...)",
+      "keywords": [
+        "combine",
+        "vector",
+        "create",
+        "concatenate"
+      ],
+      "desc": "Combines values into a vector — the building block of everything in R. All elements are coerced to one type, so mixing numbers and text gives you a character vector.",
+      "examples": [
+        {
+          "note": "A numeric vector, then some quick things to do with it",
+          "code": "x <- c(4, 8, 15, 16, 23, 42)\nx\nlength(x)\nx[2]\nx[c(1, 3)]\nx[-1]"
+        },
+        {
+          "note": "Mixing types coerces everything to character",
+          "code": "c(1, \"two\", 3)"
+        }
+      ]
+    },
+    {
+      "id": "fmsx0o62oub5r",
+      "createdAt": 1786958026943,
+      "updatedAt": 1786958026943,
+      "name": "seq() / rep()",
+      "category": "Vectors",
+      "syntax": "seq(from, to, by)   seq(from, to, length.out)\nrep(x, times)   rep(x, each)",
+      "keywords": [
+        "sequence",
+        "range",
+        "repeat",
+        "grid"
+      ],
+      "desc": "seq() builds an evenly spaced sequence, rep() repeats values. Use seq() to make an x-grid for curve() or predict(), and rep() to build balanced factor levels.",
+      "examples": [
+        {
+          "note": "Three ways to ask for a sequence",
+          "code": "1:10\nseq(0, 1, by = 0.25)\nseq(0, 100, length.out = 5)"
+        },
+        {
+          "note": "times repeats the whole vector, each repeats element by element",
+          "code": "rep(c(\"A\", \"B\"), times = 3)\nrep(c(\"A\", \"B\"), each = 3)"
+        }
+      ]
+    },
+    {
+      "id": "fmsx0o62oqv4t",
+      "createdAt": 1786958026943,
+      "updatedAt": 1786958026943,
+      "name": "mean() / sd() / var() / median()",
+      "category": "Vectors",
+      "syntax": "mean(x, na.rm = FALSE)\nsd(x)   var(x)   median(x)   range(x)   quantile(x)",
+      "keywords": [
+        "average",
+        "centre",
+        "spread",
+        "standard deviation",
+        "variance",
+        "summary stat"
+      ],
+      "desc": "The everyday summaries. Every one of them returns NA if x contains a missing value — pass na.rm = TRUE to drop them first. Note sd() and var() use the n − 1 divisor (the sample versions).",
+      "examples": [
+        {
+          "note": "Centre and spread of a built-in variable",
+          "code": "x <- cars$speed\nmean(x)\nmedian(x)\nsd(x)\nvar(x)\nrange(x)"
+        },
+        {
+          "note": "A missing value poisons the result unless you say na.rm = TRUE",
+          "code": "y <- c(2, 4, NA, 8)\nmean(y)\nmean(y, na.rm = TRUE)"
+        }
+      ]
+    },
+    {
+      "id": "fmsx0o62okjbk",
+      "createdAt": 1786958026943,
+      "updatedAt": 1786958026943,
+      "name": "df$col and df[i, j]",
+      "category": "Data frames",
+      "syntax": "df$column        # one column, as a vector\ndf[rows, cols]   # blank means \"all of them\"",
+      "keywords": [
+        "select",
+        "index",
+        "subset",
+        "column",
+        "row",
+        "extract"
+      ],
+      "desc": "Two ways in. $ pulls a single column out as a vector. [ , ] takes rows before the comma and columns after it; leaving a side blank keeps everything on that side. A logical vector in the row slot is how you filter.",
+      "examples": [
+        {
+          "note": "Columns, rows, and both at once",
+          "code": "cars$speed[1:5]\ncars[1:3, ]\ncars[, \"dist\"][1:5]\ncars[1:3, c(\"speed\", \"dist\")]"
+        },
+        {
+          "note": "A logical test in the row slot filters the data frame",
+          "code": "fast <- cars[cars$speed > 20, ]\nnrow(fast)\nhead(fast)"
+        }
+      ]
+    },
+    {
+      "id": "fmsx0o62o55a0",
+      "createdAt": 1786958026943,
+      "updatedAt": 1786958026943,
+      "name": "subset()",
+      "category": "Data frames",
+      "syntax": "subset(x, subset = <condition>, select = c(col1, col2))",
+      "keywords": [
+        "filter",
+        "rows",
+        "condition",
+        "where",
+        "select"
+      ],
+      "desc": "A readable alternative to df[cond, ]: you name columns directly, without the df$ prefix, and select = picks the columns to keep. Combine conditions with & (and) and | (or).",
+      "examples": [
+        {
+          "note": "Filter rows and keep one column",
+          "code": "subset(cars, speed > 20)\nsubset(cars, speed > 20 & dist < 90, select = dist)"
+        }
+      ]
+    },
+    {
+      "id": "fmsx0o62oa04g",
+      "createdAt": 1786958026943,
+      "updatedAt": 1786958026943,
+      "name": "summary()",
+      "category": "Summaries",
+      "syntax": "summary(object)",
+      "keywords": [
+        "describe",
+        "five number",
+        "quartile",
+        "overview"
+      ],
+      "desc": "Generic: what you get back depends on what you put in. On a numeric vector it gives min, quartiles, mean and max; on a data frame it does that column by column; on a factor it counts the levels; on a fitted model it prints the whole coefficient table.",
+      "examples": [
+        {
+          "note": "The same function, three different objects",
+          "code": "summary(cars$speed)\nsummary(cars)\nsummary(factor(c(\"y\", \"n\", \"y\", \"y\")))"
+        }
+      ]
+    },
+    {
+      "id": "fmsx0o62oq60x",
+      "createdAt": 1786958026943,
+      "updatedAt": 1786958026943,
+      "name": "plot() / hist() / boxplot()",
+      "category": "Plots",
+      "syntax": "plot(x, y, main =, xlab =, ylab =, pch =, col =)\nhist(x, breaks =)\nboxplot(y ~ group, data = df)",
+      "keywords": [
+        "scatter",
+        "histogram",
+        "box",
+        "graph",
+        "chart",
+        "visualise"
+      ],
+      "desc": "Base R graphics. plot(x, y) is the scatterplot you check linearity with; hist() is how you judge whether a transformation has made something look normal; boxplot() with a formula compares a numeric variable across groups. abline() adds a fitted line on top.",
+      "examples": [
+        {
+          "note": "Scatterplot with the fitted line drawn over it",
+          "code": "plot(cars$speed, cars$dist,\n     main = \"Stopping distance vs speed\",\n     xlab = \"Speed (mph)\", ylab = \"Distance (ft)\",\n     pch = 16, col = \"#2297E6\")\nabline(lm(dist ~ speed, data = cars), col = \"#DF536B\", lwd = 2)"
+        },
+        {
+          "note": "Histogram, and a boxplot across groups",
+          "code": "hist(mtcars$mpg, breaks = 8, col = \"#F5C710\",\n     main = \"Fuel economy\", xlab = \"mpg\")"
+        },
+        {
+          "note": "A boxplot per group, using a formula",
+          "code": "boxplot(mpg ~ cyl, data = mtcars,\n        xlab = \"Cylinders\", ylab = \"mpg\", col = \"#61D04F\")"
+        }
+      ]
+    },
+    {
+      "id": "fmsx0o62oyu10",
+      "createdAt": 1786958026943,
+      "updatedAt": 1786958026943,
+      "name": "curve()",
+      "category": "Plots",
+      "syntax": "curve(expr, from =, to =, add = FALSE)",
+      "keywords": [
+        "function",
+        "density",
+        "draw",
+        "overlay",
+        "line"
+      ],
+      "desc": "Draws a function of x over a range — the quickest way to put a theoretical density or a fitted curve on screen. add = TRUE overlays it on the plot that is already there.",
+      "examples": [
+        {
+          "note": "A standard normal density, with a second curve laid over it",
+          "code": "curve(dnorm(x), from = -4, to = 4, lwd = 2,\n      ylab = \"density\", main = \"Normal densities\")\ncurve(dnorm(x, mean = 0, sd = 1.5), add = TRUE, col = \"#DF536B\", lwd = 2)"
+        }
+      ]
+    },
+    {
+      "id": "fmsx0o62o5wxy",
+      "createdAt": 1786958026943,
+      "updatedAt": 1786958026943,
+      "name": "lm()",
+      "category": "Linear models",
+      "syntax": "lm(y ~ x, data = df)\nlm(y ~ x1 + x2, data = df)     # multiple regression\nlm(y ~ x1 * x2, data = df)     # main effects plus interaction",
+      "keywords": [
+        "regression",
+        "fit",
+        "model",
+        "least squares",
+        "slope"
+      ],
+      "desc": "Fits a linear model by least squares. Read the formula as \"y explained by x\". Printing the fit alone shows only the coefficients — pass it to summary() for standard errors, t-tests and R². Always assign it to a name so you can keep using it.",
+      "examples": [
+        {
+          "note": "Simple regression on the built-in cars data",
+          "code": "fit <- lm(dist ~ speed, data = cars)\nfit"
+        },
+        {
+          "note": "Two predictors",
+          "code": "fit2 <- lm(mpg ~ wt + hp, data = mtcars)\nfit2"
+        }
+      ]
+    },
+    {
+      "id": "fmsx0o62oz0p6",
+      "createdAt": 1786958026943,
+      "updatedAt": 1786958026943,
+      "name": "predict()",
+      "category": "Linear models",
+      "syntax": "predict(fit, newdata = data.frame(x = ...), interval = \"confidence\" | \"prediction\")",
+      "keywords": [
+        "forecast",
+        "fitted",
+        "new data",
+        "prediction interval",
+        "estimate"
+      ],
+      "desc": "Applies a fitted model to new values of the predictors. The names in newdata must match the predictors exactly. A confidence interval covers the mean response at that x; a prediction interval covers a single new observation and is always wider.",
+      "examples": [
+        {
+          "note": "Predicting at two new speeds, both interval types",
+          "code": "fit <- lm(dist ~ speed, data = cars)\nnd <- data.frame(speed = c(10, 20))\npredict(fit, newdata = nd, interval = \"confidence\")\npredict(fit, newdata = nd, interval = \"prediction\")"
+        }
+      ]
+    }
+  ],
+  "setup": "# Runs once when R starts. Anything defined here is visible to every example.\noptions(digits = 5)\n\n# After loading files with the 📁 Data button, read them here so every\n# example can use them:\n# Bank <- read.table(\"/data/Bank.txt\", header = TRUE)\n"
+}

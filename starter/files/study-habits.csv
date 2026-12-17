@@ -1,0 +1,50 @@
+id,course,year,study_hours,sleep_hours,coffee_cups,mark
+1,Computing,1,12.8,7.2,2,61.7
+2,Engineering,3,14.5,7.4,1,71.4
+3,Physics,1,15.2,6.5,2,81.0
+4,Engineering,3,12.6,6.8,2,74.5
+5,Data Science,2,8.6,7.6,0,51.6
+6,Data Science,1,NA,6.3,0,61.6
+7,Engineering,3,17.2,7.2,1,66.5
+8,Computing,2,9.3,6.4,1,71.1
+9,Data Science,1,8.6,6.4,3,46.9
+10,Computing,3,16.5,6.9,0,79.3
+11,Data Science,2,2.7,8.2,3,48.5
+12,Computing,2,11.7,5.7,0,58.3
+13,Engineering,2,6.7,,3,56.7
+14,Physics,2,11.8,5.0,0,78.4
+15,Computing,1,9.5,6.3,2,64.4
+16,Data Science,2,6.2,8.3,3,55.3
+17,Computing,1,18.2,5.2,1,84.4
+18,Computing,2,95.0,6.8,2,78.5
+19,Data Science,1,7.4,7.1,1,54.3
+20,Physics,3,9.6,7.9,3,54.6
+21,Engineering,2,21.0,6.0,3,NA
+22,Physics,2,12.1,7.3,1,61.3
+23,Engineering,1,11.8,7.2,1,60.6
+24,Data Science,3,17.8,7.6,4,78.0
+25,Physics,1,5.7,5.1,0,44.5
+26,Engineering,2,19.6,7.0,1,79.5
+27,Engineering,2,13.7,5.9,1,81.5
+28,Data Science,3,9.1,8.2,3,50.2
+29,Computing,1,12.7,6.3,1,68.3
+30,Data Science,3,8.3,6.7,0,47.1
+31,Data Science,1,17.4,5.5,2,84.1
+32,Computing,1,22.8,?,1,86.8
+33,Computing,2,16.9,5.5,0,91.1
+34,Engineering,1,18.5,7.7,1,84.7
+35,Engineering,2,17.9,6.5,0,63.7
+36,Engineering,2,15.7,5.4,1,71.7
+37,Computing,1,18.2,4.5,0,81.2
+38,Engineering,1,15.3,7.5,3,84.2
+39,Data Science,3,20.5,4.5,1,74.8
+40,Data Science,1,27.2,7.2,1,87.2
+41,Data Science,2,17.3,6.9,,73.0
+42,Data Science,2,5.5,7.0,1,58.5
+43,Data Science,1,17.9,6.5,0,78.3
+44,Physics,3,16.0,7.4,0,70.5
+45,Data Science,3,23.0,7.0,2,94.3
+46,Engineering,3,21.0,7.6,0,80.3
+47,Engineering,3,17.1,7.2,2,74.9
+48,Physics,3,24.4,7.4,3,92.0
+10,Computing,3,16.5,6.9,0,79.3

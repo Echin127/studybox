@@ -1,0 +1,1146 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curve Workshop · Studybox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Open+Sans:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,500;1,600&display=swap">
+<script>try{var t=JSON.parse(localStorage.getItem('guides.settings')||'{}').theme||'system';document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}</script>
+<style>
+  :root{
+    /* Studybox (Industry) colours */
+    --paper:#f2f2f3; --panel:#e9e9ea; --ink:#1d1f20; --muted:#5d5d60; --rule:color-mix(in srgb,#1d1f20 16%,transparent);
+    --grid:#e2e2e4; --axis:#a9a9ad; --hair:#8c8c90; --accent:#597ea3; --danger:#9b2c2c; --on-ink:#fff;
+    --c1:#2f5f99; --c2:#a8324a; --c3:#1f7a63; --c4:#8a5a00; --c5:#6b3fa0; --c6:#1b7fa8;
+    --pos:#1f7a63; --neg:#a8324a; --dot:#1d1f20;
+    --heading:"Barlow Condensed",system-ui,sans-serif;
+    --sans:"Barlow Condensed",system-ui,sans-serif;
+    --read:"Open Sans",system-ui,sans-serif;
+    --mono:Consolas,"Cascadia Mono",ui-monospace,Menlo,monospace;
+    --math:"STIX Two Text","Cambria Math",Cambria,Georgia,serif;
+    color-scheme:light;
+  }
+  :root[data-theme=dark]{
+    --paper:#17191b; --panel:#222528; --ink:#e6e7e9; --muted:#a3a5a9; --rule:color-mix(in srgb,#e6e7e9 16%,transparent);
+    --grid:#2a2d31; --axis:#5a5d62; --hair:#7c7f84; --accent:#8fb3d9; --danger:#ff8f87; --on-ink:#17191b;
+    --c1:#8fb3e8; --c2:#f08aa0; --c3:#6fd1b2; --c4:#e8b65c; --c5:#c1a1ef; --c6:#7fcbe8;
+    --pos:#6fd1b2; --neg:#f08aa0; --dot:#e6e7e9;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--sans);margin:0}
+  button,input,select{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .top{display:flex;align-items:baseline;gap:16px;padding:14px 22px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+  .top h1{font:600 30px/1 var(--heading);margin:0;letter-spacing:-.01em}
+  .top .home{font:600 15px var(--heading);color:var(--accent);text-decoration:none;margin-right:4px}
+  .views{display:flex;margin-left:auto}
+  .views button{font:600 15px var(--heading);letter-spacing:.02em;padding:6px 14px;background:var(--paper);color:var(--muted);
+    border:1px solid var(--rule);margin-left:-1px;cursor:pointer}
+  .views button:first-child{margin-left:0;border-radius:0 0 0 6px}
+  .views button:last-child{border-radius:0 6px 6px 0}
+  .views button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-ink)}
+  .layout{display:grid;grid-template-columns:minmax(300px,380px) 1fr;min-height:calc(100vh - 56px)}
+  aside{background:var(--panel);border-right:1px solid var(--rule);padding:18px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;max-height:calc(100vh - 56px)}
+  h2{font:600 15px var(--heading);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  label.big{display:block;font:600 20px var(--heading);margin-bottom:6px}
+  .askrow{display:flex;gap:6px}
+  .askrow input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--rule);border-radius:0;background:var(--paper)}
+  .btn{padding:8px 16px;border-radius:0;border:1px solid var(--accent);background:var(--accent);color:var(--on-ink);font:600 16px var(--heading);cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+  .btn:hover{filter:brightness(1.15)}
+  #status{min-height:20px;margin-top:6px;font-size:15px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  #status.err{color:var(--danger)}
+  #status button{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--rule);background:transparent;border-radius:0;padding:3px 10px;font-size:15px;cursor:pointer}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  #curves{display:flex;flex-direction:column;gap:10px}
+  .curve{background:var(--paper);border:1px solid var(--rule);border-radius:0;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .chead{display:flex;align-items:center;gap:8px}
+  .swatch{width:16px;height:16px;border-radius:0;border:2px solid var(--c);background:var(--c);cursor:pointer;padding:0;flex:none}
+  .swatch[aria-pressed="false"]{background:transparent}
+  .cname{flex:1;font:600 18px var(--heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .kind{font:500 10px var(--mono);color:var(--muted);border:1px solid var(--rule);border-radius:0;padding:1px 5px;margin-left:6px;vertical-align:2px}
+  .x{border:0;background:none;font-size:18px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+  .x:hover{color:var(--danger)}
+  .expr{width:100%;font:13px var(--mono);padding:5px 7px;border:1px solid var(--grid);border-radius:0;background:var(--panel)}
+  .cerr{color:var(--danger);font-size:12px}
+  .prow{display:grid;grid-template-columns:30px 44px 1fr 44px 62px;gap:5px;align-items:center}
+  .pname{font:italic 500 17px/1 var(--math);text-align:center;overflow:hidden;text-overflow:ellipsis}
+  .prow input[type=number]{width:100%;padding:3px 4px;border:1px solid var(--rule);border-radius:0;font:12px var(--mono);background:var(--paper);font-variant-numeric:tabular-nums}
+  .prow .lim{color:var(--muted);font-size:11px;border-color:var(--grid)}
+  .prow input[type=range]{width:100%;accent-color:var(--c)}
+  .stats{font:12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+  .stats b{color:var(--ink);font-weight:500}
+  .eq{font:italic 500 16px/1.9 var(--math);overflow-x:auto;white-space:nowrap;padding-top:6px;border-top:1px solid var(--grid)}
+  .eq sup,.eq sub{font-size:.7em}
+  .nck{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1;text-align:center}
+  .nck sup,.nck sub{vertical-align:0}
+  .rbox summary{cursor:pointer;font-size:12px;font-weight:500;color:var(--accent)}
+  .rbox pre{font:12px/1.5 var(--mono);background:var(--panel);border:1px solid var(--grid);border-radius:0;padding:8px;margin:6px 0;overflow-x:auto;white-space:pre}
+  .copy{border:1px solid var(--rule);background:var(--paper);border-radius:0;padding:2px 10px;font-size:12px;cursor:pointer}
+  .prob{background:var(--paper);border:1px solid var(--rule);border-radius:0;padding:12px}
+  .probrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .probrow select{flex:1 1 100%;padding:5px;border:1px solid var(--rule);border-radius:0;background:var(--paper)}
+  .probrow input{width:70px;padding:4px 6px;border:1px solid var(--rule);border-radius:0;font:13px var(--mono)}
+  .probrow .rel{font:italic 500 17px var(--math)}
+  #pval{font:500 26px var(--mono);margin-top:8px;font-variant-numeric:tabular-nums}
+  #plab{font-size:12px;color:var(--muted)}
+  .stage{display:flex;flex-direction:column;min-width:0}
+  .toolbar{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--grid);flex-wrap:wrap}
+  .toolbar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  .hint{margin-left:auto;color:var(--muted);font-size:12px}
+  .plotwrap{position:relative;flex:1;min-height:420px}
+  canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+  canvas.drag{cursor:grabbing}
+  #readout{position:absolute;top:18px;right:24px;background:color-mix(in srgb,var(--paper) 94%,transparent);color:var(--ink);border:1px solid var(--rule);border-radius:0;padding:6px 9px;font:12px var(--mono);pointer-events:none;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
+  #readout i{display:inline-block;width:8px;height:8px;border-radius:0;margin-right:6px}
+  .empty{color:var(--muted);font:15px/1.5 var(--read)}
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr}
+    aside{max-height:none;border-right:0;border-bottom:1px solid var(--rule)}
+    .plotwrap{min-height:60vh}
+    .stage{order:-1}
+    .hint{display:none}
+  }
+</style>
+
+<header class="top">
+  <a class="home" href="./#/">← Studybox</a>
+  <h1>Curve Workshop</h1>
+  <div class="views" role="group" aria-label="View">
+    <button type="button" id="vPlot" aria-pressed="true">Distribution plotter</button>
+    <button type="button" id="vBrush" aria-pressed="false">Correlation brush</button>
+  </div>
+</header>
+
+<main class="layout" id="plotview">
+  <aside>
+    <form id="ask">
+      <label class="big" for="q">Which distribution?</label>
+      <div class="askrow">
+        <input id="q" autocomplete="off" placeholder="normal sd 1 and sd 2  ·  binomial n 30 p 0.4">
+        <button class="btn" type="submit">Plot</button>
+      </div>
+      <div id="status" aria-live="polite"></div>
+      <p class="note">One kind of distribution at a time. Pick another kind and the graph switches to it.</p>
+    </form>
+
+    <div>
+      <h2>Built-in</h2>
+      <div class="chips" id="builtins"></div>
+    </div>
+
+    <div>
+      <h2>Curves</h2>
+      <div id="curves"></div>
+    </div>
+
+    <section class="prob">
+      <h2>Work it out</h2>
+      <div class="tabs" role="group" aria-label="What to work out">
+        <button type="button" id="tabP" aria-pressed="true">Find a chance</button>
+        <button type="button" id="tabQ" aria-pressed="false">Find a cut-off</button>
+      </div>
+      <label class="which" id="pwhich">For <select id="pcurve" aria-label="Which curve"></select></label>
+      <div id="modeP">
+        <p class="sentence">What is the chance that X is
+          <select id="pop" aria-label="Comparison">
+            <option value="le">at most</option><option value="lt">less than</option>
+            <option value="ge">at least</option><option value="gt">more than</option>
+            <option value="bw">between</option><option value="eq">exactly</option>
+          </select>
+          <input id="pa" type="number" step="any" aria-label="Value"><span id="pand"> and <input id="pb" type="number" step="any" aria-label="Second value"></span>?</p>
+      </div>
+      <div id="modeQ" hidden>
+        <p class="sentence">Find the value with
+          <input id="qp" type="number" step="any" min="0" max="1" value="0.95" aria-label="Chance">
+          <select id="qtail" aria-label="Where the chance is">
+            <option value="below">of the chance below it</option>
+            <option value="above">of the chance above it</option>
+            <option value="middle">in the middle (two-tailed)</option>
+          </select></p>
+      </div>
+      <div class="answer"><div id="pval">—</div><div id="plab"></div></div>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="toolbar">
+      <button class="btn ghost" id="fit" type="button">Fit view</button>
+      <label><input type="checkbox" id="auto" checked> Rescale when I let go of a slider</label>
+      <label><input type="checkbox" id="join" checked> Join the dots</label>
+      <span class="hint">Scroll to zoom · drag to pan</span>
+    </div>
+    <div class="plotwrap" id="wrap">
+      <canvas id="cv" aria-label="Plot"></canvas>
+      <div id="readout" hidden></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- maths ---------- */
+const LC=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61503916999185,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+function lgamma(z){
+  if(z<0.5) return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*z)))-lgamma(1-z);
+  z-=1; let a=LC[0]; const t=z+7.5;
+  for(let i=1;i<9;i++) a+=LC[i]/(z+i);
+  return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(a);
+}
+function gammaF(z){return z<0.5?Math.PI/(Math.sin(Math.PI*z)*gammaF(1-z)):Math.exp(lgamma(z))}
+const lbeta=(a,b)=>lgamma(a)+lgamma(b)-lgamma(a+b);
+const lchoose=(n,k)=>lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1);
+const isInt=k=>Math.abs(k-Math.round(k))<1e-9;
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);
+  return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x));}
+const roundIf=v=>Math.abs(v)<9e15&&Math.abs(v-Math.round(v))<1e-6*Math.max(1,Math.abs(v))?Math.round(v):v;
+
+const FN={
+  abs:Math.abs,sqrt:Math.sqrt,cbrt:Math.cbrt,exp:Math.exp,log:Math.log,ln:Math.log,log10:Math.log10,log2:Math.log2,
+  sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,atan2:Math.atan2,
+  sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,floor:Math.floor,ceil:Math.ceil,round:Math.round,
+  min:Math.min,max:Math.max,pow:Math.pow,sign:Math.sign,
+  gamma:gammaF,lgamma,beta:(a,b)=>Math.exp(lbeta(a,b)),erf,
+  fact:n=>n<0?NaN:roundIf(Math.exp(lgamma(n+1))),
+  choose:(n,k)=>k<0||k>n?0:roundIf(Math.exp(lchoose(n,k))),
+  pnorm:(x,m=0,s=1)=>.5*(1+erf((x-m)/(s*Math.SQRT2))),
+  dnorm:(x,m=0,s=1)=>s<=0?NaN:Math.exp(-.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI)),
+  dpois(k,l){if(!isInt(k)||k<0||l<0)return 0;k=Math.round(k);if(l===0)return k===0?1:0;return Math.exp(k*Math.log(l)-l-lgamma(k+1))},
+  dbinom(k,n,p){n=Math.round(n);if(!isInt(k)||k<0||k>n||p<0||p>1)return 0;k=Math.round(k);if(p===0)return k===0?1:0;if(p===1)return k===n?1:0;return Math.exp(lchoose(n,k)+k*Math.log(p)+(n-k)*Math.log(1-p))},
+  dgeom(k,p){if(!isInt(k)||k<1||p<=0||p>1)return 0;return p*Math.pow(1-p,Math.round(k)-1)},
+  dnbinom(k,r,p){if(!isInt(k)||k<0||p<=0||p>1||r<=0)return 0;k=Math.round(k);if(p===1)return k===0?1:0;return Math.exp(lgamma(k+r)-lgamma(k+1)-lgamma(r)+r*Math.log(p)+k*Math.log(1-p))},
+  dexp:(x,r)=>x<0||r<=0?0:r*Math.exp(-r*x),
+  dunif(x,a,b){const lo=Math.min(a,b),hi=Math.max(a,b);return hi>lo&&x>=lo&&x<=hi?1/(hi-lo):0},
+  dgamma(x,a,th){if(x<0||a<=0||th<=0)return 0;if(x===0)return a<1?Infinity:a===1?1/th:0;return Math.exp((a-1)*Math.log(x)-x/th-lgamma(a)-a*Math.log(th))},
+  dbeta(x,a,b){if(x<0||x>1||a<=0||b<=0)return 0;if(x===0)return a<1?Infinity:a===1?b:0;if(x===1)return b<1?Infinity:b===1?a:0;return Math.exp((a-1)*Math.log(x)+(b-1)*Math.log(1-x)-lbeta(a,b))},
+  dt:(x,nu)=>nu<=0?NaN:Math.exp(lgamma((nu+1)/2)-lgamma(nu/2)-.5*Math.log(nu*Math.PI)-(nu+1)/2*Math.log(1+x*x/nu)),
+  dchisq:(x,k)=>FN.dgamma(x,k/2,2),
+  dlnorm:(x,m,s)=>x<=0||s<=0?0:Math.exp(-((Math.log(x)-m)**2)/(2*s*s))/(x*s*Math.sqrt(2*Math.PI)),
+  dweibull(x,k,l){if(x<0||k<=0||l<=0)return 0;if(x===0)return k<1?Infinity:k===1?1/l:0;return (k/l)*Math.pow(x/l,k-1)*Math.exp(-Math.pow(x/l,k))},
+  dcauchy:(x,x0,s)=>s<=0?NaN:1/(Math.PI*s*(1+((x-x0)/s)**2)),
+  dlaplace:(x,m,b)=>b<=0?NaN:Math.exp(-Math.abs(x-m)/b)/(2*b),
+  dlogis(x,m,s){if(s<=0)return NaN;const z=Math.exp(-(x-m)/s);return z/(s*(1+z)**2)},
+};
+const CONST={pi:Math.PI,e:Math.E};
+
+/* ---------- equation compiler ---------- */
+function compile(src){
+  let s=String(src).trim().replace(/^(?:y|f\s*\(\s*[xk]\s*\)|p\s*\(\s*[xk]\s*\))\s*=\s*/i,'');
+  if(!s) throw new Error('The equation is empty.');
+  if(!/^[\w\s+\-*/^().,<>=!?:&|%]*$/.test(s)) throw new Error('Use letters, numbers and + - * / ^ ( ) only.');
+  if(/(^|[^=<>!])=(?!=)/.test(s)) throw new Error('Write only the right-hand side, e.g. a*x^2.');
+  s=s.replace(/\^/g,'**')
+     .replace(/(^|[^\w.])(\d+\.?\d*)\s*(?![eE][+-]?\d)([A-Za-z(])/g,'$1$2*$3')
+     .replace(/\)\s*(?=[A-Za-z(])/g,')*');
+  const params=[]; let usesK=false, usesX=false;
+  const out=s.replace(/[A-Za-z_]\w*/g,(id,off)=>{
+    if(id==='x'){usesX=true;return 'X'}
+    if(id==='k'){usesK=true;return 'X'}
+    if(id in CONST) return '('+CONST[id]+')';
+    const call=/^\s*\(/.test(s.slice(off+id.length));
+    if(Object.prototype.hasOwnProperty.call(FN,id)) return 'F.'+id;
+    if(call) throw new Error('Unknown function “'+id+'”.');
+    if(!params.includes(id)) params.push(id);
+    return 'P["'+id+'"]';
+  });
+  let fn;
+  try{fn=new Function('X','P','F','"use strict";return ('+out+');')}
+  catch(e){throw new Error('Syntax error: check brackets and operators.')}
+  const P={}; params.forEach(p=>P[p]=1);
+  try{fn(1.5,P,FN)}catch(e){throw new Error('The equation could not be evaluated.')}
+  return {fn,params,discrete:usesK&&!usesX};
+}
+
+/* ---------- built-in distributions ---------- */
+const sq=Math.sqrt;
+const DISTS=[
+ {id:'poisson',name:'Poisson',keys:['poisson'],disc:true,expr:'dpois(k, lambda)',ps:[['lambda',4,0.1,30,0.1]],
+  range:P=>[0,Math.ceil(P.lambda+4*sq(P.lambda)+3)],mean:P=>P.lambda,vr:P=>P.lambda},
+ {id:'binomial',name:'Binomial',keys:['binomial','binom'],disc:true,expr:'dbinom(k, n, p)',ps:[['n',20,1,200,1],['p',0.3,0,1,0.01]],
+  range:P=>[0,Math.round(P.n)],mean:P=>P.n*P.p,vr:P=>P.n*P.p*(1-P.p)},
+ {id:'geometric',name:'Geometric',keys:['geometric'],disc:true,expr:'dgeom(k, p)',ps:[['p',0.25,0.01,1,0.01]],
+  range:P=>[1,Math.ceil(1+5/P.p)],mean:P=>1/P.p,vr:P=>(1-P.p)/P.p**2},
+ {id:'negbin',name:'Negative binomial',keys:['negative binomial','neg binomial','negbin','pascal'],disc:true,expr:'dnbinom(k, r, p)',ps:[['r',5,1,50,1],['p',0.5,0.01,1,0.01]],
+  range:P=>[0,Math.ceil(P.r*(1-P.p)/P.p+4*sq(P.r*(1-P.p))/P.p+3)],mean:P=>P.r*(1-P.p)/P.p,vr:P=>P.r*(1-P.p)/P.p**2},
+ {id:'normal',name:'Normal',keys:['normal','gaussian','bell curve'],expr:'dnorm(x, mu, sigma)',ps:[['mu',0,-10,10,0.1],['sigma',1,0.05,10,0.05]],
+  range:P=>[P.mu-4*P.sigma,P.mu+4*P.sigma],mean:P=>P.mu,vr:P=>P.sigma**2},
+ {id:'exponential',name:'Exponential',keys:['exponential'],expr:'dexp(x, lambda)',ps:[['lambda',1,0.05,10,0.05]],
+  range:P=>[0,6/P.lambda],mean:P=>1/P.lambda,vr:P=>1/P.lambda**2},
+ {id:'uniform',name:'Uniform',keys:['uniform'],expr:'dunif(x, a, b)',ps:[['a',0,-10,10,0.1],['b',1,-10,10,0.1]],
+  range:P=>{const w=Math.abs(P.b-P.a)||1;return[Math.min(P.a,P.b)-.25*w,Math.max(P.a,P.b)+.25*w]},mean:P=>(P.a+P.b)/2,vr:P=>(P.b-P.a)**2/12},
+ {id:'gamma',name:'Gamma',keys:['gamma'],expr:'dgamma(x, alpha, theta)',ps:[['alpha',2,0.1,20,0.1],['theta',2,0.1,10,0.1]],
+  range:P=>[0,P.alpha*P.theta+5*sq(P.alpha)*P.theta],mean:P=>P.alpha*P.theta,vr:P=>P.alpha*P.theta**2},
+ {id:'beta',name:'Beta',keys:['beta'],expr:'dbeta(x, a, b)',ps:[['a',2,0.1,20,0.1],['b',5,0.1,20,0.1]],
+  range:()=>[0,1],mean:P=>P.a/(P.a+P.b),vr:P=>P.a*P.b/((P.a+P.b)**2*(P.a+P.b+1))},
+ {id:'t',name:"Student's t",keys:['student','t distribution','t-distribution'],expr:'dt(x, nu)',ps:[['nu',5,0.5,100,0.5]],
+  range:()=>[-6,6],mean:P=>P.nu>1?0:NaN,vr:P=>P.nu>2?P.nu/(P.nu-2):Infinity},
+ {id:'chisq',name:'Chi-squared',keys:['chi-squared','chi squared','chi-square','chi square','chisq','chi2','χ²'],expr:'dchisq(x, nu)',ps:[['nu',4,1,60,1]],
+  range:P=>[0,P.nu+5*sq(2*P.nu)+2],mean:P=>P.nu,vr:P=>2*P.nu},
+ {id:'lognormal',name:'Log-normal',keys:['lognormal','log-normal','log normal'],expr:'dlnorm(x, mu, sigma)',ps:[['mu',0,-3,3,0.05],['sigma',0.5,0.05,3,0.05]],
+  range:P=>[0,Math.min(Math.exp(P.mu+3*P.sigma),Math.exp(P.mu)*60)],mean:P=>Math.exp(P.mu+P.sigma**2/2),vr:P=>(Math.exp(P.sigma**2)-1)*Math.exp(2*P.mu+P.sigma**2)},
+ {id:'weibull',name:'Weibull',keys:['weibull'],expr:'dweibull(x, kappa, lambda)',ps:[['kappa',1.5,0.2,10,0.1],['lambda',1,0.1,10,0.1]],
+  range:P=>[0,P.lambda*Math.pow(6,1/P.kappa)],mean:P=>P.lambda*gammaF(1+1/P.kappa),vr:P=>P.lambda**2*(gammaF(1+2/P.kappa)-gammaF(1+1/P.kappa)**2)},
+ {id:'cauchy',name:'Cauchy',keys:['cauchy','lorentz'],expr:'dcauchy(x, x0, s)',ps:[['x0',0,-10,10,0.1],['s',1,0.05,10,0.05]],
+  range:P=>[P.x0-10*P.s,P.x0+10*P.s],mean:()=>NaN,vr:()=>NaN},
+ {id:'laplace',name:'Laplace',keys:['laplace','double exponential'],expr:'dlaplace(x, mu, b)',ps:[['mu',0,-10,10,0.1],['b',1,0.05,10,0.05]],
+  range:P=>[P.mu-7*P.b,P.mu+7*P.b],mean:P=>P.mu,vr:P=>2*P.b**2},
+ {id:'logistic',name:'Logistic',keys:['logistic'],expr:'dlogis(x, mu, s)',ps:[['mu',0,-10,10,0.1],['s',1,0.05,10,0.05]],
+  range:P=>[P.mu-8*P.s,P.mu+8*P.s],mean:P=>P.mu,vr:P=>P.s**2*Math.PI**2/3},
+];
+const EXTRA={
+ poisson:['P(X = k) = λ<sup>k</sup> e<sup>−λ</sup> / k!,&ensp;k = 0, 1, 2, …',(P,v)=>`dpois(${v}, lambda = ${rn(P.lambda)})`],
+ binomial:['P(X = k) = <span class="paren">(</span><span class="nck"><span>n</span><span>k</span></span><span class="paren">)</span> p<sup>k</sup> (1 − p)<sup>n−k</sup>',(P,v)=>`dbinom(${v}, size = ${rn(Math.round(P.n))}, prob = ${rn(P.p)})`],
+ geometric:['P(X = k) = (1 − p)<sup>k−1</sup> p,&ensp;k = 1, 2, …',(P,v)=>`dgeom(${v} - 1, prob = ${rn(P.p)})`],
+ negbin:['P(X = k) = <span class="paren">(</span><span class="nck"><span>k+r−1</span><span>k</span></span><span class="paren">)</span> p<sup>r</sup> (1 − p)<sup>k</sup>',(P,v)=>`dnbinom(${v}, size = ${rn(P.r)}, prob = ${rn(P.p)})`],
+ normal:['f(x) = <sup>1</sup>⁄<sub>σ√(2π)</sub> e<sup>−(x−μ)²/(2σ²)</sup>',(P,v)=>`dnorm(${v}, mean = ${rn(P.mu)}, sd = ${rn(P.sigma)})`],
+ exponential:['f(x) = λ e<sup>−λx</sup>,&ensp;x ≥ 0',(P,v)=>`dexp(${v}, rate = ${rn(P.lambda)})`],
+ uniform:['f(x) = <sup>1</sup>⁄<sub>b − a</sub>,&ensp;a ≤ x ≤ b',(P,v)=>`dunif(${v}, min = ${rn(P.a)}, max = ${rn(P.b)})`],
+ gamma:['f(x) = x<sup>α−1</sup> e<sup>−x/θ</sup> ⁄ (Γ(α) θ<sup>α</sup>)',(P,v)=>`dgamma(${v}, shape = ${rn(P.alpha)}, scale = ${rn(P.theta)})`],
+ beta:['f(x) = x<sup>a−1</sup> (1 − x)<sup>b−1</sup> ⁄ B(a, b)',(P,v)=>`dbeta(${v}, shape1 = ${rn(P.a)}, shape2 = ${rn(P.b)})`],
+ t:['f(x) = Γ(<sup>ν+1</sup>⁄<sub>2</sub>) ⁄ (√(νπ) Γ(<sup>ν</sup>⁄<sub>2</sub>)) · (1 + x²/ν)<sup>−(ν+1)/2</sup>',(P,v)=>`dt(${v}, df = ${rn(P.nu)})`],
+ chisq:['f(x) = x<sup>ν/2−1</sup> e<sup>−x/2</sup> ⁄ (2<sup>ν/2</sup> Γ(ν/2))',(P,v)=>`dchisq(${v}, df = ${rn(P.nu)})`],
+ lognormal:['f(x) = <sup>1</sup>⁄<sub>xσ√(2π)</sub> e<sup>−(ln x−μ)²/(2σ²)</sup>',(P,v)=>`dlnorm(${v}, meanlog = ${rn(P.mu)}, sdlog = ${rn(P.sigma)})`],
+ weibull:['f(x) = (κ/λ)(x/λ)<sup>κ−1</sup> e<sup>−(x/λ)<sup>κ</sup></sup>',(P,v)=>`dweibull(${v}, shape = ${rn(P.kappa)}, scale = ${rn(P.lambda)})`],
+ cauchy:['f(x) = 1 ⁄ (πs [1 + ((x − x₀)/s)²])',(P,v)=>`dcauchy(${v}, location = ${rn(P.x0)}, scale = ${rn(P.s)})`],
+ laplace:['f(x) = e<sup>−|x−μ|/b</sup> ⁄ (2b)',(P,v)=>`exp(-abs(${v} - ${rn(P.mu)}) / ${rn(P.b)}) / (2 * ${rn(P.b)})`],
+ logistic:['f(x) = e<sup>−(x−μ)/s</sup> ⁄ (s (1 + e<sup>−(x−μ)/s</sup>)²)',(P,v)=>`dlogis(${v}, location = ${rn(P.mu)}, scale = ${rn(P.s)})`],
+};
+DISTS.forEach(d=>{[d.eq,d.r]=EXTRA[d.id]});
+const GREEK={lambda:'λ',mu:'μ',sigma:'σ',theta:'θ',alpha:'α',beta:'β',nu:'ν',kappa:'κ',gamma:'γ',tau:'τ',omega:'ω',phi:'φ',rho:'ρ',delta:'δ',epsilon:'ε',eta:'η',xi:'ξ',psi:'ψ',zeta:'ζ'};
+const themeVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COLORS=['--c1','--c2','--c3','--c4','--c5','--c6'];  // resolved when drawn, so they follow the theme
+const colourOf=c=>c&&c.startsWith('--')?themeVar(c):c;
+const cssColour=c=>c&&c.startsWith('--')?`var(${c})`:c;
+
+/* ---------- state ---------- */
+let curves=[], nextId=1;
+let view={x0:-10,x1:10,y0:-1,y1:1};
+const probe={id:null};
+const $=id=>document.getElementById(id);
+
+function makeCurve(spec){
+  const dist=spec.distId?DISTS.find(d=>d.id===spec.distId):null;
+  const comp=compile(spec.expr);
+  const used=new Set(curves.map(c=>c.color));
+  const c={id:nextId++,label:spec.label,expr:spec.expr,dist,visible:true,
+    color:COLORS.find(k=>!used.has(k))||COLORS[(nextId-2)%COLORS.length],
+    xr:spec.xr||null,params:[],P:{}};
+  applyCompiled(c,comp,spec.params||[]);
+  c.discrete=dist?!!dist.disc:(typeof spec.discrete==='boolean'?spec.discrete:comp.discrete);
+  return c;
+}
+function applyCompiled(c,comp,specs){
+  const old=Object.fromEntries(c.params.map(p=>[p.name,p]));
+  c.fn=comp.fn;
+  c.params=comp.params.map(n=>{
+    if(old[n]) return old[n];
+    const s=specs.find(p=>p.name===n);
+    const v=s&&isFinite(s.value)?+s.value:1;
+    return {name:n,value:v,min:s&&isFinite(s.min)?+s.min:Math.min(v,-10),max:s&&isFinite(s.max)?+s.max:Math.max(v,10),step:s&&s.step>0?+s.step:0.01};
+  });
+  c.P={}; c.params.forEach(p=>c.P[p.name]=p.value);
+}
+const ev=(c,x)=>{try{const v=c.fn(x,c.P,FN);return typeof v==='boolean'?+v:v}catch(e){return NaN}};
+
+/* ---------- view fitting ---------- */
+function fit(){
+  const vis=curves.filter(c=>c.visible);
+  if(!vis.length){view={x0:-10,x1:10,y0:-1,y1:1};return}
+  let xa=Infinity,xb=-Infinity;
+  for(const c of vis){
+    let r=c.dist?c.dist.range(c.P):(c.xr||[view.x0,view.x1]);
+    if(c.discrete) r=[r[0]-0.8,r[1]+0.8];
+    if(isFinite(r[0])&&isFinite(r[1])){xa=Math.min(xa,r[0]);xb=Math.max(xb,r[1])}
+  }
+  if(!(xb>xa)){xa=-10;xb=10}
+  const ys=[]; let onlyDens=true;
+  for(const c of vis){
+    if(!c.dist) onlyDens=false;
+    if(c.discrete){for(let k=Math.ceil(xa);k<=xb&&ys.length<2e5;k++){const y=ev(c,k);if(isFinite(y))ys.push(y)}}
+    else for(let i=0;i<=500;i++){const y=ev(c,xa+(xb-xa)*i/500);if(isFinite(y))ys.push(y)}
+  }
+  let lo=0,hi=1;
+  if(ys.length){
+    ys.sort((a,b)=>a-b);
+    lo=ys[0];hi=ys[ys.length-1];
+    const p97=ys[Math.floor(ys.length*.97)], p03=ys[Math.floor(ys.length*.03)];
+    if(hi-p97>8*Math.max(p97-p03,1e-12)) hi=p97*1.4;
+    if(p03-lo>8*Math.max(p97-p03,1e-12)) lo=p03*1.4;
+  }
+  if(onlyDens||lo>0) lo=Math.min(0,lo);
+  if(!(hi>lo)){hi=lo+1;lo-=1}
+  const span=hi-lo;
+  view={x0:xa,x1:xb,y0:lo===0?-span*.03:lo-span*.08,y1:hi+span*.1};
+}
+
+/* ---------- drawing ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),wrap=$('wrap');
+let W=0,H=0,hoverX=null;
+const PAD={l:62,r:18,t:18,b:40};
+const sx=x=>PAD.l+(x-view.x0)/(view.x1-view.x0)*(W-PAD.l-PAD.r);
+const sy=y=>PAD.t+(view.y1-y)/(view.y1-view.y0)*(H-PAD.t-PAD.b);
+const ix=px=>view.x0+(px-PAD.l)/(W-PAD.l-PAD.r)*(view.x1-view.x0);
+const iy=py=>view.y1-(py-PAD.t)/(H-PAD.t-PAD.b)*(view.y1-view.y0);
+function resize(){const r=wrap.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+new ResizeObserver(resize).observe(wrap);
+
+function niceTicks(a,b,n){
+  const raw=(b-a)/n,mag=10**Math.floor(Math.log10(raw)),f=raw/mag;
+  const step=(f<1.5?1:f<3?2:f<7?5:10)*mag,out=[];
+  for(let v=Math.ceil(a/step)*step;v<=b+step*1e-9;v+=step) out.push(Math.abs(v)<step*1e-9?0:v);
+  return {out,step};
+}
+function fmtTick(v,step){
+  if(v===0) return '0';
+  if(Math.abs(v)>=1e5||Math.abs(step)<1e-4) return v.toExponential(1);
+  return v.toFixed(Math.max(0,-Math.floor(Math.log10(step)+1e-9)));
+}
+function fmt(v){
+  if(v===Infinity) return '∞'; if(!isFinite(v)) return 'undefined';
+  if(v!==0&&(Math.abs(v)>=1e6||Math.abs(v)<1e-4)) return v.toExponential(3);
+  return String(+v.toPrecision(5));
+}
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+const clampPx=v=>Math.max(-1e5,Math.min(1e5,v));
+
+/* The x range shaded on the graph for the current question. */
+let shade=[NaN,NaN];
+function probeBounds(){return shade}
+
+function draw(){
+  if(!W) return;
+  updateAnswer();
+  ctx.fillStyle=themeVar('--paper');ctx.fillRect(0,0,W,H);
+  const x0p=PAD.l,x1p=W-PAD.r,y0p=PAD.t,y1p=H-PAD.b;
+  const xt=niceTicks(view.x0,view.x1,Math.max(3,Math.floor((x1p-x0p)/90)));
+  const yt=niceTicks(view.y0,view.y1,Math.max(3,Math.floor((y1p-y0p)/60)));
+  const allDisc=curves.some(c=>c.visible)&&curves.filter(c=>c.visible).every(c=>c.discrete);
+  if(allDisc&&xt.step<1){xt.step=1;xt.out=[];for(let v=Math.ceil(view.x0);v<=view.x1;v++)xt.out.push(v)}
+  ctx.lineWidth=1;ctx.strokeStyle=themeVar('--grid');ctx.beginPath();
+  xt.out.forEach(v=>{const p=Math.round(sx(v))+.5;ctx.moveTo(p,y0p);ctx.lineTo(p,y1p)});
+  yt.out.forEach(v=>{const p=Math.round(sy(v))+.5;ctx.moveTo(x0p,p);ctx.lineTo(x1p,p)});
+  ctx.stroke();
+  ctx.strokeStyle=themeVar('--axis');ctx.beginPath();
+  if(view.y0<=0&&view.y1>=0){const p=Math.round(sy(0))+.5;ctx.moveTo(x0p,p);ctx.lineTo(x1p,p)}
+  if(view.x0<=0&&view.x1>=0){const p=Math.round(sx(0))+.5;ctx.moveTo(p,y0p);ctx.lineTo(p,y1p)}
+  ctx.stroke();
+  ctx.strokeStyle=themeVar('--axis');ctx.strokeRect(x0p+.5,y0p+.5,x1p-x0p-1,y1p-y0p-1);
+  ctx.fillStyle=themeVar('--muted');ctx.font='12px Consolas, "Cascadia Mono", monospace';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  xt.out.forEach(v=>ctx.fillText(fmtTick(v,xt.step),sx(v),y1p+7));
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  yt.out.forEach(v=>ctx.fillText(fmtTick(v,yt.step),x0p-7,sy(v)));
+
+  ctx.save();ctx.beginPath();ctx.rect(x0p,y0p,x1p-x0p,y1p-y0p);ctx.clip();
+  const base=clampPx(sy(0)),vis=curves.filter(c=>c.visible),discs=vis.filter(c=>c.discrete);
+  const [pa,pb]=probeBounds(), pc=vis.find(c=>c.id===probe.id);
+  if(pc&&!pc.discrete){
+    const a=Math.max(pa,view.x0),b=Math.min(pb,view.x1);
+    if(b>a){
+      ctx.beginPath();ctx.moveTo(sx(a),base);
+      const n=Math.max(2,Math.ceil(sx(b)-sx(a)));
+      for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=ev(pc,x);ctx.lineTo(sx(x),clampPx(sy(isFinite(y)?y:0)))}
+      ctx.lineTo(sx(b),base);ctx.closePath();ctx.fillStyle=rgba(colourOf(pc.color),.16);ctx.fill();
+    }
+  }
+  for(const c of vis){
+    ctx.strokeStyle=colourOf(c.color);ctx.fillStyle=colourOf(c.color);
+    if(c.discrete){
+      const kmin=Math.ceil(view.x0),kmax=Math.floor(view.x1),count=kmax-kmin+1;
+      const stride=Math.max(1,Math.ceil(count/((x1p-x0p)/3)));
+      const off=(discs.indexOf(c)-(discs.length-1)/2)*Math.min(5,(sx(1)-sx(0))/(discs.length+1));
+      if(document.getElementById('join')?.checked){
+        // a thin line through the tops of the bars, so the shape reads like a curve
+        ctx.save();ctx.lineWidth=1.5;ctx.lineJoin='round';ctx.globalAlpha=.75;ctx.beginPath();let pen=false;
+        for(let k=kmin;k<=kmax;k+=stride){
+          const y=ev(c,k); if(!isFinite(y)){pen=false;continue}
+          const px=sx(k)+off,py=clampPx(sy(y));
+          if(pen) ctx.lineTo(px,py); else {ctx.moveTo(px,py);pen=true}
+        }
+        ctx.stroke();ctx.restore();
+      }
+      ctx.lineWidth=2;
+      for(let k=kmin;k<=kmax;k+=stride){
+        const y=ev(c,k); if(!isFinite(y)||y===0) continue;
+        const faded=c===pc&&(k<pa||k>pb);
+        ctx.globalAlpha=faded?.28:1;
+        const px=sx(k)+off,py=clampPx(sy(y));
+        ctx.beginPath();ctx.moveTo(px,base);ctx.lineTo(px,py);ctx.stroke();
+        if(stride===1){ctx.beginPath();ctx.arc(px,py,3.5,0,7);ctx.fill()}
+      }
+      ctx.globalAlpha=1;
+    }else{
+      ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();let pen=false;
+      const n=Math.ceil(x1p-x0p);
+      for(let i=0;i<=n;i++){
+        const x=view.x0+(view.x1-view.x0)*i/n,y=ev(c,x);
+        if(!isFinite(y)){pen=false;continue}
+        const py=clampPx(sy(y));
+        pen?ctx.lineTo(x0p+i,py):ctx.moveTo(x0p+i,py);pen=true;
+      }
+      ctx.stroke();
+    }
+  }
+  const ro=$('readout');
+  if(hoverX!==null&&vis.length){
+    const snap=allDisc?Math.round(hoverX):hoverX, px=sx(snap);
+    ctx.strokeStyle=themeVar('--hair');ctx.setLineDash([3,4]);ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(px,y0p);ctx.lineTo(px,y1p);ctx.stroke();ctx.setLineDash([]);
+    let rows=[`<div>${allDisc?'k':'x'} = ${fmt(snap)}</div>`];
+    for(const c of vis){
+      const xx=c.discrete?Math.round(hoverX):hoverX,y=ev(c,xx);
+      if(isFinite(y)){ctx.fillStyle=themeVar('--paper');ctx.strokeStyle=colourOf(c.color);ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx(xx),clampPx(sy(y)),4.5,0,7);ctx.fill();ctx.stroke()}
+      rows.push(`<div><i style="background:${cssColour(c.color)}"></i>${esc(c.label.slice(0,22))}: ${fmt(y)}</div>`);
+    }
+    ro.innerHTML=rows.join('');ro.hidden=false;
+  }else ro.hidden=true;
+  ctx.restore();
+  updateStats();
+}
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+/* ---------- chances (CDF) and cut-offs (quantiles) ---------- */
+const lowK=c=>c.dist.id==='geometric'?1:0;
+function cdf(c,x){
+  const P=c.P,id=c.dist.id;
+  if(c.discrete){
+    const top=Math.floor(x); if(top<lowK(c)) return 0;
+    let s=0;for(let k=lowK(c),n=0;k<=top&&n<2e5;k++,n++){const y=ev(c,k);if(isFinite(y))s+=y}
+    return Math.min(1,s);
+  }
+  const simpson=(a,b,n=4000)=>{if(!(b>a))return 0;const h=(b-a)/n,f=t=>{let y=ev(c,t);if(!isFinite(y))y=ev(c,t+h*1e-3);return isFinite(y)?y:0};
+    let s=f(a)+f(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3};
+  switch(id){
+    case 'normal': return FN.pnorm(x,P.mu,P.sigma);
+    case 'exponential': return x<=0?0:1-Math.exp(-P.lambda*x);
+    case 'uniform':{const lo=Math.min(P.a,P.b),hi=Math.max(P.a,P.b);return x<=lo?0:x>=hi?1:(x-lo)/(hi-lo)}
+    case 'logistic': return 1/(1+Math.exp(-(x-P.mu)/P.s));
+    case 'laplace': return x<P.mu?.5*Math.exp((x-P.mu)/P.b):1-.5*Math.exp(-(x-P.mu)/P.b);
+    case 'weibull': return x<=0?0:1-Math.exp(-Math.pow(x/P.lambda,P.kappa));
+    case 'cauchy': return .5+Math.atan((x-P.x0)/P.s)/Math.PI;
+    case 't': {const v=simpson(0,Math.min(Math.abs(x),1e4),8000);return x>=0?Math.min(1,.5+v):Math.max(0,.5-v)}
+    case 'beta': return x<=0?0:x>=1?1:Math.min(1,simpson(0,x));
+    default: return x<=0?0:Math.min(1,simpson(0,x,6000));   // gamma, chi-squared, log-normal: start at 0
+  }
+}
+const OPS={le:'≤',lt:'<',ge:'≥',gt:'>',eq:'=',bw:'between'};
+function chance(c,op,a,b){
+  if(c.discrete){
+    switch(op){
+      case 'le': return {p:cdf(c,a),lo:-Infinity,hi:Math.floor(a)};
+      case 'lt': return {p:cdf(c,Math.ceil(a)-1),lo:-Infinity,hi:Math.ceil(a)-1};
+      case 'ge': return {p:1-cdf(c,Math.ceil(a)-1),lo:Math.ceil(a),hi:Infinity};
+      case 'gt': return {p:1-cdf(c,Math.floor(a)),lo:Math.floor(a)+1,hi:Infinity};
+      case 'eq': return {p:isInt(a)?ev(c,Math.round(a)):0,lo:Math.round(a),hi:Math.round(a)};
+      case 'bw': {const lo=Math.ceil(Math.min(a,b)),hi=Math.floor(Math.max(a,b));return {p:Math.max(0,cdf(c,hi)-cdf(c,lo-1)),lo,hi}}
+    }
+  }
+  switch(op){
+    case 'le': case 'lt': return {p:cdf(c,a),lo:-Infinity,hi:a};
+    case 'ge': case 'gt': return {p:1-cdf(c,a),lo:a,hi:Infinity};
+    case 'bw': {const lo=Math.min(a,b),hi=Math.max(a,b);return {p:Math.max(0,cdf(c,hi)-cdf(c,lo)),lo,hi}}
+  }
+  return {p:NaN,lo:NaN,hi:NaN};
+}
+/* The x where the chance below it reaches q. Discrete: the smallest k with P(X ≤ k) ≥ q. */
+function quantile(c,q){
+  if(!(q>0&&q<1)) return NaN;
+  if(c.discrete){let s=0;for(let k=lowK(c),n=0;n<2e5;k++,n++){const y=ev(c,k);if(isFinite(y))s+=y;if(s>=q-1e-12)return k}return NaN}
+  let [lo,hi]=c.dist.range(c.P);
+  if(!(hi>lo)){lo=-1;hi=1}
+  for(let i=0;i<60&&cdf(c,lo)>q;i++){const w=hi-lo;lo-=w}
+  for(let i=0;i<60&&cdf(c,hi)<q;i++){const w=hi-lo;hi+=w}
+  for(let i=0;i<70;i++){const m=(lo+hi)/2;if(cdf(c,m)<q)lo=m;else hi=m}
+  return (lo+hi)/2;
+}
+const pct=p=>p>=0.995&&p<1?'over 99%':p>0&&p<0.005?'under 1%':Math.round(p*100)+'%';
+let tab='p';
+function updateAnswer(){
+  const c=curves.find(c=>c.id===probe.id);
+  if(!c){$('pval').textContent='—';$('plab').textContent='Pick a distribution first.';shade=[NaN,NaN];return}
+  if(tab==='p'){
+    const op=$('pop').value,a=+$('pa').value,b=+$('pb').value;
+    $('pand').hidden=op!=='bw';
+    if($('pa').value===''||!isFinite(a)||(op==='bw'&&($('pb').value===''||!isFinite(b)))){$('pval').textContent='—';$('plab').textContent='Type a number above.';shade=[NaN,NaN];return}
+    const r=chance(c,op,a,b);
+    shade=[r.lo,r.hi];
+    const q=op==='bw'?`P(${fmt(Math.min(a,b))} ≤ X ≤ ${fmt(Math.max(a,b))})`:`P(X ${OPS[op]} ${fmt(a)})`;
+    $('pval').textContent=`${q} = ${r.p.toFixed(4)}`;
+    let words=`About a ${pct(r.p)} chance.`;
+    if(!c.discrete&&(op==='lt'||op==='gt')) words+='<small>For a continuous distribution, “less than” and “at most” give the same answer, because a single exact value has no area.</small>';
+    if(!c.discrete&&op==='eq') words='';
+    if(c.discrete&&(op==='lt'||op==='gt')) words+=`<small>For whole numbers this is the same as P(X ${op==='lt'?'≤':'≥'} ${op==='lt'?Math.ceil(a)-1:Math.floor(a)+1}).</small>`;
+    $('plab').innerHTML=words;
+  }else{
+    const q=+$('qp').value,tail=$('qtail').value;
+    if(!(q>0&&q<1)){$('pval').textContent='—';$('plab').textContent='Type a chance between 0 and 1, for example 0.95.';shade=[NaN,NaN];return}
+    const show=v=>c.discrete?String(v):v.toFixed(3);
+    if(tail==='below'){const x=quantile(c,q);shade=[-Infinity,x];$('pval').textContent=`x = ${show(x)}`;
+      $('plab').innerHTML=c.discrete?`The smallest whole number with P(X ≤ x) of at least ${q}. Here P(X ≤ ${x}) = ${cdf(c,x).toFixed(4)}.`:`P(X ≤ ${show(x)}) = ${q}. ${pct(q)} of the area is to the left.`}
+    else if(tail==='above'){const x=c.discrete?quantile(c,1-q)+1:quantile(c,1-q);shade=[x,Infinity];$('pval').textContent=`x = ${show(x)}`;
+      $('plab').innerHTML=c.discrete?`The smallest whole number with P(X ≥ x) of at most ${q}. Here P(X ≥ ${x}) = ${(1-cdf(c,x-1)).toFixed(4)}.`:`P(X ≥ ${show(x)}) = ${q}. ${pct(q)} of the area is to the right.`}
+    else{const a=quantile(c,(1-q)/2),b=quantile(c,(1+q)/2);shade=[a,b];$('pval').textContent=`${show(a)} to ${show(b)}`;
+      $('plab').innerHTML=`The middle ${pct(q)} lies between these, with ${+((1-q)/2).toFixed(4)} in each tail.${c.discrete?'<small>For whole numbers the middle chance is only roughly this.</small>':''}`}
+  }
+}
+
+/* ---------- integration & stats ---------- */
+function integrate(c,a,b){
+  if(c.discrete){
+    let s=0;for(let k=Math.ceil(a),n=0;k<=b&&n<2e5;k++,n++){const y=ev(c,k);if(isFinite(y))s+=y}return s;
+  }
+  if(!(b>a)) return 0;
+  const n=2000,h=(b-a)/n,f=x=>{let y=ev(c,x);if(!isFinite(y))y=ev(c,x+(x===a?1:-1)*h*1e-3);return isFinite(y)?y:0};
+  let s=f(a)+f(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3;
+}
+function moments(c){
+  if(c.dist) return {exact:true,m:c.dist.mean(c.P),v:c.dist.vr(c.P)};
+  let A=0,M=0,S=0;
+  if(c.discrete){for(let k=Math.ceil(view.x0),n=0;k<=view.x1&&n<2e5;k++,n++){const y=ev(c,k);if(isFinite(y)){A+=y;M+=k*y;S+=k*k*y}}}
+  else{const n=600,h=(view.x1-view.x0)/n;for(let i=0;i<=n;i++){const x=view.x0+i*h,y=ev(c,x),w=(i===0||i===n?1:i%2?4:2)*h/3;if(isFinite(y)){A+=w*y;M+=w*x*y;S+=w*x*x*y}}}
+  const m=M/A;return {exact:false,A,m,v:S/A-m*m};
+}
+function updateStats(){
+  for(const c of curves){
+    const el=document.querySelector(`[data-stats="${c.id}"]`); if(!el) continue;
+    const pre=document.querySelector(`[data-r="${c.id}"]`);
+    if(pre&&pre.closest('details').open) pre.textContent=rCode(c);
+    const r=moments(c);
+    el.innerHTML=r.exact
+      ?`mean <b>${fmt(r.m)}</b> · var <b>${fmt(r.v)}</b> · sd <b>${fmt(Math.sqrt(r.v))}</b>`
+      :`in view: ${c.discrete?'Σ':'∫'} <b>${fmt(r.A)}</b> · mean ≈ <b>${fmt(r.m)}</b> · var ≈ <b>${fmt(r.v)}</b>`;
+  }
+}
+
+/* ---------- curve cards ---------- */
+function prettyEq(c){
+  let s=esc(String(c.expr).trim().replace(/^(?:y|f\s*\(\s*[xk]\s*\)|p\s*\(\s*[xk]\s*\))\s*=\s*/i,''));
+  s=s.replace(/\^\(([^()]*)\)/g,'<sup>$1</sup>').replace(/\^(-?[\w.]+)/g,'<sup>$1</sup>')
+     .replace(/\*/g,' · ').replace(/\bsqrt\b/g,'√').replace(/\bpi\b/g,'π')
+     .replace(/[A-Za-z]\w*/g,w=>GREEK[w]||w).replace(/-/g,'−');
+  return (c.discrete?'f(k) = ':'f(x) = ')+s;
+}
+function renderCurves(){
+  const box=$('curves');box.innerHTML='';
+  if(!curves.length) box.innerHTML='<p class="empty">No curves yet. Pick a distribution above.</p>';
+  for(const c of curves){
+    const el=document.createElement('div');el.className='curve';el.style.setProperty('--c',cssColour(c.color));
+    el.innerHTML=`<div class="chead">
+        <button class="swatch" type="button" aria-pressed="${c.visible}" title="Show or hide"></button>
+        <div class="cname">${esc(c.label)}<span class="kind">${c.dist?(c.discrete?'PMF':'PDF'):(c.discrete?'points':'f(x)')}</span></div>
+        <button class="x" type="button" aria-label="Remove ${esc(c.label)}">×</button></div>
+      <div class="params"></div>
+      <div class="stats" data-stats="${c.id}"></div>
+      <div class="eq">${c.dist?c.dist.eq:prettyEq(c)}</div>
+      <details class="rbox"><summary>R code</summary>
+        <pre data-r="${c.id}"></pre><button type="button" class="copy">Copy</button></details>`;
+    el.querySelector('details').ontoggle=e=>{if(e.target.open)el.querySelector('pre').textContent=rCode(c)};
+    const copyBtn=el.querySelector('.copy');
+    copyBtn.onclick=async()=>{
+      const pre=el.querySelector('pre');
+      try{await navigator.clipboard.writeText(pre.textContent);copyBtn.textContent='Copied'}
+      catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);copyBtn.textContent='Selected, press Ctrl+C'}
+      setTimeout(()=>copyBtn.textContent='Copy',1800);
+    };
+    el.querySelector('.swatch').onclick=e=>{c.visible=!c.visible;e.currentTarget.setAttribute('aria-pressed',c.visible);if($('auto').checked)fit();draw()};
+    el.querySelector('.x').onclick=()=>{curves=curves.filter(k=>k!==c);if(probe.id===c.id)probe.id=curves[0]?.id??null;renderCurves();fit();draw()};
+    const pbox=el.querySelector('.params');
+    for(const p of c.params){
+      const row=document.createElement('div');row.className='prow';
+      row.innerHTML=`<span class="pname" title="${esc(p.name)}">${GREEK[p.name]||esc(p.name)}</span>
+        <input class="lim" type="number" step="any" value="${p.min}" aria-label="${esc(p.name)} minimum">
+        <input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.value}" aria-label="${esc(p.name)}">
+        <input class="lim" type="number" step="any" value="${p.max}" aria-label="${esc(p.name)} maximum">
+        <input type="number" step="${p.step}" value="${p.value}" aria-label="${esc(p.name)} value">`;
+      const [mn,rg,mx,val]=row.querySelectorAll('input');
+      const set=v=>{p.value=v;c.P[p.name]=v;draw()};
+      rg.oninput=()=>{val.value=rg.value;set(+rg.value)};
+      rg.onchange=()=>{if($('auto').checked){fit();draw()}};
+      val.onchange=()=>{const v=+val.value;if(!isFinite(v))return;
+        if(v<p.min){p.min=v;mn.value=v;rg.min=v} if(v>p.max){p.max=v;mx.value=v;rg.max=v}
+        rg.value=v;set(v);if($('auto').checked){fit();draw()}};
+      mn.onchange=()=>{p.min=+mn.value;rg.min=p.min};
+      mx.onchange=()=>{p.max=+mx.value;rg.max=p.max};
+      pbox.append(row);
+    }
+    box.append(el);
+  }
+  const sel=$('pcurve');sel.innerHTML=curves.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');
+  if(probe.id!==null) sel.value=probe.id;
+  $('pwhich').hidden=curves.length<2;
+  $('pop').querySelector('[value=eq]').hidden=!(curves[0]&&curves[0].discrete);
+  if($('pop').value==='eq'&&!(curves[0]&&curves[0].discrete)) $('pop').value='le';
+}
+
+/* Only one kind of distribution is shown at a time: comparing a Poisson with a normal on one
+   graph mixes a probability mass with a density, which does not mean anything. */
+const MAX_CURVES=6;
+function addCurves(specs){
+  let note='';
+  const kind=specs[0].distId;
+  if(curves.length&&curves[0].dist.id!==kind){
+    note=`Switched to ${DISTS.find(d=>d.id===kind).name}. Only one kind of distribution is shown at a time.`;
+    curves=[];probe.id=null;
+  }
+  const room=MAX_CURVES-curves.length;
+  if(room<=0){status(`There is room for ${MAX_CURVES} curves. Remove one to add another.`,true);return false}
+  if(specs.length>room) note=(note?note+' ':'')+`Only the first ${room} were added.`;
+  const made=specs.slice(0,room).map(makeCurve);
+  curves.push(...made);
+  if(curves.length>1) curves.forEach((c,i)=>{c.label=`${c.dist.name} ${i+1}`});
+  else curves[0].label=curves[0].dist.name;
+  if(probe.id===null||!curves.some(c=>c.id===probe.id)){probe.id=made[0].id;defaultBounds(made[0])}
+  renderCurves();fit();draw();
+  status(note);
+  return true;
+}
+function defaultBounds(c){
+  const m=c.dist.mean(c.P),s=Math.sqrt(c.dist.vr(c.P));
+  const r=v=>c.discrete?Math.round(v):+v.toFixed(2);
+  if(!isFinite(m)||!isFinite(s)){$('pa').value=1;$('pb').value=2;return}
+  $('pa').value=r(m+s);$('pb').value=r(m+2*s);
+}
+const redraw=()=>{updateAnswer();draw()};
+$('pcurve').onchange=e=>{probe.id=+e.target.value;redraw()};
+$('pa').oninput=$('pb').oninput=$('pop').onchange=$('qp').oninput=$('qtail').onchange=redraw;
+const setTab=t=>{tab=t;$('tabP').setAttribute('aria-pressed',t==='p');$('tabQ').setAttribute('aria-pressed',t==='q');$('modeP').hidden=t!=='p';$('modeQ').hidden=t!=='q';redraw()};
+$('tabP').onclick=()=>setTab('p');$('tabQ').onclick=()=>setTab('q');
+
+const distSpec=(d,vals={})=>({label:d.name,expr:d.expr,distId:d.id,
+  params:d.ps.map(([name,v,min,max,step])=>{const val=name in vals?vals[name]:v;return{name,value:val,min:Math.min(min,val),max:Math.max(max,val),step}})});
+
+/* ---------- R code ---------- */
+const rn=v=>String(+(+v).toPrecision(6));
+const R_MAP={ln:'log',fact:'factorial',ceil:'ceiling',min:'pmin',max:'pmax',dgamma:'dgamma_scale',dgeom:'dgeom1'};
+const R_HELP={
+  erf:'erf <- function(x) 2 * pnorm(x * sqrt(2)) - 1',
+  cbrt:'cbrt <- function(x) sign(x) * abs(x)^(1/3)',
+  pow:'pow <- function(a, b) a^b',
+  dgamma_scale:'dgamma_scale <- function(x, shape, scale) dgamma(x, shape = shape, scale = scale)',
+  dgeom1:'dgeom1 <- function(k, p) dgeom(k - 1, p)  # R counts failures, not trials',
+  dlaplace:'dlaplace <- function(x, mu, b) exp(-abs(x - mu) / b) / (2 * b)',
+};
+function toR(expr,v){
+  const helpers=new Set();
+  let s=String(expr).trim().replace(/^(?:y|f\s*\(\s*[xk]\s*\)|p\s*\(\s*[xk]\s*\))\s*=\s*/i,'')
+    .replace(/(^|[^\w.])(\d+\.?\d*)\s*(?![eE][+-]?\d)([A-Za-z(])/g,'$1$2*$3').replace(/\)\s*(?=[A-Za-z(])/g,')*');
+  s=s.replace(/[A-Za-z_]\w*/g,id=>{
+    if(id==='x'||id==='k') return v;
+    if(id==='e') return 'exp(1)';
+    const m=R_MAP[id]||id; if(R_HELP[m]) helpers.add(m); return m;
+  });
+  return {body:s,helpers:[...helpers].map(h=>R_HELP[h]),warn:/&&|\|\||\?/.test(s)};
+}
+function rCode(c){
+  const v=c.discrete?'k':'x', yl=c.discrete?'P(X = k)':'f(x)';
+  const [lo,hi]=c.dist?c.dist.range(c.P):[view.x0,view.x1];
+  const lines=[];let call;
+  if(c.dist) call=c.dist.r(c.P,v);
+  else{
+    const t=toR(c.expr,v);
+    lines.push(...t.helpers);
+    c.params.forEach(p=>lines.push(`${p.name} <- ${rn(p.value)}`));
+    if(t.warn) lines.push('# rewrite ?: && || using ifelse() for R');
+    lines.push(`f <- function(${v}) ${t.body}`);
+    call=`f(${v})`;
+  }
+  if(c.discrete){
+    lines.push(`k <- ${Math.ceil(lo)}:${Math.floor(hi)}`,`p <- ${call}`,
+      `plot(k, p, type = "h", lwd = 2, xlab = "k", ylab = "${yl}")`,`points(k, p, pch = 16)`);
+  }else{
+    lines.push(`curve(${c.dist?call:'f'}, from = ${rn(lo)}, to = ${rn(hi)}, n = 501, lwd = 2, xlab = "x", ylab = "${yl}")`);
+  }
+  return lines.join('\n');
+}
+
+/* ---------- reading typed requests ---------- */
+/* Distributions only. "normal sd 1 and sd 2" or "normal sigma 1, 2" gives two normals. */
+const KEYS=DISTS.flatMap(d=>d.keys.map(k=>({k,d}))).sort((a,b)=>b.k.length-a.k.length);
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const ALIAS={mu:['mu','mean'],sigma:['sigma','sd','standard deviation','std'],lambda:['lambda','rate','mean'],
+  n:['n','size','trials'],p:['p','prob','probability'],nu:['nu','df','degrees of freedom','degree of freedom'],
+  r:['r','successes'],alpha:['alpha','shape'],theta:['theta','scale'],kappa:['kappa','shape'],a:['a','min','lower'],b:['b','max','upper'],
+  x0:['x0','location'],s:['s','scale']};
+const WORDS={two:2,three:3,four:4,five:5,six:6,both:2};
+const NUM='(-?\\d*\\.?\\d+)';
+function interpret(text){
+  const t=' '+text.toLowerCase().replace(/[()]/g,' ')+' ';
+  if(/[=^*/]|\by\s*=|\bf\s*\(/.test(t)) throw new Error('Only probability distributions can be plotted here. Pick one below, or type for example “normal sd 2”.');
+  const found=[];let rest=t;
+  for(const {k,d} of KEYS){
+    const re=new RegExp('(^|[^a-z])'+reEsc(k)+'s?(?=[^a-z]|$)');const m=re.exec(rest);
+    if(m&&!found.some(f=>f.d===d)){found.push({d,pos:m.index});rest=rest.slice(0,m.index)+' '.repeat(m[0].length)+rest.slice(m.index+m[0].length)}
+  }
+  if(!found.length) throw new Error('That isn’t a distribution this page knows. Try a name such as normal, binomial or Poisson, with values like “sd 2” or “n 30 p 0.4”.');
+  found.sort((a,b)=>a.pos-b.pos);
+  const d=found[0].d;
+  const vals={};let count=1;
+  for(const [name] of d.ps){
+    const names=[...new Set([name,GREEK[name],...(ALIAS[name]||[])].filter(Boolean))].map(reEsc).join('|');
+    const re=new RegExp('(?:^|[^a-z])(?:'+names+')\\s*(?:=|:|of|is|at)?\\s*'+NUM+'((?:\\s*(?:,|and|or|&|vs|versus)\\s*'+NUM+')*)','g');
+    const got=[];
+    for(const m of rest.matchAll(re)){got.push(+m[1]);if(m[2])for(const x of m[2].matchAll(/-?\d*\.?\d+/g))got.push(+x[0])}
+    if(got.length){vals[name]=got;count=Math.max(count,got.length)}
+  }
+  for(const [w,n] of Object.entries(WORDS)) if(new RegExp('(^|[^a-z])'+w+'(?=[^a-z])').test(t)) count=Math.max(count,n);
+  const specs=[];
+  for(let i=0;i<Math.min(count,MAX_CURVES);i++){
+    const v={};for(const [k,list] of Object.entries(vals)) v[k]=list[Math.min(i,list.length-1)];
+    specs.push(distSpec(d,v));
+  }
+  const notes=[];
+  if(found.length>1) notes.push(`Showing ${d.name} only. ${found.slice(1).map(f=>f.d.name).join(' and ')} can’t share a graph with it.`);
+  if(count>MAX_CURVES) notes.push(`Only ${MAX_CURVES} curves fit at once.`);
+  return {specs,note:notes.join(' ')};
+}
+
+function status(msg,isErr){const s=$('status');s.className=isErr?'err':'';s.textContent=msg||''}
+$('ask').onsubmit=ev=>{
+  ev.preventDefault();
+  const text=$('q').value.trim(); if(!text) return;
+  let r;
+  try{r=interpret(text)}catch(e){status(e.message,true);return}
+  if(addCurves(r.specs)!==false){if(r.note)status((($('status').textContent||'')+' '+r.note).trim());$('q').value=''}
+};
+
+/* ---------- pan / zoom / hover ---------- */
+let drag=null;
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const f=Math.exp(e.deltaY*0.0015),cx=ix(mx),cy=iy(my);
+  view.x0=cx-(cx-view.x0)*f;view.x1=cx+(view.x1-cx)*f;
+  if(!e.shiftKey){view.y0=cy-(cy-view.y0)*f;view.y1=cy+(view.y1-cy)*f}
+  draw();
+},{passive:false});
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,v:{...view}};cv.setPointerCapture(e.pointerId);cv.classList.add('drag')});
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect();
+  if(drag){
+    const dx=(e.clientX-drag.x)/(W-PAD.l-PAD.r)*(drag.v.x1-drag.v.x0),dy=(e.clientY-drag.y)/(H-PAD.t-PAD.b)*(drag.v.y1-drag.v.y0);
+    view={x0:drag.v.x0-dx,x1:drag.v.x1-dx,y0:drag.v.y0+dy,y1:drag.v.y1+dy};
+  }
+  const mx=e.clientX-r.left;
+  hoverX=mx>=PAD.l&&mx<=W-PAD.r?ix(mx):null;draw();
+});
+cv.addEventListener('pointerup',()=>{drag=null;cv.classList.remove('drag')});
+cv.addEventListener('pointerleave',()=>{if(!drag){hoverX=null;draw()}});
+$('fit').onclick=()=>{fit();draw()};
+
+/* ---------- start ---------- */
+DISTS.forEach(d=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=d.name;
+  b.onclick=()=>addCurves([distSpec(d)]);$('builtins').append(b)});
+addCurves([distSpec(DISTS[0],{lambda:4})]);
+$('pop').value='ge';$('pa').value=6;redraw();
+</script>
+
+<section id="cbview" hidden>
+  <div class="cb-wrap">
+    <p class="cb-sub">Paint a cloud of points onto the grid, or use your own data. Pearson&rsquo;s <em>r</em> and the line of best fit update with every change.</p>
+    <div class="cb-stage">
+      <div class="cb-plot">
+        <canvas id="cbBoard" width="1280" height="900"></canvas>
+        <p class="cb-hint" id="cbHint" hidden>Drag across the grid to scatter points.</p>
+      </div>
+      <div class="cb-rail">
+        <div class="cb-rblock">
+          <span class="cb-eyebrow">Pearson&rsquo;s r</span>
+          <span class="cb-rvalue" id="cbR">&mdash;</span>
+          <span class="cb-rword" id="cbWord">no points yet</span>
+          <div class="cb-meter"><i id="cbBar"></i><b></b></div>
+          <div class="cb-ends"><span>&minus;1</span><span>0</span><span>+1</span></div>
+        </div>
+        <dl class="cb-dl">
+          <dt>n</dt><dd id="cbN">0</dd>
+          <dt>r&sup2;</dt><dd id="cbR2">&mdash;</dd>
+          <dt>mean x</dt><dd id="cbMx">&mdash;</dd>
+          <dt>mean y</dt><dd id="cbMy">&mdash;</dd>
+          <dt>fit</dt><dd id="cbFit">&mdash;</dd>
+        </dl>
+        <div class="cb-tools">
+          <div class="cb-seg" role="group" aria-label="Brush mode">
+            <button type="button" id="cbScatter" aria-pressed="true">Scatter</button>
+            <button type="button" id="cbErase" aria-pressed="false">Erase</button>
+          </div>
+          <label class="cb-field" for="cbRadius"><span>Brush radius<em id="cbRadiusOut">70</em></span>
+            <input type="range" id="cbRadius" min="20" max="180" step="5" value="70"></label>
+          <label class="cb-field" for="cbDensity"><span>Points per dab<em id="cbDensityOut">4</em></span>
+            <input type="range" id="cbDensity" min="1" max="12" step="1" value="4"></label>
+          <button class="cb-ghost" type="button" id="cbClear">Clear the grid</button>
+          <details class="rbox cb-data"><summary>Use my own data</summary>
+            <p>One point per line, x then y, separated by a comma, space or tab. Copy two columns from a spreadsheet and paste them here.</p>
+            <textarea id="cbPaste" spellcheck="false" placeholder="1.2, 3.4&#10;2.0, 4.1&#10;3.1, 5.9"></textarea>
+            <button type="button" class="cb-ghost" id="cbUse">Use this data</button>
+            <p id="cbPasteMsg" role="status"></p></details>
+          <details class="rbox"><summary>R code</summary><pre id="cbCode"></pre>
+            <button type="button" class="copy" id="cbCopy">Copy</button></details>
+        </div>
+      </div>
+    </div>
+    <footer class="cb-foot">r measures straight-line association only. A tight curve or a single far-off point can move it a long way &mdash; the cloud is worth reading alongside the number.</footer>
+  </div>
+</section>
+
+<style>
+  /* simpler look */
+  aside{background:var(--paper);gap:22px}
+  .curve,.prob{background:transparent;border:0;border-top:1px solid var(--rule);padding:12px 0 0}
+  .kind{display:none}
+  .chip{border-color:transparent;background:var(--panel)}
+  .expr{background:transparent;border-color:var(--rule)}
+  .eq{border-top:0;padding-top:0;font-size:15px}
+  .toolbar{border-bottom:0;padding:12px 18px 0}
+  .top{border-bottom:0;padding:16px 22px 8px}
+  #readout{border-color:transparent;box-shadow:0 2px 10px rgb(0 0 0 / .12)}
+  .rbox summary{font-size:14px}
+  .stats{display:block;font-size:13px}
+  .note{margin:6px 0 0;font:13px/1.45 var(--read);color:var(--muted)}
+  .tabs{display:flex;margin-bottom:10px}
+  .tabs button{flex:1;font:600 15px var(--heading);padding:7px 6px;background:transparent;color:var(--muted);border:1px solid var(--rule);margin-left:-1px;cursor:pointer}
+  .tabs button:first-child{margin-left:0}
+  .tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-ink)}
+  .which{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:16px}
+  .which select{flex:1;padding:5px;border:1px solid var(--rule);background:transparent}
+  .sentence{margin:0;font:16px/2.1 var(--read)}
+  .sentence select,.sentence input{font:15px var(--read);padding:3px 6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+  .sentence input{width:78px;font-family:var(--mono)}
+  .answer{margin-top:10px;padding:10px 12px;background:var(--panel)}
+  #pval{font:600 26px var(--mono);margin:0;font-variant-numeric:tabular-nums}
+  #plab{font:14px/1.5 var(--read);color:var(--ink);margin-top:4px}
+  #plab small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+  .paren{font-size:1.7em;line-height:0;vertical-align:-.14em;font-style:normal}
+  .nck{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.05;text-align:center;font-size:.8em;margin:0 1px}
+  .cb-data textarea{width:100%;min-height:110px;font:13px/1.4 var(--mono);padding:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);resize:vertical}
+  .cb-data p{margin:4px 0;font:13px/1.45 var(--read);color:var(--muted)}
+  .cb-data .err{color:var(--danger)}
+</style>
+<style>
+  #cbview{}
+  .cb-wrap{max-width:1060px;margin:0 auto;padding:26px 20px 44px;display:flex;flex-direction:column;gap:22px}
+  .cb-sub{margin:0;color:var(--muted);max-width:62ch;font:15px/1.55 var(--read)}
+  .cb-stage{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:28px;align-items:start}
+  .cb-plot{position:relative;border:1px solid var(--rule);background:var(--paper)}
+  #cbview canvas{position:static;display:block;width:100%;height:auto;inset:auto;touch-action:none;cursor:none}
+  .cb-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--muted);font-size:13px;pointer-events:none;text-align:center}
+  .cb-rail{display:flex;flex-direction:column;gap:20px}
+  .cb-rblock{display:flex;flex-direction:column;gap:2px}
+  .cb-eyebrow{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .cb-rvalue{font:500 52px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .cb-rword{font-size:13px;color:var(--muted)}
+  .cb-meter{height:6px;background:var(--grid);position:relative;margin-top:10px}
+  .cb-meter i{position:absolute;top:0;bottom:0;background:var(--pos)}
+  .cb-meter b{position:absolute;top:-3px;bottom:-3px;width:1px;left:50%;background:var(--rule)}
+  .cb-ends{display:flex;justify-content:space-between;font:400 10px var(--mono);color:var(--muted);margin-top:4px}
+  .cb-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;border-top:1px solid var(--rule);padding-top:14px}
+  .cb-dl dt{color:var(--muted);font-size:12px}
+  .cb-dl dd{margin:0;text-align:right;font:12px var(--mono);font-variant-numeric:tabular-nums}
+  .cb-tools{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--rule);padding-top:14px}
+  .cb-seg{display:flex}
+  .cb-seg button{flex:1;font:inherit;font-size:12px;padding:7px 4px;background:var(--paper);color:var(--muted);border:1px solid var(--rule);margin-left:-1px;cursor:pointer}
+  .cb-seg button:first-child{margin-left:0}
+  .cb-seg button[aria-pressed="true"]{color:var(--on-ink);background:var(--accent);border-color:var(--accent)}
+  .cb-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+  .cb-field span{display:flex;justify-content:space-between;font-family:var(--mono)}
+  .cb-field input[type=range]{width:100%;accent-color:var(--pos)}
+  .cb-ghost{font:inherit;font-size:12px;padding:7px;background:var(--paper);color:var(--ink);border:1px solid var(--rule);cursor:pointer}
+  .cb-ghost:hover,.cb-seg button:hover{border-color:var(--muted)}
+  .cb-foot{color:var(--muted);font-size:12px;border-top:1px solid var(--rule);padding-top:12px}
+  @media (max-width:760px){.cb-stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<script>
+(function(){
+  const cv=document.getElementById('cbBoard'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,PAD={l:88,r:34,t:34,b:74};
+  const px=v=>PAD.l+v/100*(W-PAD.l-PAD.r), py=v=>H-PAD.b-v/100*(H-PAD.t-PAD.b);
+  const ux=p=>(p-PAD.l)/(W-PAD.l-PAD.r)*100, uy=p=>(H-PAD.b-p)/(H-PAD.t-PAD.b)*100;
+  let pts=[],mode='scatter',radius=70,density=4,cursor=null,drawing=false,last=null;
+  let M={x0:0,x1:100,y0:0,y1:100};            // the axes' real range; pasted data sets it
+  const rx=g=>M.x0+g/100*(M.x1-M.x0), ry=g=>M.y0+g/100*(M.y1-M.y0);
+  const gx=v=>(v-M.x0)/(M.x1-M.x0)*100, gy=v=>(v-M.y0)/(M.y1-M.y0)*100;
+  const nf=v=>{const a=Math.abs(v);return a===0?'0':a>=1e5||a<1e-3?v.toExponential(2):String(+v.toPrecision(4))};
+  for(let i=0;i<46;i++){const x=12+Math.random()*76,y=0.72*x+16+(Math.random()-0.5)*34;if(y>2&&y<98)pts.push({x,y})}
+
+  function stats(){
+    const n=pts.length; if(n<2) return {n};
+    const R=pts.map(p=>({x:rx(p.x),y:ry(p.y)}));
+    let sx=0,sy=0; for(const p of R){sx+=p.x;sy+=p.y}
+    const mx=sx/n,my=sy/n; let sxy=0,sxx=0,syy=0;
+    for(const p of R){const dx=p.x-mx,dy=p.y-my;sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy}
+    if(sxx===0||syy===0) return {n,mx,my};
+    const slope=sxy/sxx;
+    return {n,mx,my,r:sxy/Math.sqrt(sxx*syy),slope,intercept:my-slope*mx};
+  }
+  function label(r){
+    const a=Math.abs(r),dir=r>0?'positive':'negative';
+    if(a<0.1) return 'essentially no linear relationship';
+    if(a<0.3) return 'weak '+dir+' relationship';
+    if(a<0.5) return 'modest '+dir+' relationship';
+    if(a<0.7) return 'moderate '+dir+' relationship';
+    if(a<0.9) return 'strong '+dir+' relationship';
+    return 'very strong '+dir+' relationship';
+  }
+  const css=n=>getComputedStyle(document.getElementById('cbview')).getPropertyValue(n).trim();
+
+  function draw(){
+    const s=stats();
+    ctx.clearRect(0,0,W,H);ctx.fillStyle=css('--paper');ctx.fillRect(0,0,W,H);
+    ctx.lineWidth=1;ctx.strokeStyle=css('--grid');
+    ctx.font='400 17px Consolas, "Cascadia Mono", monospace';ctx.fillStyle=css('--muted');
+    for(let v=0;v<=100;v+=10){
+      ctx.beginPath();ctx.moveTo(px(v),py(0));ctx.lineTo(px(v),py(100));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(px(0),py(v));ctx.lineTo(px(100),py(v));ctx.stroke();
+      if(v%20===0){
+        ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(nf(rx(v)),px(v),py(0)+12);
+        ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(nf(ry(v)),px(0)-12,py(v));
+      }
+    }
+    ctx.strokeStyle=css('--rule');ctx.strokeRect(px(0),py(100),px(100)-px(0),py(0)-py(100));
+    ctx.fillStyle=css('--muted');ctx.font='400 16px Consolas, "Cascadia Mono", monospace';
+    ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('x',(px(0)+px(100))/2,H-20);
+    ctx.save();ctx.translate(24,(py(0)+py(100))/2);ctx.rotate(-Math.PI/2);ctx.fillText('y',0,0);ctx.restore();
+    if(s.r!==undefined){
+      const yAt=g=>gy(s.slope*rx(g)+s.intercept);
+      ctx.save();ctx.beginPath();ctx.rect(px(0),py(100),px(100)-px(0),py(0)-py(100));ctx.clip();
+      ctx.strokeStyle=s.r>=0?css('--pos'):css('--neg');ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.moveTo(px(0),py(yAt(0)));ctx.lineTo(px(100),py(yAt(100)));ctx.stroke();ctx.restore();
+      ctx.setLineDash([5,7]);ctx.lineWidth=1;ctx.strokeStyle=css('--rule');
+      ctx.beginPath();ctx.moveTo(px(gx(s.mx)),py(0));ctx.lineTo(px(gx(s.mx)),py(100));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(px(0),py(gy(s.my)));ctx.lineTo(px(100),py(gy(s.my)));ctx.stroke();ctx.setLineDash([]);
+    }
+    ctx.fillStyle=css('--dot');ctx.globalAlpha=.62;
+    for(const p of pts){ctx.beginPath();ctx.arc(px(p.x),py(p.y),4.5,0,Math.PI*2);ctx.fill()}
+    ctx.globalAlpha=1;
+    if(cursor){
+      ctx.beginPath();ctx.arc(cursor.x,cursor.y,radius,0,Math.PI*2);
+      ctx.strokeStyle=mode==='erase'?css('--neg'):css('--pos');ctx.lineWidth=1.5;
+      ctx.setLineDash(mode==='erase'?[4,5]:[]);ctx.stroke();ctx.setLineDash([]);
+    }
+    readout(s);
+  }
+  function readout(s){
+    const set=(id,v)=>document.getElementById(id).textContent=v;
+    document.getElementById('cbHint').hidden=pts.length>0;
+    set('cbN',s.n);
+    const code=document.getElementById('cbCode');
+    if(code.closest('details').open) code.textContent=rcode();
+    if(s.r===undefined){
+      set('cbR','—');set('cbR2','—');set('cbFit','—');
+      set('cbMx',s.mx!==undefined?nf(s.mx):'—');
+      set('cbMy',s.my!==undefined?nf(s.my):'—');
+      document.getElementById('cbWord').textContent=s.n<2?'needs at least two points':'no spread in x or y';
+      document.getElementById('cbBar').style.cssText='left:50%;width:0';
+      return;
+    }
+    const r=s.r;
+    set('cbR',(r<0?'−':'')+Math.abs(r).toFixed(3));
+    set('cbR2',(r*r).toFixed(3));
+    set('cbMx',nf(s.mx));set('cbMy',nf(s.my));
+    set('cbFit','y = '+nf(s.slope)+'x '+(s.intercept<0?'− ':'+ ')+nf(Math.abs(s.intercept)));
+    document.getElementById('cbWord').textContent=label(r);
+    const bar=document.getElementById('cbBar'),half=Math.abs(r)*50;
+    bar.style.left=(r>=0?50:50-half)+'%';bar.style.width=half+'%';
+    bar.style.background=css(r>=0?'--pos':'--neg');
+  }
+  function rcode(){
+    if(!pts.length) return '# paint some points on the grid first';
+    const cap=400,stride=pts.length>cap?pts.length/cap:1,xs=[],ys=[];
+    for(let i=0;i<pts.length;i+=stride){const p=pts[Math.floor(i)];xs.push(+rx(p.x).toPrecision(6));ys.push(+ry(p.y).toPrecision(6))}
+    const lines=['x <- c('+xs.join(', ')+')','y <- c('+ys.join(', ')+')','',
+      'cor(x, y)                # Pearson’s r',
+      'cor.test(x, y)           # r with a p-value and confidence interval',
+      'fit <- lm(y ~ x)','coef(fit)','',
+      'plot(x, y, pch = 16, col = "#172033A0", xlab = "x", ylab = "y")',
+      'abline(fit, lwd = 2, col = "#0F7B6C")'];
+    if(pts.length>cap) lines.push('# the '+pts.length+' painted points were thinned to '+xs.length+' here');
+    return lines.join('\n');
+  }
+  function toCanvas(e){const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*(W/b.width),y:(e.clientY-b.top)*(H/b.height)}}
+  function dab(c){
+    if(mode==='erase'){pts=pts.filter(p=>Math.hypot(px(p.x)-c.x,py(p.y)-c.y)>radius);return}
+    for(let i=0;i<density;i++){
+      const a=Math.random()*Math.PI*2,d=radius*Math.sqrt(Math.random());
+      const x=ux(c.x+Math.cos(a)*d),y=uy(c.y+Math.sin(a)*d);
+      if(x>=0&&x<=100&&y>=0&&y<=100) pts.push({x,y});
+    }
+  }
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drawing=true;cursor=toCanvas(e);last=cursor;dab(cursor);draw()});
+  cv.addEventListener('pointermove',e=>{
+    cursor=toCanvas(e);
+    if(drawing){
+      const step=Math.max(10,radius*0.45);
+      let d=Math.hypot(cursor.x-last.x,cursor.y-last.y);
+      while(d>=step){
+        const t=step/d;
+        last={x:last.x+(cursor.x-last.x)*t,y:last.y+(cursor.y-last.y)*t};
+        dab(last);d=Math.hypot(cursor.x-last.x,cursor.y-last.y);
+      }
+    }
+    draw();
+  });
+  const stop=()=>{drawing=false};
+  cv.addEventListener('pointerup',stop);
+  cv.addEventListener('pointercancel',stop);
+  cv.addEventListener('pointerleave',()=>{cursor=null;drawing=false;draw()});
+  function setMode(m){
+    mode=m;
+    document.getElementById('cbScatter').setAttribute('aria-pressed',m==='scatter');
+    document.getElementById('cbErase').setAttribute('aria-pressed',m==='erase');
+    draw();
+  }
+  document.getElementById('cbScatter').onclick=()=>setMode('scatter');
+  document.getElementById('cbErase').onclick=()=>setMode('erase');
+  document.getElementById('cbRadius').oninput=e=>{radius=+e.target.value;document.getElementById('cbRadiusOut').textContent=radius;draw()};
+  document.getElementById('cbDensity').oninput=e=>{density=+e.target.value;document.getElementById('cbDensityOut').textContent=density};
+  document.getElementById('cbClear').onclick=()=>{pts=[];M={x0:0,x1:100,y0:0,y1:100};document.getElementById('cbPasteMsg').textContent='';draw()};
+  document.getElementById('cbUse').onclick=()=>{
+    const msg=document.getElementById('cbPasteMsg'),rows=[];let skipped=0;
+    for(const line of document.getElementById('cbPaste').value.split(/\r?\n/)){
+      if(!line.trim()) continue;
+      const nums=line.trim().split(/[\s,;]+/).map(Number);
+      if(nums.length>=2&&isFinite(nums[0])&&isFinite(nums[1])) rows.push({x:nums[0],y:nums[1]}); else skipped++;
+    }
+    if(rows.length<2){msg.className='err';msg.textContent='Paste at least two lines, each with an x and a y number.';return}
+    const span=(a,b)=>{const w=b-a||Math.abs(a)||1;return [a-w*.06,b+w*.06]};
+    const xs=rows.map(r=>r.x),ys=rows.map(r=>r.y);
+    const [x0,x1]=span(Math.min(...xs),Math.max(...xs)),[y0,y1]=span(Math.min(...ys),Math.max(...ys));
+    M={x0,x1,y0,y1};
+    pts=rows.map(r=>({x:gx(r.x),y:gy(r.y)}));
+    msg.className='';msg.textContent=`Showing ${rows.length} points`+(skipped?`, skipped ${skipped} line${skipped>1?'s that weren’t':' that wasn’t'} two numbers (such as a header).`:'.')+' You can keep painting or erasing on top.';
+    draw();
+  };
+  document.getElementById('cbCode').closest('details').ontoggle=e=>{if(e.target.open)document.getElementById('cbCode').textContent=rcode()};
+  const cp=document.getElementById('cbCopy');
+  cp.onclick=async()=>{
+    const pre=document.getElementById('cbCode');
+    try{await navigator.clipboard.writeText(pre.textContent);cp.textContent='Copied'}
+    catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='Selected, press Ctrl+C'}
+    setTimeout(()=>cp.textContent='Copy',1800);
+  };
+  draw();
+
+  const plotView=document.getElementById('plotview'),brushView=document.getElementById('cbview');
+  const bPlot=document.getElementById('vPlot'),bBrush=document.getElementById('vBrush');
+  function show(which){
+    const plot=which==='plot';
+    plotView.hidden=!plot;brushView.hidden=plot;
+    bPlot.setAttribute('aria-pressed',plot);bBrush.setAttribute('aria-pressed',!plot);
+    if(plot) window.dispatchEvent(new Event('resize')); else draw();
+  }
+  bPlot.onclick=()=>show('plot');
+  bBrush.onclick=()=>show('brush');
+})();
+</script>
+
+<script>
+/* Light unless Dark is chosen in Studybox's Settings. Also redraw when the dots switch changes. */
+(function(){
+  const apply=()=>{let t='system';try{t=JSON.parse(localStorage.getItem('guides.settings')||'{}').theme||'system'}catch(e){}
+    document.documentElement.dataset.theme=t==='dark'?'dark':'light';
+    try{draw()}catch(e){} window.dispatchEvent(new Event('resize'));};
+  addEventListener('storage',e=>{if(e.key==='guides.settings')apply()});
+  document.getElementById('join').addEventListener('change',()=>{try{draw()}catch(e){}});
+})();
+</script>

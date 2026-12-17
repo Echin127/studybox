@@ -1,0 +1,11 @@
+id,name,category,price,stock
+1,Notebook,Stationery,4.50,120
+2,Pen,Stationery,1.20,300
+3,Backpack,Bags,59.00,18
+4,Laptop sleeve,Bags,27.50,35
+5,Desk lamp,Home,34.95,12
+6,Water bottle,Home,18.00,64
+7,USB cable,Electronics,9.90,85
+8,Headphones,Electronics,79.00,0
+9,Calculator,Stationery,24.95,40
+10,Mouse,Electronics,29.00,22

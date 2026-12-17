@@ -1,0 +1,223 @@
+{
+ "language": "c",
+ "version": 1,
+ "setup": "",
+ "functions": [
+  {
+   "id": "fc01",
+   "name": "students (sample data)",
+   "category": "Sample data",
+   "syntax": "struct Student students[]",
+   "desc": "The practice dataset used by the other entries: **12 students** with a course, year and mark. Each student is one `struct` in an array. Open **View data** to see the whole table.",
+   "keywords": [
+    "students",
+    "dataset",
+    "array of structs"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n\nstruct Student {\n    int id;\n    char name[20];\n    char course[20];\n    int year;\n    double mark;\n};\n\nstruct Student students[] = {\n    {1, \"Aisha\", \"Computing\", 1, 78.5},\n    {2, \"Ben\", \"Physics\", 2, 64.0},\n    {3, \"Carla\", \"Computing\", 3, 91.0},\n    {4, \"Dan\", \"Maths\", 1, 55.5},\n    {5, \"Emi\", \"Physics\", 1, 82.0},\n    {6, \"Finn\", \"Maths\", 2, 47.5},\n    {7, \"Gita\", \"Computing\", 2, 69.0},\n    {8, \"Hamish\", \"Maths\", 3, 88.5},\n    {9, \"Isla\", \"Physics\", 3, 73.0},\n    {10, \"Jonas\", \"Computing\", 1, 39.5},\n    {11, \"Kira\", \"Maths\", 2, 95.0},\n    {12, \"Leo\", \"Physics\", 1, 60.5}\n};\n\nint main(void) {\n    int n = sizeof students / sizeof students[0];\n    for (int i = 0; i < n; i++) {\n        printf(\"%d %s %s %d %.1f\\n\", students[i].id, students[i].name,\n               students[i].course, students[i].year, students[i].mark);\n    }\n    return 0;\n}",
+     "note": "Print every student"
+    }
+   ]
+  },
+  {
+   "id": "fc02",
+   "name": "for loop",
+   "category": "Loops",
+   "syntax": "for (int i = 0; i < n; i++) { ... }",
+   "desc": "Repeats a block a set number of times. Array positions start at 0, so stop at `i < n`. C does not warn you if you read past the end.",
+   "keywords": [
+    "loop",
+    "repeat",
+    "average"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n\nint main(void) {\n    double marks[] = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n    int n = sizeof marks / sizeof marks[0];\n\n    double total = 0;\n    for (int i = 0; i < n; i++) {\n        total += marks[i];\n    }\n    printf(\"%.2f\\n\", total / n);\n    return 0;\n}",
+     "note": "Average mark"
+    }
+   ]
+  },
+  {
+   "id": "fc03",
+   "name": "if / else if / else",
+   "category": "Control flow",
+   "syntax": "if (condition) { ... } else if (condition) { ... } else { ... }",
+   "desc": "Runs the first block whose condition is true. Compare with `==`. A single `=` assigns a value instead.",
+   "keywords": [
+    "condition",
+    "branch",
+    "grade"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n\nint main(void) {\n    double marks[] = {78.5, 64.0, 39.5};\n    for (int i = 0; i < 3; i++) {\n        if (marks[i] >= 80) printf(\"%.1f HD\\n\", marks[i]);\n        else if (marks[i] >= 70) printf(\"%.1f D\\n\", marks[i]);\n        else if (marks[i] >= 50) printf(\"%.1f Pass\\n\", marks[i]);\n        else printf(\"%.1f Fail\\n\", marks[i]);\n    }\n    return 0;\n}",
+     "note": "Turn marks into grades"
+    }
+   ]
+  },
+  {
+   "id": "fc04",
+   "name": "printf()",
+   "category": "Input and output",
+   "syntax": "printf(format, values...)",
+   "desc": "Prints formatted text. `%d` is an int, `%f` a double, `%s` text and `%c` one character. `%.1f` gives 1 decimal place and `%-8s` pads text to 8 characters. Needs `<stdio.h>`.",
+   "keywords": [
+    "print",
+    "format",
+    "round"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n\nint main(void) {\n    const char *names[] = {\"Aisha\", \"Ben\", \"Carla\"};\n    double marks[] = {78.5, 64.0, 91.0};\n    for (int i = 0; i < 3; i++) {\n        printf(\"%-8s %5.1f\\n\", names[i], marks[i]);\n    }\n    return 0;\n}",
+     "note": "Line up a table"
+    }
+   ]
+  },
+  {
+   "id": "fc05",
+   "name": "sscanf()",
+   "category": "Input and output",
+   "syntax": "sscanf(text, format, &variable, ...)",
+   "desc": "Reads values out of a string and returns how many it managed to read. Put `&` before numbers, but not before character arrays. `%19[^,]` reads up to 19 characters, stopping at a comma.",
+   "keywords": [
+    "read",
+    "parse",
+    "csv"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n\nint main(void) {\n    const char *line = \"3,Carla,Computing,3,91.0\";\n    int id, year;\n    char name[20], course[20];\n    double mark;\n    int found = sscanf(line, \"%d,%19[^,],%19[^,],%d,%lf\", &id, name, course, &year, &mark);\n    if (found == 5) printf(\"%s scored %.1f in %s\\n\", name, mark, course);\n    return 0;\n}",
+     "note": "Read one line of the students file"
+    }
+   ]
+  },
+  {
+   "id": "fc06",
+   "name": "sizeof",
+   "category": "Arrays",
+   "syntax": "sizeof array / sizeof array[0]",
+   "desc": "Gives a size in bytes. Dividing the whole array by one item gives the number of items. This does not work inside a function that was passed the array, so pass the length as well.",
+   "keywords": [
+    "length",
+    "count",
+    "array size"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n\nint main(void) {\n    double marks[] = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n    int n = sizeof marks / sizeof marks[0];\n    printf(\"%d marks\\n\", n);\n    return 0;\n}",
+     "note": "Count the marks"
+    }
+   ]
+  },
+  {
+   "id": "fc07",
+   "name": "qsort()",
+   "category": "Arrays",
+   "syntax": "qsort(array, count, sizeof array[0], compare)",
+   "desc": "Sorts an array in place. You supply a function that returns a negative number, zero or a positive number to say which item comes first. Needs `<stdlib.h>`.",
+   "keywords": [
+    "sort",
+    "order",
+    "median"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint compare(const void *a, const void *b) {\n    double x = *(const double *)a, y = *(const double *)b;\n    return (x > y) - (x < y);\n}\n\nint main(void) {\n    double marks[] = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n    int n = sizeof marks / sizeof marks[0];\n\n    qsort(marks, n, sizeof marks[0], compare);\n    for (int i = 0; i < n; i++) printf(\"%.1f \", marks[i]);\n    printf(\"\\nMedian: %.2f\\n\", (marks[n / 2 - 1] + marks[n / 2]) / 2);\n    return 0;\n}",
+     "note": "Sort the marks and find the median"
+    }
+   ]
+  },
+  {
+   "id": "fc08",
+   "name": "strcmp()",
+   "category": "Strings",
+   "syntax": "strcmp(text1, text2) == 0",
+   "desc": "Compares two strings and returns 0 when they match. `==` compares their addresses, so do not use it for text. Needs `<string.h>`.",
+   "keywords": [
+    "compare",
+    "string",
+    "filter"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    const char *courses[] = {\"Computing\", \"Physics\", \"Computing\", \"Maths\", \"Physics\", \"Maths\", \"Computing\", \"Maths\", \"Physics\", \"Computing\", \"Maths\", \"Physics\"};\n    int n = sizeof courses / sizeof courses[0], count = 0;\n    for (int i = 0; i < n; i++) {\n        if (strcmp(courses[i], \"Maths\") == 0) count++;\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}",
+     "note": "Count students taking Maths"
+    }
+   ]
+  },
+  {
+   "id": "fc09",
+   "name": "Functions",
+   "category": "Functions and structs",
+   "syntax": "returnType name(type parameter) { ... }",
+   "desc": "A named block of code you can reuse. Write it above `main`, or declare it there first. Use `void` when nothing is returned.",
+   "keywords": [
+    "function",
+    "return",
+    "parameter"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n\ndouble average(const double values[], int n) {\n    double total = 0;\n    for (int i = 0; i < n; i++) total += values[i];\n    return total / n;\n}\n\nint main(void) {\n    double marks[] = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n    int n = sizeof marks / sizeof marks[0];\n    printf(\"%.2f\\n\", average(marks, n));\n    return 0;\n}",
+     "note": "A function that averages an array"
+    }
+   ]
+  },
+  {
+   "id": "fc10",
+   "name": "struct",
+   "category": "Functions and structs",
+   "syntax": "struct Name { type field; ... };",
+   "desc": "Groups related values into one type. Use `.` to reach a field, or `->` when you have a pointer to the struct.",
+   "keywords": [
+    "record",
+    "fields",
+    "arrow operator"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n\nstruct Student {\n    char name[20];\n    double mark;\n};\n\nvoid add_marks(struct Student *s, double extra) {\n    s->mark += extra;\n}\n\nint main(void) {\n    struct Student s = {\"Finn\", 47.5};\n    add_marks(&s, 5);\n    printf(\"%s now has %.1f\\n\", s.name, s.mark);\n    return 0;\n}",
+     "note": "Change a student through a pointer"
+    }
+   ]
+  },
+  {
+   "id": "fc11",
+   "name": "Pointers",
+   "category": "Memory",
+   "syntax": "type *p = &variable;",
+   "desc": "A pointer holds the address of a value. `&x` gives the address of x, and `*p` gives the value stored there. Functions use pointers to change variables outside themselves.",
+   "keywords": [
+    "address",
+    "dereference",
+    "swap"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n\nvoid swap(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\n\nint main(void) {\n    int x = 1, y = 2;\n    swap(&x, &y);\n    printf(\"%d %d\\n\", x, y);\n    return 0;\n}",
+     "note": "Swap two numbers"
+    }
+   ]
+  },
+  {
+   "id": "fc12",
+   "name": "malloc() and free()",
+   "category": "Memory",
+   "syntax": "type *p = malloc(count * sizeof *p);",
+   "desc": "Reserves memory while the program runs, for when you do not know the size in advance. It returns `NULL` if it fails. Call `free` once when you are done. Needs `<stdlib.h>`.",
+   "keywords": [
+    "dynamic memory",
+    "heap",
+    "allocate"
+   ],
+   "examples": [
+    {
+     "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    double marks[] = {78.5, 64.0, 91.0, 55.5, 82.0, 47.5, 69.0, 88.5, 73.0, 39.5, 95.0, 60.5};\n    int n = sizeof marks / sizeof marks[0];\n\n    double *passed = malloc(n * sizeof *passed);\n    if (passed == NULL) return 1;\n    int count = 0;\n    for (int i = 0; i < n; i++) {\n        if (marks[i] >= 50) passed[count++] = marks[i];\n    }\n    printf(\"%d of %d passed\\n\", count, n);\n    free(passed);\n    return 0;\n}",
+     "note": "Keep only the passing marks"
+    }
+   ]
+  }
+ ]
+}

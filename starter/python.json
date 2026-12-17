@@ -1,0 +1,815 @@
+{
+  "language": "python",
+  "version": 1,
+  "functions": [
+    {
+      "id": "fms7gpzl91qyk",
+      "createdAt": 1785412865133,
+      "name": ".mean()",
+      "category": "Stats/Maths",
+      "syntax": "np.mean(array, axis=None)\nnp.nanmean(array, axis=None)\ndf.mean(axis=0, skipna=True, numeric_only=False)",
+      "desc": "Arithmetic mean of an array. axis=0 averages down columns, axis=1 across rows; omit axis to average everything into one number. NumPy mean will not work with NaN values, use np.nanmean() instead. df.mean() skips NaN by default (skipna = True, if false returns NaN).",
+      "keywords": [
+        "average",
+        "mean"
+      ],
+      "examples": [
+        {
+          "code": "import numpy as np\nm = np.array([[1, 2], [3, 4]])\nnp.mean(m, axis=0)  # [2. 3.]  (column means)\nnp.mean(m, axis=1)  # [1.5 3.5](row means)",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785467935699
+    },
+    {
+      "id": "fms7gr30m5wkw",
+      "createdAt": 1785412916230,
+      "name": ".info()",
+      "category": "Exploratory",
+      "syntax": "df.info()",
+      "desc": ".info(): Returns a list of columns and their data type",
+      "keywords": [
+        "column",
+        "explore",
+        "data type",
+        "info"
+      ],
+      "examples": [
+        {
+          "code": "print(iris.info())",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785468665086
+    },
+    {
+      "id": "fms7guoxjd2mu",
+      "createdAt": 1785413084599,
+      "name": "pd.sort_values()",
+      "category": "Sorting",
+      "syntax": "df.sort_values('col', ascending=False) # One column\ndf.sort_values(['col1', 'col2'], ascending = [True, False]) # Multiple columns",
+      "desc": "Sorts values based on column values. Left to right as input from the list. Default is ascending.",
+      "keywords": [
+        "sort",
+        "order"
+      ],
+      "examples": [
+        {
+          "code": "iris.sort_values(['SepalLength', 'PetalLength'], ascending = [True, False])",
+          "note": "Sort by SepalLength ascending then PetalLength descending"
+        }
+      ],
+      "updatedAt": 1785731681891
+    },
+    {
+      "id": "fms8ajaz55k4m",
+      "createdAt": 1785462941777,
+      "name": ".drop()",
+      "category": "Exploratory",
+      "syntax": "df.drop(columns = ['col1', 'col2'])",
+      "desc": "Drops specified column(s)",
+      "keywords": [
+        "drop",
+        "columns"
+      ],
+      "examples": [
+        {
+          "code": "iris.drop(columns = ['SepalLength', 'PetalLength'])",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785465435520
+    },
+    {
+      "id": "fms8azmhycgjw",
+      "createdAt": 1785463703206,
+      "name": "np.array()",
+      "category": "Arrays",
+      "syntax": "'array_name' = np.array([[r1c1, r1c2], [r2c1, r2c2]])\n'array_name'[row_pos:_, col_pos:_]",
+      "desc": "Creates a numpy array. \nTo slice an array, gives row index first then column index. Use ':' to return all rows or all columns\nAdd an equals sign to a slice to re-assign values",
+      "keywords": [
+        "array"
+      ],
+      "examples": [
+        {
+          "code": "array_1 = np.array(\n    [[1,2,3],\n    [7,8,9]])\narray_1[0:1, 1:3] = 0\nprint(array_1)",
+          "note": "Re-assign 1st row, 2nd and 3rd entries to be '0'"
+        }
+      ],
+      "updatedAt": 1785465863194
+    },
+    {
+      "id": "fms8b971acpaw",
+      "createdAt": 1785464149726,
+      "name": "Masking",
+      "category": "Arrays",
+      "syntax": "arr[condition] #Return values\nnp.where(condition) #Return indices",
+      "desc": "Uses a boolean condition to filter an array.",
+      "keywords": [
+        "bool",
+        "mask",
+        "filter",
+        "np.where"
+      ],
+      "examples": [
+        {
+          "code": "print(temperatures[:,2] > 30)\n\nB_days = np.where(temperatures[:,2] > 30)\nprint(B_days)\n\nprint(temperatures[B_days][:,1])",
+          "note": "1. Print mask where temperatures of city C which are over 30, 2. Print indices of days (from same mask), 3. Print temperature values of city B as given by the mask"
+        }
+      ],
+      "updatedAt": 1785464402730
+    },
+    {
+      "id": "fms8brkyq14ye",
+      "createdAt": 1785465007586,
+      "name": "np.all",
+      "category": "Arrays",
+      "syntax": "np.all(array, axis=None)\narray.all(axis=None)",
+      "desc": "Returns a single bool 'True' if all entries in that array return True. Used to check boolean masks.",
+      "keywords": [
+        "bool",
+        "mask",
+        "filter"
+      ],
+      "examples": [
+        {
+          "code": "mask_u25 = (temperatures[:] < 25).all(axis=1)\nprint(np.where(mask_u25))",
+          "note": "mask_u25 checks if temperatures on a given day in all three cities are less than 25 (used axis = 1 for columns), creating a new mask. Then prints the indices of those values (days)."
+        }
+      ],
+      "updatedAt": 1785465007586
+    },
+    {
+      "id": "fms8bvxsles67",
+      "createdAt": 1785465210837,
+      "name": "DataFrame filtering",
+      "category": "Filtering",
+      "syntax": "df[df['col'] > 2]\ndf[(df['col1'] > 2) & (df['col2'] == 'WA')]",
+      "desc": "Filter a data frame based on one, and then multiple conditions. Conditional joins are: & (and), | (or).\nSyntax calls the data frame, then indexes the data frame column based on a condition.",
+      "keywords": [
+        "filter",
+        "data frame"
+      ],
+      "examples": [
+        {
+          "code": "iris[(iris['SepalLength'] < 4.5) | (iris['PetalWidth'] >= 2.4)]",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785465482818
+    },
+    {
+      "id": "fms8bz0a0e2pg",
+      "createdAt": 1785465354024,
+      "name": ".isin",
+      "category": "Filtering",
+      "syntax": "df[df['col'].isin(['s1', 's2'])]",
+      "desc": "Filters a data frame based on whether a column's values are in a list",
+      "keywords": [
+        "filter"
+      ],
+      "examples": [],
+      "updatedAt": 1785465354024
+    },
+    {
+      "id": "fms8c05q5tb28",
+      "createdAt": 1785465407741,
+      "name": ".between",
+      "category": "Filtering",
+      "syntax": "df[df['col'].between(1.5, 5)]",
+      "desc": "Filters a data frame based on whether a column's values lie between two numerical values.",
+      "keywords": [
+        "filter"
+      ],
+      "examples": [],
+      "updatedAt": 1785465407741
+    },
+    {
+      "id": "fms8c8xgqe9no",
+      "createdAt": 1785465816938,
+      "name": "pd.df.iloc",
+      "category": "Selecting",
+      "syntax": "df.iloc[row_pos:_, col_pos:_]",
+      "desc": "Returns values from a data frame based on indices inputs",
+      "keywords": [
+        "select",
+        "data frame"
+      ],
+      "examples": [
+        {
+          "code": "iris.iloc[2:10, 1:3]",
+          "note": "Return rows 2 to 9, and columns 1 and 2"
+        }
+      ],
+      "updatedAt": 1785465842411
+    },
+    {
+      "id": "fms8ccxre9b6m",
+      "createdAt": 1785466003946,
+      "name": "pd.df.loc",
+      "category": "Selecting",
+      "syntax": "df.loc['row_indexer', 'col_indexer']",
+      "desc": "Selects rows and columns based on label",
+      "keywords": [
+        "select",
+        "filter"
+      ],
+      "examples": [
+        {
+          "code": "reg_data.loc[reg_data['x1'] > 6.0].head(3)",
+          "note": "Filter by condition"
+        }
+      ],
+      "updatedAt": 1785674164752
+    },
+    {
+      "id": "fms8cgykhuzaz",
+      "createdAt": 1785466191617,
+      "name": "np.r_",
+      "category": "Selecting",
+      "syntax": "df.iloc[np.r_[r1:r2, r3:r4], np.r_[c1:c2, c3:c4]]",
+      "desc": "Used for selecting multiple row and column slices.",
+      "keywords": [
+        "select",
+        "slice"
+      ],
+      "examples": [
+        {
+          "code": "iris.iloc[np.r_[2:10, 15:18], 1:3]",
+          "note": "Select rows 2 to 9, and 15 to 17, columns 1 and 2"
+        },
+        {
+          "code": "iris.iloc[:,np.r_[0:2, 4]]",
+          "note": "Select only columns 0, 1 and 4"
+        }
+      ],
+      "updatedAt": 1785732896131
+    },
+    {
+      "id": "fms8comoex0uj",
+      "createdAt": 1785466549455,
+      "name": "np.arange()",
+      "category": "Sequences",
+      "syntax": "np.arange(start, end, step)",
+      "desc": "Creates an array containing a sequence of numbers from start (incl) to stop (excl), supports floats",
+      "keywords": [
+        "range"
+      ],
+      "examples": [
+        {
+          "code": "print(np.arange(2, 16.4, 1.2))",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785466570072
+    },
+    {
+      "id": "fms8dbngr3rf8",
+      "createdAt": 1785467623563,
+      "name": ".unique()",
+      "category": "Exploratory",
+      "syntax": "df['col'].unique()",
+      "desc": "Returns the unique values of a categorical column",
+      "keywords": [
+        "unique",
+        "category",
+        "categorical"
+      ],
+      "examples": [
+        {
+          "code": "iris['Species'].unique()",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785467623562
+    },
+    {
+      "id": "fms8dkhn10afd",
+      "createdAt": 1785468035917,
+      "name": ".count()",
+      "category": "Stats/Maths",
+      "syntax": "df['col'].count()",
+      "desc": "Number of non-NaN values in a column (or columns). Can accept a mask",
+      "keywords": [
+        "total",
+        "count"
+      ],
+      "examples": [
+        {
+          "code": "iris['Species'].count()\niris[iris['Species'] == 'Iris-setosa'].count()",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785468290684
+    },
+    {
+      "id": "fms8dt77l123u",
+      "createdAt": 1785468442305,
+      "name": ".sum()",
+      "category": "Stats/Maths",
+      "syntax": "df['col'].sum()\n(condition).sum()",
+      "desc": "Numeric sum of a column, can accept masks",
+      "keywords": [
+        "add",
+        "sum",
+        "total"
+      ],
+      "examples": [
+        {
+          "code": "iris['SepalLength'].sum()",
+          "note": ""
+        },
+        {
+          "code": "(iris['SepalLength'] > 5).sum()",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785468550634
+    },
+    {
+      "id": "fms8dxk6p2wmf",
+      "createdAt": 1785468645745,
+      "name": "len(df)",
+      "category": "Exploratory",
+      "syntax": "len(df)",
+      "desc": "len(df): No. of rows",
+      "keywords": [
+        "row",
+        "length"
+      ],
+      "examples": [
+        {
+          "code": "len(iris)",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785468658417
+    },
+    {
+      "id": "fms8e27j79jrf",
+      "createdAt": 1785468862627,
+      "name": "pd.DataFrame()",
+      "category": "Data Frame",
+      "syntax": "df = pd.DataFrame({'col1': [1, 2, 3], 'col2': ['a', 'b', 'c']})",
+      "desc": "Creates a new data frame",
+      "keywords": [
+        "create",
+        "data frame"
+      ],
+      "examples": [
+        {
+          "code": "df1 = pd.DataFrame({'col1': [1, 2, 3], 'col2': ['a', 'b', 'c']})\ndf1",
+          "note": ""
+        },
+        {
+          "code": "df2 = pd.DataFrame([[1, 'a'], [2, 'b']], columns=['col1', 'col2'])\ndf2",
+          "note": "From a list of rows"
+        }
+      ],
+      "updatedAt": 1785732273700
+    },
+    {
+      "id": "fms8eaf4o1ng3",
+      "createdAt": 1785469245720,
+      "name": "df.groupby",
+      "category": "Sorting",
+      "syntax": "df.groupby(by, axis=0, as_index=True)",
+      "desc": "Similar to SQL's GROUP BY. Requires some sort of aggregation function to return a result",
+      "keywords": [
+        "group",
+        "aggregate"
+      ],
+      "examples": [
+        {
+          "code": "iris.groupby('Species')['SepalWidth'].mean()",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785556492947
+    },
+    {
+      "id": "fms8eccb0yjkh",
+      "createdAt": 1785469335372,
+      "name": "round()",
+      "category": "Stats/Maths",
+      "syntax": "round(x, n)",
+      "desc": "Rounds a number x to n decimal places\nCan pass a function into x as well (e.g. find mean of a list of values)",
+      "keywords": [
+        "round"
+      ],
+      "examples": [
+        {
+          "code": "round(12.12387, 3)",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785469359800
+    },
+    {
+      "id": "fmsbngxfgzrw9",
+      "createdAt": 1785666064444,
+      "name": ".to_numpy()",
+      "category": "Arrays",
+      "syntax": "df.to_numpy()",
+      "desc": "Converts a DataFrame into a Numpy array, drops index and column labels.",
+      "keywords": [
+        "array",
+        "data frame"
+      ],
+      "examples": [
+        {
+          "code": "iris.iloc[:, 0:3].to_numpy()",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785666088059
+    },
+    {
+      "id": "fmsbnkvj61ds5",
+      "createdAt": 1785666248610,
+      "name": "np.shape()",
+      "category": "Arrays",
+      "syntax": "np.shape('array')",
+      "desc": "Returns the dimension of an array as a tuple (rows, columns)",
+      "keywords": [
+        "shape",
+        "dimension"
+      ],
+      "examples": [
+        {
+          "code": "arr = np.array([[1, 2, 3], [4, 5, 6]])\nnp.shape(arr)",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785666260275
+    },
+    {
+      "id": "fmsbnqqry5vya",
+      "createdAt": 1785666522382,
+      "name": "np.reshape",
+      "category": "Arrays",
+      "syntax": "'array'.reshape(newshape)",
+      "desc": "Returns original array in a new shape without changing order.",
+      "keywords": [
+        "resize",
+        "shape",
+        "dimension"
+      ],
+      "examples": [
+        {
+          "code": "x = np.array([1, 2, 3, 4])\nx.reshape(-1, 1)",
+          "note": "1D to 2D"
+        },
+        {
+          "code": "arr = np.array([[1, 2], [3, 4]])\narr.reshape(-1)",
+          "note": "2D to 1D"
+        }
+      ],
+      "updatedAt": 1785666522382
+    },
+    {
+      "id": "fmsboysc37niw",
+      "createdAt": 1785668577267,
+      "name": ".values",
+      "category": "Exploratory",
+      "syntax": "df.values",
+      "desc": "Returns DataFrame data as a plain numpy array",
+      "keywords": [
+        "value",
+        "number"
+      ],
+      "examples": [
+        {
+          "code": "sample.iloc[:,4].values",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785668832324
+    },
+    {
+      "id": "fmsbp90ofl9wl",
+      "createdAt": 1785669054639,
+      "name": "Linear Regression",
+      "category": "Machine Learning",
+      "syntax": "from sklearn.linear_model import LinearRegression\nmodel = LinearRegression()\nmodel.fit(X, y)\nmodel.predict(X)",
+      "desc": "Fit a linear regression to a set of data.",
+      "keywords": [
+        "regression",
+        "predict"
+      ],
+      "examples": [],
+      "updatedAt": 1785669054639
+    },
+    {
+      "id": "fmsbrm3s1odm4",
+      "createdAt": 1785673024417,
+      "name": "train_test_split",
+      "category": "Machine Learning",
+      "syntax": "from sklearn.model_selection import train_test_split\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size = n, random_state = n)",
+      "desc": "Fit a training-test split.",
+      "keywords": [
+        "split",
+        "train-test"
+      ],
+      "examples": [],
+      "updatedAt": 1785818032674
+    },
+    {
+      "id": "fmsbsch9jdwgs",
+      "createdAt": 1785674254951,
+      "name": "root_mean_squared_error",
+      "category": "Machine Learning",
+      "syntax": "from sklearn.metrics import root_mean_squared_error\nroot_mean_squared_error(y_true, y_pred)",
+      "desc": "RMSE between actual and predicted values in regression. Lower values are better.",
+      "keywords": [
+        "error",
+        "score",
+        "root mean squared error"
+      ],
+      "examples": [],
+      "updatedAt": 1785674323130
+    },
+    {
+      "id": "fmsbsg22pv6ox",
+      "createdAt": 1785674421889,
+      "name": "r2_score()",
+      "category": "Machine Learning",
+      "syntax": "from sklearn.metrics import r2_score\nr2_score(y_test, y_pred)",
+      "desc": "R-squared value",
+      "keywords": [
+        "r-squared",
+        "score",
+        "R^2"
+      ],
+      "examples": [],
+      "updatedAt": 1785824930985
+    },
+    {
+      "id": "fmsbsms435n29",
+      "createdAt": 1785674735571,
+      "name": "cross_val_score",
+      "category": "Machine Learning",
+      "syntax": "from sklearn.model_selection import cross_val_score\ncross_val_score(LinearRegression(), X, y, cv=n, scoring='type')",
+      "desc": "Automatically runs a given scoring metric using k-fold CV, no. of folds automatically given by n\n'type' can be: 'r2', 'neg_root_mean_squared_error'",
+      "keywords": [
+        "score",
+        "k-fold cv"
+      ],
+      "examples": [
+        {
+          "code": "from sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_score\n\nX = reg_data[['x1','x2','x3']]\ny = reg_data['y']\n\nscores = cross_val_score(LinearRegression(), X, y, cv=5, scoring='r2')\nprint(scores)\nscores.mean()",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785674735571
+    },
+    {
+      "id": "fmsbss8scrs6k",
+      "createdAt": 1785674990460,
+      "name": "np.std()",
+      "category": "Stats/Maths",
+      "syntax": "np.std('array')",
+      "desc": "Standard deviation of an array",
+      "keywords": [
+        "std dev",
+        "standard deviation"
+      ],
+      "examples": [
+        {
+          "code": "np.std(temperatures)",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785674990460
+    },
+    {
+      "id": "fmsbsudh31k1r",
+      "createdAt": 1785675089847,
+      "name": "np.quantile()",
+      "category": "Stats/Maths",
+      "syntax": "np.quantile('array', [n1,n2])",
+      "desc": "Returns the value at a given quantile (0–1) of an array, can handle multiple values.",
+      "keywords": [
+        "quantile",
+        "confidence interval"
+      ],
+      "examples": [
+        {
+          "code": "np.quantile(reg_data['y'], [0.25, 0.50, 0.75])",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785675089846
+    },
+    {
+      "id": "fmsci6h056o07",
+      "createdAt": 1785717644693,
+      "name": "pd.df.merge()",
+      "category": "Filtering",
+      "syntax": "df1.merge(df2, on = 'col', how = 'left')",
+      "desc": "Join df2 onto df1, default is an inner join. Specify how = 'left' to perform a left join.",
+      "keywords": [
+        "merge",
+        "join"
+      ],
+      "examples": [
+        {
+          "code": "orders = pd.DataFrame({'id': [1, 2, 3], 'product': ['apple', 'banana', 'cherry']})\nprices = pd.DataFrame({'id': [1, 2, 4], 'price': [1.5, 0.8, 2.0]})\norders.merge(prices, on='id')",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785717644693
+    },
+    {
+      "id": "fmsclkp2bkvgt",
+      "createdAt": 1785723347171,
+      "name": "pd.concat()",
+      "category": "Data Frame",
+      "syntax": "pd.concat([df1, df2], ignore_index = True, axis = None)",
+      "desc": "Combines two data frames either vertically (axis = 0) or horizontally (axis = 1). ignore_index = True resets the row numbers.",
+      "keywords": [
+        "concat",
+        "combine",
+        "add"
+      ],
+      "examples": [],
+      "updatedAt": 1785723347171
+    },
+    {
+      "id": "fmscqs93sm74h",
+      "createdAt": 1785732097816,
+      "name": "pd.pivot()",
+      "category": "Data Frame",
+      "syntax": "df.pivot(index = None, columns=None, values=None).reset_index()",
+      "desc": "Reshape a data frame, spreading unique values from one column into new headers. Can take lists. \nindex: These columns become row labels in the output \ncolumns: These columns get redistributed, one new column per unique value in the original\nvalues: These columns fill the rest of the cells",
+      "keywords": [
+        "pivot",
+        "reshape",
+        "data frame"
+      ],
+      "examples": [
+        {
+          "code": "df = pd.DataFrame({\n    'student': ['Alice', 'Alice', 'Bob', 'Bob'],\n    'subject': ['Maths', 'English', 'Maths', 'English'],\n    'score':   [90, 85, 78, 92]\n})\nprint(df)\n\npivoted = df.pivot(index='student', columns='subject', values='score').reset_index()\nprint(pivoted)",
+          "note": "Distributes the subject column's unique values to create new 'Maths' and 'English' columns, with their corresponding score."
+        }
+      ],
+      "updatedAt": 1785732259522
+    },
+    {
+      "id": "fmscrihl2qiqp",
+      "createdAt": 1785733321862,
+      "name": "df.rename()",
+      "category": "Data Frame",
+      "syntax": "df.rename(columns = {'old':'new', 'old2':'new2'}, inplace = True)",
+      "desc": "Rename column headings. inplace = True changes the existing data frame rather than create a new one. Dictionary based.",
+      "keywords": [
+        "rename",
+        "column"
+      ],
+      "examples": [
+        {
+          "code": "iris.rename(columns = {'Id':'ID'})",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1785733327640
+    },
+    {
+      "id": "fmse63rbm59ch",
+      "createdAt": 1785818295058,
+      "name": ".isnull()",
+      "category": "Exploratory",
+      "syntax": "df['col1'].isnull().sum()\ndf[df['column_name'].isnull()].index\ndf.columns[df.isnull().any()]",
+      "desc": ".sum() returns number of null values in a column. Can replace with .any()\n.index returns the indices of null values\ndf.columns[df.isnull().any()] returns the column names which have null values (from a data frame)",
+      "keywords": [
+        "null",
+        "none",
+        "NaN"
+      ],
+      "examples": [],
+      "updatedAt": 1785818419568
+    },
+    {
+      "id": "fmse69v6iveu3",
+      "createdAt": 1785818579994,
+      "name": ".fillna()",
+      "category": "Data Frame",
+      "syntax": "df['col'] = df['col'].fillna('val')",
+      "desc": "Fill NaN values in a given column with a given value.",
+      "keywords": [
+        "null",
+        "NaN",
+        "fill",
+        "replace"
+      ],
+      "examples": [],
+      "updatedAt": 1785818596698
+    },
+    {
+      "id": "fmsjzsmdd9bjm",
+      "createdAt": 1786170494785,
+      "name": ".partition()",
+      "category": "Strings",
+      "syntax": "s.partition('sep')",
+      "desc": "Splits a string at the first occurrence of 'sep'. Output is a tuple of strings",
+      "keywords": [
+        "split",
+        "separate",
+        "string"
+      ],
+      "examples": [
+        {
+          "code": "s = \"report_2024.csv\"\nprint(s.partition(\"_\"))\nprint(s.partition(\"hh\"))",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1786170575376
+    },
+    {
+      "id": "fmso8kkh5mjbj",
+      "createdAt": 1786427100329,
+      "name": "CSV file split",
+      "category": "CSV",
+      "syntax": "for line in f: line.strip().split(',')",
+      "desc": "Splits a csv file. Creates a list of lists, where each sublist is one row",
+      "keywords": [
+        "read",
+        "split",
+        "csv",
+        "row"
+      ],
+      "examples": [
+        {
+          "code": "with open('/data/Iris.csv') as file:\n    header = file.readline().strip().split(',') \n    rows = [line.strip().split(',') for line in file if line.strip()]\n    print(header)\n    print(rows[:5])",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1786427166993
+    },
+    {
+      "id": "fmso8oc9b41nx",
+      "createdAt": 1786427276303,
+      "name": "type()",
+      "category": "Exploratory",
+      "syntax": "type(var)",
+      "desc": "Returns data type of a variable.",
+      "keywords": [
+        "type"
+      ],
+      "examples": [
+        {
+          "code": "iris_sepalL = iris[:1]\nprint(iris_sepalL)",
+          "note": ""
+        },
+        {
+          "code": "r = 474.2\ntype(r)",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1786427381072
+    },
+    {
+      "id": "fmso91ephoevy",
+      "createdAt": 1786427886005,
+      "name": "all()",
+      "category": "Logic",
+      "syntax": "all(condition)",
+      "desc": "Checks whether all values in an iterable list satisfy the condition.",
+      "keywords": [
+        "check",
+        "bool"
+      ],
+      "examples": [
+        {
+          "code": "list1 = [4.5, 6.5, 8, 4.5]\nprint(all(n > 0 for n in list1))\nprint(all(isinstance(n, float) for n in list1))",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1786427956823
+    },
+    {
+      "id": "fmso9bo5l1vqo",
+      "createdAt": 1786428364809,
+      "name": "Slicing (lists)",
+      "category": "Lists",
+      "syntax": "list[a:b]\na = slice(a,b,c)",
+      "desc": "Slices a list, from a inclusive to b exclusive.\nUse -a to slice from the tail end of the list.\nlist[a:b:c] - Where a and be are the same, c is the step\nslice() allows the slice to be stored for repeated use. Use None for different lengths",
+      "keywords": [
+        "slice",
+        "list"
+      ],
+      "examples": [
+        {
+          "code": "list2 = [0,1,2,3,4,5,6,7,8,9]\nprint(list2[-3:])\nprint(list2[0:8:2])",
+          "note": "1. Slice returns the last three entries, 2. Slice returns every second entry, up to number 8 (exclusive)"
+        },
+        {
+          "code": "slice1 = slice(1, None, 3)\nlist3 = [0,1,2,3,4,5,6,7,8,9,10,11,12]\nprint(list3[slice1])\nprint(list2[slice1])",
+          "note": ""
+        }
+      ],
+      "updatedAt": 1786428773989
+    }
+  ],
+  "setup": "import pandas as pd\nimport numpy as np    \niris = pd.read_csv('/data/Iris.csv')\nsample = pd.read_csv('/data/sample_data.csv')\nreg_data = pd.read_csv('/data/reg_Data.csv')\ntemperatures = np.array([[22, 25, 28], [21, 24, 27], [19, 22, 25], [23, 26, 29], [20, 23, 26], [18, 21, 24], [17, 20, 23], [25, 28, 31], [26, 29, 32], [24, 27, 30], [22, 25, 28], [21, 24, 27], [19, 22, 25], [23, 26, 29], [20, 23, 26], [18, 21, 24], [17, 20, 23], [25, 28, 31], [26, 29, 32], [24, 27, 30], [22, 25, 28], [21, 24, 27], [19, 22, 25], [23, 26, 29], [20, 23, 26], [18, 21, 24], [17, 20, 23], [25, 28, 31], [26, 29, 32], [24, 27, 30]])\n"
+}

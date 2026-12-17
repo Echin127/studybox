@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EDA Tool · Studybox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Open+Sans:wght@400;600&display=swap">
+<script>try{var t=JSON.parse(localStorage.getItem('guides.settings')||'{}').theme||'light';document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+<style>
+  :root{
+    --bd:#e5e5e5; --bd2:#cfcfcf; --tx:#191919; --mut:#6b6b6b; --fnt:#9a9a9a;
+    --ac:#1f4e79; --acs:#eef3f9; --dg:#a32b22; --dgs:#fdf1f0; --ok:#1c6b39; --oks:#eef7f1;
+    --wn:#8a5a00; --wns:#fdf6e8;
+    --mono:ui-monospace,"SF Mono",Consolas,Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;font-family:var(--sans);color:var(--tx);background:#fff}
+  #app{display:flex;flex-direction:column;height:100vh}
+
+  #topbar{display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:54px;flex-shrink:0;border-bottom:1px solid var(--bd)}
+  #topbar h1{font-size:15.5px;font-weight:600;margin:0;letter-spacing:-.01em}
+  #tbr{display:flex;align-items:center;gap:12px}
+  #fmeta{font-size:12px;color:var(--mut);font-family:var(--mono)}
+  .btn{font-family:var(--sans);font-size:12.5px;font-weight:500;padding:7px 14px;border-radius:6px;
+       border:1px solid var(--bd2);background:#fff;color:var(--tx);cursor:pointer;transition:background .12s,border-color .12s}
+  .btn:hover:not(:disabled){background:#f6f6f6;border-color:#b5b5b5}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+  .btn.pri:hover:not(:disabled){background:#173c5c}
+  .btn.dgr{color:var(--dg);border-color:#e0b3af}
+  .btn.dgr:hover:not(:disabled){background:var(--dgs);border-color:var(--dg)}
+  .btn.sm{padding:5px 10px;font-size:12px}
+
+  #row{flex:1;display:flex;min-height:0}
+  #side{width:206px;flex-shrink:0;padding:10px 8px;overflow-y:auto;overflow-x:hidden}
+  #drag{width:5px;flex-shrink:0;cursor:col-resize;background:var(--bd);position:relative;
+        transition:background .12s}
+  #drag:hover,#drag.on{background:var(--ac)}
+  #drag::after{content:"";position:absolute;inset:0 -4px}
+  body.dragging{cursor:col-resize;user-select:none}
+  .tbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-family:var(--sans);
+        font-size:13px;color:#000;background:none;border:none;border-radius:6px;padding:9px 10px;
+        cursor:pointer;margin-bottom:1px;transition:background .12s;overflow:hidden}
+  .tbtn>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tbtn:hover:not(:disabled){background:#f4f4f4}
+  .tbtn.on{background:var(--acs);color:#000;font-weight:600}
+  .tbtn:disabled{cursor:default;color:#000}
+  #side .tnum,#side .tbtn.on .tnum{font-family:var(--mono);font-size:10.5px;color:#000;width:14px;flex-shrink:0}
+  #side .tdot{margin-left:auto;font-size:10px;font-weight:700;font-family:var(--mono);flex-shrink:0;color:#000}
+
+  #main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+  #content{flex:1;overflow-y:auto;padding:22px 26px 30px 26px}
+
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;
+         color:var(--fnt);text-align:center;gap:5px}
+  .empty .b{font-size:14px;color:var(--mut)}
+  .empty .s{font-size:12px}
+
+  h2.pt{font-size:15px;font-weight:600;margin:0 0 3px 0}
+  .tip{font-size:12.5px;color:var(--mut);background:#fafafa;border:1px solid var(--bd);border-left:3px solid var(--bd2);
+       border-radius:5px;padding:9px 12px;margin:9px 0 18px 0;line-height:1.55}
+  .tip b{color:var(--tx);font-weight:600}
+  .ctl{display:flex;align-items:center;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+  .ctl label{font-size:12.5px;color:var(--mut);font-weight:500}
+  select,input[type=text],input[type=number]{font-family:var(--sans);font-size:13px;padding:6px 9px;
+       border:1px solid var(--bd2);border-radius:5px;background:#fff;color:var(--tx);max-width:260px}
+  input[type=number]{width:78px}
+  select:focus,input:focus{outline:2px solid var(--ac);outline-offset:-1px}
+
+  table.t{border-collapse:collapse;font-size:12.5px;width:100%}
+  table.t th,table.t td{border-bottom:1px solid var(--bd);padding:6px 10px;text-align:left;white-space:nowrap}
+  table.t th{font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.03em;
+             background:#fcfcfc;position:sticky;top:0}
+  table.t tbody tr:hover td{background:#fafafa}
+  table.t td.n{text-align:right;font-family:var(--mono)}
+  table.t th.n{text-align:right}
+  table.t tr.flag td{background:var(--dgs)}
+  table.t tr.flag:hover td{background:#fbe6e4}
+  .ts{overflow:auto;border:1px solid var(--bd);border-radius:6px;margin-bottom:16px;max-height:440px}
+  .ts th,.ts td{border-right:1px solid var(--bd)}
+  .ts th:last-child,.ts td:last-child{border-right:none}
+
+  .bg{display:inline-block;font-size:10.5px;font-weight:600;padding:1.5px 7px;border-radius:20px;white-space:nowrap}
+  .bg.w{background:var(--wns);color:var(--wn)} .bg.o{background:var(--oks);color:var(--ok)}
+  .bg.b{background:var(--dgs);color:var(--dg)} .bg.n{background:#f0f0f0;color:var(--mut)}
+
+  .plot{border:1px solid var(--bd);border-radius:6px;padding:6px;margin-bottom:16px}
+  .sl{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:20px 0 8px 0}
+  .sl:first-child{margin-top:0}
+  .strip{display:flex;gap:9px;margin-bottom:16px;flex-wrap:wrap}
+  .sb{border:1px solid var(--bd);border-radius:6px;padding:9px 13px;min-width:84px}
+  .sb .v{font-size:17px;font-weight:600;font-family:var(--mono);line-height:1.2}
+  .sb .k{font-size:10.5px;color:var(--mut);margin-top:2px}
+  .sb.al{border-color:#e6c9c6;background:var(--dgs)} .sb.al .v{color:var(--dg)}
+  .note{font-size:11.5px;color:var(--fnt);margin:-8px 0 14px 0}
+
+  #ctog{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;color:var(--mut);
+        padding:7px 14px;border-top:1px solid var(--bd);cursor:pointer;background:#fafafa;flex-shrink:0;user-select:none}
+  #ctog:hover{background:#f0f0f0}
+  #ctog .rs{margin-left:auto;font-size:10.5px}
+  #cbar{flex-shrink:0;border-top:1px solid #333;background:#1c1c1c;display:none;flex-direction:column;height:238px}
+  #cbar.open{display:flex}
+  #ced{flex:1;width:100%;resize:none;border:none;outline:none;font-family:var(--mono);font-size:12.5px;
+       line-height:1.55;background:#1c1c1c;color:#d8d8d8;padding:12px 14px;tab-size:2}
+  #cft{display:flex;align-items:center;gap:12px;padding:8px 14px;border-top:1px solid #333}
+  #cst{font-family:var(--mono);font-size:11px;color:#8d8d8d;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #cst.e{color:#ff9a8f} #cst.k{color:#7fd18f}
+  #cbar .btn{background:#2c2c2c;border-color:#454545;color:#e0e0e0}
+  #cbar .btn:hover:not(:disabled){background:#383838;border-color:#5a5a5a}
+  #cbar .btn.pri{background:#2f6da8;border-color:#2f6da8;color:#fff}
+  #cbar .btn.pri:hover:not(:disabled){background:#3d7fbe}
+
+  .spin{width:13px;height:13px;border:2px solid var(--bd2);border-top-color:var(--ac);border-radius:50%;
+        animation:sp .7s linear infinite;display:inline-block;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .load{display:flex;align-items:center;gap:9px;color:var(--mut);font-size:13px;padding:36px 0;justify-content:center}
+  .hr{height:1px;background:var(--bd);margin:20px 0}
+  .warn{font-size:12.5px;background:var(--wns);border:1px solid #ecd9ae;color:#6d4700;border-radius:5px;
+        padding:9px 12px;margin-bottom:14px;line-height:1.5}
+  code.ic{font-family:var(--mono);font-size:11.5px;background:#f2f2f2;padding:1px 5px;border-radius:3px}
+</style>
+<style>
+  /* Studybox (Industry) look. The tool's own variable names are kept and pointed at Studybox colours. */
+  :root{
+    --paper:#f2f2f3; --panel:#e9e9ea; --ink:#1d1f20; --muted:#5d5d60; --rule:color-mix(in srgb,#1d1f20 16%,transparent);
+    --grid:#e2e2e4; --axis:#a9a9ad; --accent:#597ea3; --accent-dk:#3f6286;
+    --c1:#2f5f99; --c2:#a8324a; --mid:#f2f2f3;
+    --bd:var(--rule); --bd2:color-mix(in srgb,#1d1f20 28%,transparent); --tx:var(--ink); --mut:var(--muted); --fnt:#7a7a7e;
+    --ac:var(--accent); --acs:color-mix(in srgb,var(--accent) 16%,transparent);
+    --sans:"Barlow Condensed",system-ui,sans-serif; --read:"Open Sans",system-ui,sans-serif;
+    --mono:Consolas,"Cascadia Mono",ui-monospace,Menlo,monospace;
+    color-scheme:light;
+  }
+  :root[data-theme=dark]{
+    --paper:#17191b; --panel:#222528; --ink:#e6e7e9; --muted:#a3a5a9; --rule:color-mix(in srgb,#e6e7e9 16%,transparent);
+    --grid:#2a2d31; --axis:#5a5d62; --accent:#8fb3d9; --accent-dk:#a9c6e6; --c1:#8fb3e8; --c2:#f08aa0; --mid:#222528;
+    --bd2:color-mix(in srgb,#e6e7e9 28%,transparent); --fnt:#8a8c90;
+    --dg:#ff8f87; --dgs:color-mix(in srgb,#ff8f87 14%,transparent); --ok:#6fd1b2; --oks:color-mix(in srgb,#6fd1b2 14%,transparent);
+    --wn:#e8b65c; --wns:color-mix(in srgb,#e8b65c 14%,transparent);
+    color-scheme:dark;
+  }
+  html,body{background:var(--paper);color:var(--ink);font-size:16px}
+  #topbar{height:auto;padding:14px 22px;border-bottom:1px solid var(--rule);gap:16px}
+  #topbar h1{font:600 30px/1 var(--sans);letter-spacing:-.01em}
+  #topbar .home{font:600 15px var(--sans);color:var(--accent);text-decoration:none;margin-right:16px}
+  #topbar .lead{display:flex;align-items:baseline}
+  #fmeta{font-size:13px}
+  .btn{font:600 15px var(--sans);letter-spacing:.02em;border-radius:0;background:var(--paper);border-color:var(--bd2);color:var(--ink);padding:7px 16px}
+  .btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:var(--accent)}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.pri:hover:not(:disabled){background:var(--accent-dk);border-color:var(--accent-dk)}
+  :root[data-theme=dark] .btn.pri{color:#17191b}
+  .btn.sm{font-size:14px}
+  #side{width:220px;background:var(--panel)}
+  #drag{background:var(--rule)}
+  .tbtn{font:500 17px var(--sans);color:var(--ink);border-radius:0}
+  .tbtn:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 10%,transparent)}
+  .tbtn.on{background:var(--acs);color:var(--ink);font-weight:600}
+  .tbtn:disabled{color:var(--muted)}
+  #side .tnum,#side .tbtn.on .tnum,#side .tdot{color:var(--muted)}
+  h2.pt{font:600 26px/1.1 var(--sans);margin-bottom:4px}
+  .tip{font:14.5px/1.6 var(--read);background:var(--panel);border-color:var(--rule);border-left-color:var(--accent);border-radius:0}
+  .ctl label{font:600 15px var(--sans);color:var(--muted)}
+  select,input[type=text],input[type=number]{font:15px var(--sans);background:var(--paper);color:var(--ink);border-color:var(--bd2);border-radius:0}
+  table.t{font-size:14px}
+  table.t th{background:var(--panel);color:var(--muted);font:600 13px var(--sans);letter-spacing:.05em}
+  table.t tbody tr:hover td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  table.t tr.flag:hover td{background:color-mix(in srgb,var(--dg) 18%,transparent)}
+  .ts,.plot,.sb{border-radius:0}
+  .bg{font:600 12px var(--sans);letter-spacing:.03em}
+  .bg.n{background:var(--panel)}
+  .sl{font:600 13px var(--sans);letter-spacing:.08em}
+  .sb .k{font-size:13px}
+  .sb.al{border-color:color-mix(in srgb,var(--dg) 35%,transparent)}
+  .note{font-size:13px}
+  .empty .b{font:600 26px var(--sans);color:var(--ink)}
+  .empty .s{font:15px/1.5 var(--read);max-width:46ch}
+  .empty .btn{margin-top:12px}
+  .warn{font:14px/1.5 var(--read);border-radius:0;border-color:color-mix(in srgb,var(--wn) 35%,transparent);color:var(--wn)}
+  #ctog{background:var(--panel);border-top-color:var(--rule)}
+  #ctog:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+  code.ic{background:var(--panel)}
+  .spin{border-color:var(--bd2);border-top-color:var(--accent)}
+  .na{color:var(--fnt);font-style:italic}
+  .ts.view{max-height:calc(100vh - 330px);min-height:240px}
+  .pvopt{display:inline-flex;align-items:center;gap:6px;font:500 15px var(--sans);color:var(--muted);margin-left:8px;cursor:pointer}
+  .pvopt input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+  .pv{margin:-4px 0 18px}
+  .pv .sl{margin-top:0}
+  td.chg{background:var(--oks)}
+  .pv-old{color:var(--fnt);text-decoration:line-through}
+  .pv-new{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="lead"><a class="home" href="./#/">← Studybox</a><h1>EDA Tool</h1></div>
+    <div id="tbr">
+      <span id="fmeta"></span>
+      <button class="btn" id="smp">Try sample data</button>
+      <button class="btn" id="upl">Upload CSV</button>
+      <input type="file" id="finp" accept=".csv,text/csv" style="display:none" />
+    </div>
+  </div>
+  <div id="row">
+    <div id="side"></div>
+    <div id="drag" title="Drag to resize"></div>
+    <div id="main">
+      <div id="content"></div>
+      <div id="ctog"><span id="ccar">▸</span><span>R code</span><span class="rs" id="wst">starting WebR…</span></div>
+      <div id="cbar">
+        <textarea id="ced" spellcheck="false" placeholder="Select a tool to generate R code."></textarea>
+        <div id="cft">
+          <span id="cst">WebR not ready</span>
+          <button class="btn sm" id="crst">Reset code</button>
+          <button class="btn sm pri" id="crun" disabled>Run</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================ STATE ============================ */
+const S = {
+  cols:[], rows:[], types:{}, file:'', active:null, log:[],
+  webr:null, wstate:'boot', shelter:null, origRows:0, origCols:0,
+  ui:{ mvCol:'', mvStrat:'median', mvVal:'', plCol:'', plKind:'auto', plCol2:'',
+       outCol:'', outMethod:'iqr', outK:1.5, outZ:3, ssCol:'', dtCol:'', dtTo:'numeric' }
+};
+const NA_STRINGS = ['','NA','N/A','n/a','na','NULL','null','NaN','nan','#N/A','?','-','--'];
+const $ = id => document.getElementById(id);
+
+/* ============================ CSV ============================ */
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/,'');
+  const rows=[]; let cur=[], f='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; }
+      else f+=c;
+    } else {
+      if(c==='"') q=true;
+      else if(c===','){cur.push(f);f='';}
+      else if(c==='\n'){cur.push(f);rows.push(cur);cur=[];f='';}
+      else if(c==='\r'){}
+      else f+=c;
+    }
+  }
+  if(f!==''||cur.length){cur.push(f);rows.push(cur);}
+  return rows.filter(r=>!(r.length===1&&r[0].trim()===''));
+}
+const isNA = v => v===null||v===undefined||(typeof v==='string'&&NA_STRINGS.includes(v.trim()));
+function numParse(v){
+  if(isNA(v)) return null;
+  const s=String(v).trim().replace(/,/g,'').replace(/^\$/,'').replace(/%$/,'');
+  if(s==='') return null;
+  const n=Number(s);
+  return Number.isFinite(n)?n:null;
+}
+function inferType(vals){
+  const present = vals.filter(v=>!isNA(v));
+  if(!present.length) return 'empty';
+  const nums = present.filter(v=>numParse(v)!==null).length;
+  if(nums/present.length >= 0.95) return 'numeric';
+  const u = new Set(present.map(v=>String(v).trim())).size;
+  if(u<=25 || u/present.length<=0.2) return 'categorical';
+  return 'text';
+}
+function loadCSV(text, name){
+  const raw = parseCSV(text);
+  if(raw.length<2) { alert('That file has no data rows. Check it has a header row plus at least one record.'); return; }
+  const hdr = raw[0].map((h,i)=>{ const t=String(h).trim(); return t===''?('V'+(i+1)):t; });
+  const seen={}; const cols = hdr.map(h=>{ if(seen[h]!==undefined){seen[h]++; return h+'_'+seen[h];} seen[h]=0; return h; });
+  const body = raw.slice(1).map(r=>{ const o=cols.map((_,i)=> r[i]===undefined?null:r[i]); return o; });
+  const types={};
+  cols.forEach((c,i)=>{ types[c]=inferType(body.map(r=>r[i])); });
+  const rows = body.map(r=> r.map((v,i)=>{
+    const t=types[cols[i]];
+    if(isNA(v)) return null;
+    if(t==='numeric') return numParse(v);
+    return String(v).trim();
+  }));
+  S.cols=cols; S.rows=rows; S.types=types; S.file=name;
+  S.origRows=rows.length; S.origCols=cols.length;
+  S.ui.mvCol=cols[0]; S.ui.dtCol=cols[0]; S.ui.ssCol=cols[0];
+  const nc = cols.filter(c=>types[c]==='numeric');
+  S.ui.plCol = cols[0]; S.ui.outCol = nc[0]||'';
+  addLog('Upload','Loaded '+name, null, null, rows.length+' rows × '+cols.length+' columns');
+  S.active='view';
+  render();
+}
+
+/* ============================ STATS ============================ */
+const ci = c => S.cols.indexOf(c);
+const colVals = c => { const i=ci(c); return S.rows.map(r=>r[i]); };
+const colNum  = c => colVals(c).filter(v=>v!==null&&typeof v==='number'&&Number.isFinite(v));
+const mean = a => a.length? a.reduce((x,y)=>x+y,0)/a.length : NaN;
+function quantile(sorted,p){
+  const n=sorted.length; if(!n) return NaN; if(n===1) return sorted[0];
+  const h=(n-1)*p, lo=Math.floor(h), hi=Math.ceil(h);
+  if(lo===hi) return sorted[lo];
+  return sorted[lo]+(h-lo)*(sorted[hi]-sorted[lo]);
+}
+const median = a => quantile([...a].sort((x,y)=>x-y),0.5);
+function sd(a){ const n=a.length; if(n<2) return NaN; const m=mean(a);
+  return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/(n-1)); }
+function skew(a){ const n=a.length; if(n<3) return NaN; const m=mean(a);
+  const m2=a.reduce((s,x)=>s+Math.pow(x-m,2),0)/n, m3=a.reduce((s,x)=>s+Math.pow(x-m,3),0)/n;
+  return m2===0?NaN:m3/Math.pow(m2,1.5); }
+function modeOf(vals){
+  const f={}; let best=null,bc=-1;
+  vals.forEach(v=>{ if(v===null) return; const k=String(v); f[k]=(f[k]||0)+1; if(f[k]>bc){bc=f[k];best=v;} });
+  return {value:best,count:bc<0?0:bc};
+}
+function counts(vals){
+  const m=new Map();
+  vals.forEach(v=>{ const k=v===null?'(missing)':String(v); m.set(k,(m.get(k)||0)+1); });
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]);
+}
+function pearson(x,y){
+  const p=[]; for(let i=0;i<x.length;i++){ if(x[i]!==null&&y[i]!==null&&Number.isFinite(x[i])&&Number.isFinite(y[i])) p.push([x[i],y[i]]); }
+  const n=p.length; if(n<3) return {r:NaN,n};
+  const mx=mean(p.map(d=>d[0])), my=mean(p.map(d=>d[1]));
+  let sxy=0,sxx=0,syy=0;
+  p.forEach(([a,b])=>{ const da=a-mx, db=b-my; sxy+=da*db; sxx+=da*da; syy+=db*db; });
+  if(sxx===0||syy===0) return {r:NaN,n};
+  return {r:sxy/Math.sqrt(sxx*syy), n};
+}
+const fmt = (v,d=4) => {
+  if(v===null||v===undefined||(typeof v==='number'&&!Number.isFinite(v))) return '—';
+  if(typeof v!=='number') return String(v);
+  if(Number.isInteger(v)) return String(v);
+  const a=Math.abs(v);
+  if(a>=1e6||(a<1e-4&&a>0)) return v.toExponential(3);
+  return v.toFixed(d).replace(/\.?0+$/,'');
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ============================ LOG ============================ */
+function addLog(tool,action,before,after,detail){
+  S.log.push({ t:new Date().toLocaleString('en-AU'), tool, action,
+               before: before===null?'':before, after: after===null?'':after, detail: detail||'' });
+  saveLog();
+}
+async function saveLog(){
+  try { await window.storage.set('eda:log', JSON.stringify(S.log.slice(-300))); } catch(e){}
+}
+async function restoreLog(){
+  try { const r = await window.storage.get('eda:log'); if(r&&r.value) S.log = JSON.parse(r.value); }
+  catch(e){ S.log = []; }
+}
+
+/* ============================ R CODE GEN ============================ */
+const RQ = s => '"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+const RHEAD = '# df is your uploaded data, already read in.\n';
+
+function rcode(tool){
+  const u=S.ui;
+  switch(tool){
+    case 'view': return RHEAD+
+`# --- Look at the data first ---
+dim(df)        # rows, columns
+names(df)      # column names
+head(df, ${u.vwN==='all'?'nrow(df)':(u.vwN||20)})
+View(df)       # opens a spreadsheet view in RStudio
+`;
+    case 'types': return RHEAD+
+`# --- Column types and structure ---
+str(df)
+
+# Type of every column
+data.frame(
+  column  = names(df),
+  type    = sapply(df, class),
+  unique  = sapply(df, function(x) length(unique(x[!is.na(x)]))),
+  missing = sapply(df, function(x) sum(is.na(x)))
+)
+
+# Convert a column's type (edit the column name):
+# df[[`+RQ(u.dtCol||'col')+`]] <- as.numeric(df[[`+RQ(u.dtCol||'col')+`]])
+# df[[`+RQ(u.dtCol||'col')+`]] <- as.character(df[[`+RQ(u.dtCol||'col')+`]])
+# df[[`+RQ(u.dtCol||'col')+`]] <- as.factor(df[[`+RQ(u.dtCol||'col')+`]])`;
+
+    case 'dupes': return RHEAD+
+`# --- Duplicate rows ---
+sum(duplicated(df))          # how many rows are exact repeats
+df[duplicated(df), ]         # show the repeat rows
+
+# Remove them (keeps the first occurrence):
+# df <- df[!duplicated(df), ]
+
+# Duplicates on ONE key column instead of the whole row:
+# sum(duplicated(df[[`+RQ(S.cols[0]||'id')+`]]))
+# df <- df[!duplicated(df[[`+RQ(S.cols[0]||'id')+`]]), ]`;
+
+    case 'missing': {
+      const c=u.mvCol||S.cols[0]||'col', q=RQ(c);
+      const strat = {
+        median:`df[[${q}]][is.na(df[[${q}]])] <- median(df[[${q}]], na.rm = TRUE)`,
+        mean:  `df[[${q}]][is.na(df[[${q}]])] <- mean(df[[${q}]], na.rm = TRUE)`,
+        mode:  `tab <- table(df[[${q}]])\ndf[[${q}]][is.na(df[[${q}]])] <- names(tab)[which.max(tab)]`,
+        zero:  `df[[${q}]][is.na(df[[${q}]])] <- 0`,
+        value: `df[[${q}]][is.na(df[[${q}]])] <- ${/^-?\d*\.?\d+$/.test(u.mvVal)?u.mvVal:RQ(u.mvVal||'Unknown')}`,
+        ffill: `for (i in which(is.na(df[[${q}]]))) if (i > 1) df[[${q}]][i] <- df[[${q}]][i-1]`,
+        bfill: `for (i in rev(which(is.na(df[[${q}]])))) if (i < nrow(df)) df[[${q}]][i] <- df[[${q}]][i+1]`,
+        droprow:`df <- df[!is.na(df[[${q}]]), ]`,
+        dropany:`df <- na.omit(df)`,
+        dropcol:`df[[${q}]] <- NULL`
+      }[u.mvStrat] || '';
+      return RHEAD+
+`# --- Missing values ---
+colSums(is.na(df))                       # count per column
+round(colMeans(is.na(df)) * 100, 2)      # percent per column
+
+# Fix the selected column (${esc(c)}) — strategy: ${u.mvStrat}
+${strat}`;
+    }
+
+    case 'plot': {
+      const c=u.plCol||S.cols[0]||'col', q=RQ(c), num=S.types[c]==='numeric';
+      let body = num
+        ? `hist(df[[${q}]], main = ${RQ('Distribution of '+c)}, xlab = ${q}, col = "grey85")\nboxplot(df[[${q}]], main = ${RQ('Boxplot of '+c)}, horizontal = TRUE)`
+        : `barplot(sort(table(df[[${q}]]), decreasing = TRUE), main = ${RQ('Counts of '+c)}, las = 2)`;
+      if(u.plKind==='scatter' && u.plCol2){
+        const q2=RQ(u.plCol2);
+        body = `plot(df[[${q}]], df[[${q2}]], xlab = ${q}, ylab = ${q2},\n     main = ${RQ(c+' vs '+u.plCol2)}, pch = 19, col = "grey35")\nabline(lm(df[[${q2}]] ~ df[[${q}]]), col = "red")`;
+      }
+      return RHEAD+`# --- Plot a variable ---\n${body}\n\nsummary(df[[${q}]])`;
+    }
+
+    case 'outliers': {
+      const c=u.outCol||'col', q=RQ(c);
+      return RHEAD + (u.outMethod==='iqr'
+? `# --- Outliers: IQR method (k = ${u.outK}) ---
+q1  <- quantile(df[[${q}]], 0.25, na.rm = TRUE)
+q3  <- quantile(df[[${q}]], 0.75, na.rm = TRUE)
+iqr <- q3 - q1
+lo  <- q1 - ${u.outK} * iqr
+hi  <- q3 + ${u.outK} * iqr
+flag <- !is.na(df[[${q}]]) & (df[[${q}]] < lo | df[[${q}]] > hi)
+
+c(lower = lo, upper = hi, n_outliers = sum(flag))
+df[flag, ]                    # the flagged rows
+
+# Remove them:
+# df <- df[!flag, ]`
+: `# --- Outliers: Z-score method (|z| > ${u.outZ}) ---
+m <- mean(df[[${q}]], na.rm = TRUE)
+s <- sd(df[[${q}]], na.rm = TRUE)
+z <- (df[[${q}]] - m) / s
+flag <- !is.na(z) & abs(z) > ${u.outZ}
+
+c(mean = m, sd = s, n_outliers = sum(flag))
+df[flag, ]                    # the flagged rows
+
+# Remove them:
+# df <- df[!flag, ]`);
+    }
+
+    case 'corr': return RHEAD+
+`# --- Correlation matrix (numeric columns only) ---
+nums <- df[sapply(df, is.numeric)]
+cm <- cor(nums, use = "pairwise.complete.obs")
+round(cm, 3)
+
+# Strongest pairs:
+# cm[lower.tri(cm)] <- NA
+# sort(abs(cm), decreasing = TRUE)[1:5]`;
+
+    case 'summary': return RHEAD+
+`# --- Summary statistics ---
+summary(df)
+
+# Numeric detail
+nums <- df[sapply(df, is.numeric)]
+data.frame(
+  n      = sapply(nums, function(x) sum(!is.na(x))),
+  mean   = sapply(nums, mean,   na.rm = TRUE),
+  sd     = sapply(nums, sd,     na.rm = TRUE),
+  min    = sapply(nums, min,    na.rm = TRUE),
+  median = sapply(nums, median, na.rm = TRUE),
+  max    = sapply(nums, max,    na.rm = TRUE)
+)
+
+# Value counts for one column:
+table(df[[`+RQ(S.ui.ssCol||S.cols[0]||'col')+`]], useNA = "ifany")`;
+
+    case 'log': return RHEAD+
+`# --- Current state of the data ---
+dim(df)          # rows, columns
+names(df)
+head(df, 10)`;
+  }
+  return '';
+}
+
+/* ============================ WEBR ============================ */
+async function bootWebR(){
+  const set=(t,cls)=>{ $('wst').textContent=t; $('cst').textContent=t; $('cst').className=cls||''; };
+  try{
+    const m = await import('https://webr.r-wasm.org/latest/webr.mjs');
+    set('loading R runtime…');
+    const webr = new m.WebR({ interactive:false });
+    const to = new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),75000));
+    await Promise.race([webr.init(), to]);
+    S.webr=webr; S.shelter = await new webr.Shelter();
+    S.wstate='ready';
+    set('R ready','k'); $('wst').textContent='R ready';
+    $('crun').disabled = !S.cols.length;
+  }catch(e){
+    S.wstate='fail';
+    $('wst').textContent='R unavailable';
+    set('WebR could not load here — code below is reference R for RStudio. All results shown were computed locally.','e');
+    $('crun').disabled=true;
+  }
+}
+function dfToCSV(){
+  const head = S.cols.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',');
+  const body = S.rows.map(r=>r.map(v=>{
+    if(v===null) return 'NA';
+    if(typeof v==='number') return String(v);
+    return '"'+String(v).replace(/"/g,'""')+'"';
+  }).join(',')).join('\n');
+  return head+'\n'+body;
+}
+async function runR(){
+  if(S.wstate!=='ready'||!S.cols.length) return;
+  const btn=$('crun'), st=$('cst');
+  btn.disabled=true; st.className=''; st.textContent='running…';
+  const before={r:S.rows.length,c:S.cols.length};
+  try{
+    const webr=S.webr;
+    await webr.objs.globalEnv.bind('.eda_csv', dfToCSV());
+    await webr.evalRVoid(`df <- read.csv(text = .eda_csv, stringsAsFactors = FALSE, na.strings = c("NA",""))`);
+    const res = await S.shelter.captureR($('ced').value, { withAutoprint:true, captureStreams:true, captureConditions:false });
+    const out = res.output.filter(o=>o.type==='stdout'||o.type==='stderr').map(o=>o.data).join('\n');
+    const back = await webr.evalRString(
+      `{ .tc <- textConnection(".eda_out","w"); write.csv(df, .tc, row.names = FALSE, na = "NA"); close(.tc); paste(.eda_out, collapse = "\\n") }`);
+    await S.shelter.purge();
+    applyRResult(back, out, before);
+  }catch(e){
+    st.className='e'; st.textContent='R error: '+(e&&e.message?e.message:String(e));
+  }
+  btn.disabled = S.wstate!=='ready';
+}
+function applyRResult(csv, consoleOut, before){
+  const raw=parseCSV(csv);
+  if(raw.length>=1){
+    const cols=raw[0].map(h=>String(h).trim());
+    const body=raw.slice(1).map(r=>cols.map((_,i)=>r[i]===undefined?null:r[i]));
+    const types={}; cols.forEach((c,i)=>types[c]=inferType(body.map(r=>r[i])));
+    S.cols=cols; S.types=types;
+    S.rows=body.map(r=>r.map((v,i)=>{ if(isNA(v)) return null;
+      return types[cols[i]]==='numeric'?numParse(v):String(v).trim(); }));
+    if(!S.cols.includes(S.ui.mvCol)) S.ui.mvCol=S.cols[0]||'';
+    if(!S.cols.includes(S.ui.plCol)) S.ui.plCol=S.cols[0]||'';
+    if(!S.cols.includes(S.ui.outCol)) S.ui.outCol=(S.cols.filter(c=>S.types[c]==='numeric')[0])||'';
+  }
+  const dr=before.r-S.rows.length, dc=before.c-S.cols.length;
+  const st=$('cst'); st.className='k';
+  st.textContent = 'ran ok'+(dr||dc ? ` — ${dr?dr+' rows':''}${dr&&dc?', ':''}${dc?dc+' columns':''} removed` : '');
+  if(dr||dc) addLog('R code','Ran edited R code', before.r+'r × '+before.c+'c', S.rows.length+'r × '+S.cols.length+'c', '');
+  S.lastConsole = consoleOut;
+  render();
+}
+
+/* ============================ TOOLS ============================ */
+const TOOLS=[
+  {id:'view',    n:'View data',         i:'01'},
+  {id:'types',   n:'Data types',        i:'02'},
+  {id:'dupes',   n:'Duplicate rows',    i:'03'},
+  {id:'missing', n:'Missing values',    i:'04'},
+  {id:'plot',    n:'Plot variable',     i:'05'},
+  {id:'outliers',n:'Outlier detection', i:'06'},
+  {id:'corr',    n:'Correlation matrix',i:'07'},
+  {id:'summary', n:'Summary statistics',i:'08'},
+  {id:'log',     n:'Action log',        i:'09'}
+];
+const TIPS={
+ types:'Check every column reads as the type you expect. A numeric column that arrives as <b>text</b> usually has a stray symbol, comma or footnote in it — fix the source value rather than forcing the conversion, or you will silently turn those cells into missing values.',
+ dupes:'Exact duplicate rows are often a join or export artefact rather than real repeated measurements. Before deleting, ask whether a genuine repeat is possible in your data — in sensor logs two identical readings can be real.',
+ missing:'Count missing values <b>before</b> choosing a fix. Mean-filling a skewed column drags it toward the tail; median is safer. Filling more than ~10–15% of a column invents structure that was never measured, so consider dropping the column instead.',
+ plot:'Always plot before you summarise. A mean and standard deviation cannot tell you a distribution is bimodal, truncated at zero, or has a spike at a placeholder value like 999 — a histogram shows all three instantly.',
+ outliers:'An outlier is not automatically an error. IQR (k = 1.5) suits skewed data; Z-score assumes roughly normal data and is itself distorted by the outliers it is looking for. Inspect the flagged rows and decide case by case — a genuine extreme value is data, not noise.',
+ corr:'Pearson r measures <b>linear</b> association only, and correlation is not causation. A near-zero r can still hide a strong curved relationship, and an r near 1.0 between two columns often means they are duplicates of each other.',
+ summary:'Compare mean against median: a large gap signals skew, and skew changes which fill strategy and which outlier method you should be using. Check n as well — a statistic computed on 12 non-missing values is not comparable to one from 1200.',
+ log:'Keep this log with your report. Recording row counts before and after each step is how you prove you did not quietly delete half your sample, and it is what makes the cleaning reproducible in your methodology section.'
+};
+
+function selCols(id,val,filter,onchange){
+  const list=S.cols.filter(c=>!filter||filter(c));
+  return `<select id="${id}">`+list.map(c=>`<option value="${esc(c)}"${c===val?' selected':''}>${esc(c)}</option>`).join('')+`</select>`;
+}
+
+function render(){
+  renderSide();
+  const el=$('content');
+  if(!S.cols.length){
+    el.innerHTML=`<div class="empty"><div class="b">No data loaded</div>
+      <div class="s">Upload a CSV to begin, or try the sample: a small survey of study habits with a few missing values, an outlier and a duplicate row to find.</div>
+      <button class="btn pri" onclick="loadSample()">Try sample data</button></div>`;
+    $('ced').value=''; $('fmeta').textContent=''; return;
+  }
+  $('fmeta').textContent = `${S.file} · ${S.rows.length} × ${S.cols.length}`;
+  const t=S.active||'view';
+  ({view:tView,types:tTypes,dupes:tDupes,missing:tMissing,plot:tPlot,outliers:tOut,corr:tCorr,summary:tSum,log:tLog})[t](el);
+  $('ced').value = rcode(t);
+  $('crun').disabled = S.wstate!=='ready';
+}
+function renderSide(){
+  const has=S.cols.length>0;
+  $('side').innerHTML = TOOLS.map(t=>{
+    const on = S.active===t.id?' on':'';
+    let dot='';
+    if(has){
+      if(t.id==='dupes'){ const d=dupCount(); if(d) dot=`<span class="tdot">${d}</span>`; }
+      if(t.id==='missing'){ const m=S.cols.reduce((s,c)=>s+colVals(c).filter(v=>v===null).length,0); if(m) dot=`<span class="tdot">${m}</span>`; }
+      if(t.id==='log' && S.log.length) dot=`<span class="tdot">${S.log.length}</span>`;
+    }
+    return `<button class="tbtn${on}" data-t="${t.id}"${has?'':' disabled'}>
+      <span class="tnum">${t.i}</span><span>${t.n}</span>${dot}</button>`;
+  }).join('');
+  [...document.querySelectorAll('.tbtn')].forEach(b=>b.onclick=()=>{ S.active=b.dataset.t; render(); });
+}
+const head = (title,tip) => `<h2 class="pt">${title}</h2><div class="tip">${tip}</div>`;
+
+/* ---- 01 View data ---- */
+function rowsTable(idxs, cls){
+  return `<div class="ts view"><table class="t"><thead><tr><th class="n">#</th>`
+   + S.cols.map(c=>`<th${S.types[c]==='numeric'?' class="n"':''}>${esc(c)}</th>`).join('')+`</tr></thead><tbody>`
+   + idxs.map(i=>`<tr${cls?` class="${cls}"`:''}><td class="n" style="color:var(--fnt)">${i+1}</td>`
+       + S.rows[i].map((v,j)=>`<td${S.types[S.cols[j]]==='numeric'?' class="n"':''}>${v===null?'<span class="na">NA</span>':esc(fmt(v))}</td>`).join('')+`</tr>`).join('')
+   + `</tbody></table></div>`;
+}
+function tView(el){
+  const n=S.ui.vwN||20, show=n==='all'?S.rows.length:Math.min(n,S.rows.length);
+  const miss=S.rows.reduce((t,r)=>t+r.filter(v=>v===null).length,0);
+  el.innerHTML = head('View data','Start by reading the rows themselves. Check the column names make sense, numbers look like numbers, and spot anything odd, such as blanks, codes like <b>999</b> or <b>?</b>, or units mixed into values. Missing cells show as <span class="na">NA</span>.')
+  + `<div class="strip"><div class="sb"><div class="v">${S.rows.length}</div><div class="k">rows</div></div>
+     <div class="sb"><div class="v">${S.cols.length}</div><div class="k">columns</div></div>
+     <div class="sb${miss?' al':''}"><div class="v">${miss}</div><div class="k">missing cells</div></div></div>`
+  + `<div class="ctl"><label>Show</label><select id="vwn">${[20,50,100,'all'].map(v=>`<option value="${v}"${String(n)===String(v)?' selected':''}>${v==='all'?'all rows':'first '+v+' rows'}</option>`).join('')}</select>
+     <span class="note" style="margin:0">Showing ${show} of ${S.rows.length} rows.</span></div>`
+  + rowsTable(Array.from({length:show},(_,k)=>k));
+  $('vwn').onchange=e=>{ S.ui.vwN=e.target.value==='all'?'all':Number(e.target.value); render(); };
+}
+
+/* ---- Preview: run a change on a copy, then show which rows it would touch ---- */
+function dryRun(fn){
+  const keep={rows:S.rows,cols:S.cols,types:S.types,log:S.log,ui:S.ui}, R=render, A=window.alert, SL=saveLog;
+  const orig=new Map();
+  S.rows=S.rows.map((row,k)=>{ const c=row.slice(); orig.set(c,k); return c; });
+  S.cols=S.cols.slice(); S.types={...S.types}; S.log=S.log.slice(); S.ui={...S.ui};
+  let out=null, failed=false;
+  render=()=>{}; window.alert=()=>{ failed=true; }; saveLog=()=>{};
+  try{ fn(); if(!failed) out={rows:S.rows, cols:S.cols, orig}; }
+  catch(e){ out=null; }
+  finally{ S.rows=keep.rows; S.cols=keep.cols; S.types=keep.types; S.log=keep.log; S.ui=keep.ui; render=R; window.alert=A; saveLog=SL; }
+  return out;
+}
+const sameVal=(a,b)=>a===b||(a!==null&&b!==null&&String(a)===String(b));
+function previewHTML(res){
+  if(!res) return `<div class="pv"><div class="note" style="margin:0">This change cannot be previewed with the current settings.</div></div>`;
+  const gone=S.cols.filter(c=>!res.cols.includes(c));
+  if(gone.length){
+    const i=ci(gone[0]), m=S.rows.filter(r=>r[i]===null).length;
+    return `<div class="pv"><div class="sl">Preview</div><div class="note" style="margin:0">The whole <b>${esc(gone[0])}</b> column will be removed: ${S.rows.length} values, ${m} of them missing.</div></div>`;
+  }
+  const kept=new Set(), changed=[];
+  res.rows.forEach(row=>{ const k=res.orig.get(row); if(k===undefined) return; kept.add(k);
+    const cells=[]; S.rows[k].forEach((v,j)=>{ if(!sameVal(v,row[j])) cells.push(j); });
+    if(cells.length) changed.push([k,row,new Set(cells)]); });
+  const dropped=S.rows.map((_,k)=>k).filter(k=>!kept.has(k));
+  if(!changed.length&&!dropped.length) return `<div class="pv"><div class="sl">Preview</div><div class="note" style="margin:0">No rows will change.</div></div>`;
+  const MAX=8; let h=`<div class="pv"><div class="sl">Preview</div>`;
+  if(changed.length){
+    const touched=[...new Set(changed.flatMap(c=>[...c[2]]))];
+    const show=S.cols.map((c,j)=>j).filter(j=>touched.includes(j)||j===0||S.cols.length<=8);
+    h+=`<div class="note" style="margin:0 0 6px">${changed.length} row${changed.length>1?'s':''} will change${changed.length>MAX?`. The first ${MAX} are shown`:''}.</div>`
+      + `<div class="ts"><table class="t"><thead><tr><th class="n">#</th>`+show.map(j=>`<th${S.types[S.cols[j]]==='numeric'?' class="n"':''}>${esc(S.cols[j])}</th>`).join('')+`</tr></thead><tbody>`
+      + changed.slice(0,MAX).map(([k,row,cells])=>`<tr><td class="n" style="color:var(--fnt)">${k+1}</td>`+show.map(j=>{
+          const o=S.rows[k][j], v=row[j], cell=x=>x===null?'<span class="na">NA</span>':esc(fmt(x));
+          return cells.has(j)?`<td class="chg${S.types[S.cols[j]]==='numeric'?' n':''}"><span class="pv-old">${cell(o)}</span> → <span class="pv-new">${cell(v)}</span></td>`
+                             :`<td${S.types[S.cols[j]]==='numeric'?' class="n"':''}>${cell(o)}</td>`; }).join('')+`</tr>`).join('')
+      + `</tbody></table></div>`;
+  }
+  if(dropped.length){
+    h+=`<div class="note" style="margin:0 0 6px">${dropped.length} row${dropped.length>1?'s':''} will be removed${dropped.length>MAX?`. The first ${MAX} are shown`:''}.</div>`+rowsTable(dropped.slice(0,MAX),'flag');
+  }
+  return h+`</div>`;
+}
+const pvToggle = () => `<label class="pvopt"><input type="checkbox" id="pvon"${S.ui.preview!==false?' checked':''}> Show the rows this will change</label>`;
+function wirePreview(fn){
+  const box=$('pvbox'); if(!box) return;
+  const draw=()=>{ box.innerHTML = S.ui.preview!==false ? previewHTML(dryRun(fn)) : ''; };
+  $('pvon').onchange=e=>{ S.ui.preview=e.target.checked; draw(); };
+  draw(); return draw;
+}
+
+/* ---- 02 Data types ---- */
+function dtypeFlags(c){
+  const v=colVals(c), p=v.filter(x=>x!==null), u=new Set(p.map(String)).size, f=[];
+  if(!p.length) return [['b','all missing']];
+  if(S.types[c]!=='numeric'){
+    const n=p.filter(x=>numParse(x)!==null).length;
+    if(n/p.length>=0.5) f.push(['w',`${(n/p.length*100).toFixed(0)}% of values are numeric — stored as text`]);
+  }
+  if(u===1) f.push(['w','constant — no variation']);
+  if(u===p.length && p.length>20) f.push(['n','all unique — likely an ID']);
+  if(S.types[c]==='categorical'&&u>25) f.push(['w','high cardinality ('+u+')']);
+  if(v.filter(x=>x===null).length/v.length>0.5) f.push(['b','over 50% missing']);
+  return f;
+}
+function tTypes(el){
+  el.innerHTML = head('Data types','Check every column reads as the type you expect. A numeric column that arrives as <b>text</b> usually has a stray symbol, comma or footnote in it — fix the source value rather than forcing the conversion, or you will silently turn those cells into missing values.')
+  + `<div class="ctl"><label>Convert</label>${selCols('dtc',S.ui.dtCol)}
+     <label>to</label><select id="dtt">
+       <option value="numeric"${S.ui.dtTo==='numeric'?' selected':''}>numeric</option>
+       <option value="text"${S.ui.dtTo==='text'?' selected':''}>text</option>
+       <option value="categorical"${S.ui.dtTo==='categorical'?' selected':''}>categorical</option>
+     </select><button class="btn sm pri" id="dtgo">Apply conversion</button>${pvToggle()}</div><div id="pvbox"></div>`
+  + `<div class="ts"><table class="t"><thead><tr><th>Column</th><th>Type</th><th class="n">Unique</th>
+     <th class="n">Missing</th><th>Example values</th><th>Flags</th></tr></thead><tbody>`
+  + S.cols.map(c=>{
+      const v=colVals(c), p=v.filter(x=>x!==null);
+      const ex=[...new Set(p.map(String))].slice(0,3).join(', ')||'—';
+      const fl=dtypeFlags(c).map(([k,t])=>`<span class="bg ${k}">${t}</span>`).join(' ')||'<span class="bg o">ok</span>';
+      return `<tr><td><b>${esc(c)}</b></td><td><span class="bg n">${S.types[c]}</span></td>
+        <td class="n">${new Set(p.map(String)).size}</td><td class="n">${v.length-p.length}</td>
+        <td style="color:var(--mut);max-width:260px;overflow:hidden;text-overflow:ellipsis">${esc(ex)}</td><td>${fl}</td></tr>`;
+    }).join('')
+  + `</tbody></table></div>`;
+  const redraw=wirePreview(applyConvert);
+  $('dtc').onchange=e=>{S.ui.dtCol=e.target.value;$('ced').value=rcode('types');redraw();};
+  $('dtt').onchange=e=>{S.ui.dtTo=e.target.value;redraw();};
+  $('dtgo').onclick=applyConvert;
+}
+function applyConvert(){
+    const c=S.ui.dtCol,to=S.ui.dtTo,i=ci(c); let lost=0;
+    S.rows.forEach(r=>{ const v=r[i]; if(v===null) return;
+      if(to==='numeric'){ const n=numParse(v); if(n===null){lost++;r[i]=null;} else r[i]=n; }
+      else r[i]=String(v); });
+    S.types[c]= to==='numeric'?'numeric': to==='categorical'?'categorical':'text';
+    addLog('Data types',`Converted ${c} to ${to}`,null,null, lost?`${lost} value(s) became missing`:'clean conversion');
+    render();
+}
+
+/* ---- 03 Duplicates ---- */
+const rowKey = r => r.map(v=>v===null?'\u0000':String(v)).join('\u001f');
+function dupIdx(){ const s=new Set(),d=[]; S.rows.forEach((r,i)=>{const k=rowKey(r); if(s.has(k)) d.push(i); else s.add(k);}); return d; }
+const dupCount = () => dupIdx().length;
+function tDupes(el){
+  const d=dupIdx();
+  el.innerHTML = head('Duplicate rows','Exact duplicate rows are often a join or export artefact rather than real repeated measurements. Before deleting, ask whether a genuine repeat is possible in your data — in sensor logs two identical readings can be real.')
+  + `<div class="strip"><div class="sb"><div class="v">${S.rows.length}</div><div class="k">total rows</div></div>
+     <div class="sb${d.length?' al':''}"><div class="v">${d.length}</div><div class="k">duplicate rows</div></div>
+     <div class="sb"><div class="v">${S.rows.length-d.length}</div><div class="k">unique rows</div></div></div>`
+  + (d.length? `<div class="ctl"><button class="btn sm dgr" id="ddel">Remove ${d.length} duplicate row${d.length>1?'s':''}</button>
+       <span class="note" style="margin:0">Keeps the first occurrence of each.</span></div>`
+     : `<div class="tip" style="border-left-color:var(--ok);background:var(--oks);color:var(--ok)">No exact duplicate rows found.</div>`)
+  + (d.length? tableOf(d.slice(0,200), 'Duplicate rows'+(d.length>200?' (first 200)':'')) : '');
+  if(d.length) $('ddel').onclick=()=>{
+    const b=S.rows.length, s=new Set(); const keep=[];
+    S.rows.forEach(r=>{ const k=rowKey(r); if(!s.has(k)){s.add(k);keep.push(r);} });
+    S.rows=keep;
+    addLog('Duplicate rows',`Removed ${b-keep.length} duplicates`,b,keep.length,'exact full-row matches');
+    render();
+  };
+}
+function tableOf(idxs,label){
+  if(!idxs.length) return '';
+  return `<div class="sl">${label}</div><div class="ts"><table class="t"><thead><tr><th class="n">#</th>`
+   + S.cols.map(c=>`<th${S.types[c]==='numeric'?' class="n"':''}>${esc(c)}</th>`).join('')+`</tr></thead><tbody>`
+   + idxs.map(i=>`<tr class="flag"><td class="n" style="color:var(--fnt)">${i+1}</td>`
+       + S.rows[i].map((v,j)=>`<td${S.types[S.cols[j]]==='numeric'?' class="n"':''}>${v===null?'<span style="color:var(--fnt)">NA</span>':esc(fmt(v))}</td>`).join('')+`</tr>`).join('')
+   + `</tbody></table></div>`;
+}
+
+/* ---- 04 Missing values ---- */
+function tMissing(el){
+  const rowsN=S.rows.length;
+  const stats=S.cols.map(c=>{ const m=colVals(c).filter(v=>v===null).length; return {c,m,p:rowsN?m/rowsN*100:0}; });
+  const tot=stats.reduce((s,x)=>s+x.m,0);
+  const compRows=S.rows.filter(r=>r.every(v=>v!==null)).length;
+  const c=S.ui.mvCol, isNum=S.types[c]==='numeric';
+  el.innerHTML = head('Missing values','Count missing values <b>before</b> choosing a fix. Mean-filling a skewed column drags it toward the tail; median is safer. Filling more than ~10–15% of a column invents structure that was never measured, so consider dropping the column instead.')
+  + `<div class="strip"><div class="sb${tot?' al':''}"><div class="v">${tot}</div><div class="k">missing cells</div></div>
+     <div class="sb"><div class="v">${stats.filter(s=>s.m>0).length}</div><div class="k">affected columns</div></div>
+     <div class="sb"><div class="v">${compRows}</div><div class="k">complete rows</div></div>
+     <div class="sb"><div class="v">${rowsN?(compRows/rowsN*100).toFixed(1):'0'}%</div><div class="k">of rows complete</div></div></div>`
+  + `<div class="sl">Missing per column</div><div class="ts"><table class="t"><thead><tr><th>Column</th><th>Type</th>
+     <th class="n">Missing</th><th class="n">%</th><th style="width:180px">Share</th></tr></thead><tbody>`
+  + stats.map(s=>`<tr><td><b>${esc(s.c)}</b></td><td><span class="bg n">${S.types[s.c]}</span></td>
+      <td class="n">${s.m}</td><td class="n">${s.p.toFixed(1)}</td>
+      <td><div style="background:var(--grid);height:7px;border-radius:4px;overflow:hidden">
+      <div style="width:${Math.min(100,s.p)}%;height:100%;background:${s.p>15?'var(--dg)':s.p>0?'var(--wn)':'transparent'}"></div></div></td></tr>`).join('')
+  + `</tbody></table></div>`
+  + `<div class="sl">Fix a column</div><div class="ctl"><label>Column</label>${selCols('mvc',c)}
+     <label>Strategy</label><select id="mvs">
+      ${[['median','Fill: median (numeric)'],['mean','Fill: mean (numeric)'],['mode','Fill: mode (most common)'],
+         ['zero','Fill: zero'],['value','Fill: custom value…'],['ffill','Fill: carry last value forward'],
+         ['bfill','Fill: carry next value backward'],['droprow','Drop rows missing this column'],
+         ['dropany','Drop rows missing anything'],['dropcol','Drop this column']]
+        .map(([v,t])=>`<option value="${v}"${S.ui.mvStrat===v?' selected':''}>${t}</option>`).join('')}
+     </select>`
+  + (S.ui.mvStrat==='value'?`<input type="text" id="mvv" placeholder="value" value="${esc(S.ui.mvVal)}" style="width:120px">`:'')
+  + `<button class="btn sm pri" id="mvgo">Apply</button>${pvToggle()}</div><div id="pvbox"></div>`
+  + ((S.ui.mvStrat==='mean'||S.ui.mvStrat==='median')&&!isNum
+      ? `<div class="warn">${esc(c)} is <b>${S.types[c]}</b>, not numeric — mean and median do not apply. Use mode, a custom value, or convert the column first.</div>`:'')
+  + (isNum && S.ui.mvStrat==='mean' && Math.abs(skew(colNum(c)))>1
+      ? `<div class="warn">${esc(c)} is skewed (skewness ${fmt(skew(colNum(c)),2)}). The mean sits away from the bulk of the data here — median is the safer fill.</div>`:'');
+  $('mvc').onchange=e=>{S.ui.mvCol=e.target.value;render();};
+  $('mvs').onchange=e=>{S.ui.mvStrat=e.target.value;render();};
+  const redraw=wirePreview(applyFill);
+  if($('mvv')) $('mvv').oninput=e=>{S.ui.mvVal=e.target.value;$('ced').value=rcode('missing');redraw();};
+  $('mvgo').onclick=()=>applyFill();
+}
+function applyFill(){
+  const c=S.ui.mvCol, st=S.ui.mvStrat, i=ci(c), br=S.rows.length, bc=S.cols.length;
+  const miss=colVals(c).filter(v=>v===null).length;
+  let detail='';
+  if(st==='dropcol'){
+    S.cols.splice(i,1); delete S.types[c]; S.rows.forEach(r=>r.splice(i,1));
+    S.ui.mvCol=S.cols[0]||''; addLog('Missing values',`Dropped column ${c}`,bc+' cols',S.cols.length+' cols',miss+' missing values');
+    render(); return;
+  }
+  if(st==='droprow'){ S.rows=S.rows.filter(r=>r[i]!==null);
+    addLog('Missing values',`Dropped rows missing ${c}`,br,S.rows.length,`${br-S.rows.length} rows removed`); render(); return; }
+  if(st==='dropany'){ S.rows=S.rows.filter(r=>r.every(v=>v!==null));
+    addLog('Missing values','Dropped rows with any missing value',br,S.rows.length,`${br-S.rows.length} rows removed`); render(); return; }
+  const nums=colNum(c);
+  let fillv=null;
+  if(st==='median'){ fillv=median(nums); detail='median = '+fmt(fillv); }
+  else if(st==='mean'){ fillv=mean(nums); detail='mean = '+fmt(fillv); }
+  else if(st==='mode'){ const m=modeOf(colVals(c)); fillv=m.value; detail='mode = '+fmt(m.value)+' (n='+m.count+')'; }
+  else if(st==='zero'){ fillv=0; detail='0'; }
+  else if(st==='value'){ const n=numParse(S.ui.mvVal); fillv = (S.types[c]==='numeric'&&n!==null)?n:S.ui.mvVal; detail='"'+S.ui.mvVal+'"'; }
+  if(st==='ffill'){ let last=null,n=0; S.rows.forEach(r=>{ if(r[i]===null){ if(last!==null){r[i]=last;n++;} } else last=r[i]; });
+    addLog('Missing values',`Forward-filled ${c}`,miss+' missing',(miss-n)+' missing',n+' filled'); render(); return; }
+  if(st==='bfill'){ let next=null,n=0; for(let k=S.rows.length-1;k>=0;k--){ const r=S.rows[k];
+      if(r[i]===null){ if(next!==null){r[i]=next;n++;} } else next=r[i]; }
+    addLog('Missing values',`Backward-filled ${c}`,miss+' missing',(miss-n)+' missing',n+' filled'); render(); return; }
+  if(fillv===null||fillv===undefined||(typeof fillv==='number'&&!Number.isFinite(fillv))){
+    alert('Cannot compute that fill value for '+c+'. Check the column type.'); return; }
+  S.rows.forEach(r=>{ if(r[i]===null) r[i]=fillv; });
+  addLog('Missing values',`Filled ${c} (${st})`,miss+' missing','0 missing',detail);
+  render();
+}
+
+/* ---- 05 Plot ---- */
+function tPlot(el){
+  const c=S.ui.plCol, num=S.types[c]==='numeric';
+  const numCols=S.cols.filter(x=>S.types[x]==='numeric');
+  el.innerHTML = head('Plot variable','Always plot before you summarise. A mean and standard deviation cannot tell you a distribution is bimodal, truncated at zero, or has a spike at a placeholder value like 999 — a histogram shows all three instantly.')
+  + `<div class="ctl"><label>Variable</label>${selCols('plc',c)}
+     <label>Chart</label><select id="plk">
+       <option value="auto"${S.ui.plKind==='auto'?' selected':''}>Auto (${num?'histogram + box':'bar'})</option>
+       ${num?`<option value="hist"${S.ui.plKind==='hist'?' selected':''}>Histogram only</option>
+              <option value="box"${S.ui.plKind==='box'?' selected':''}>Boxplot only</option>`:''}
+       <option value="bar"${S.ui.plKind==='bar'?' selected':''}>Bar / counts</option>
+       ${numCols.length>1?`<option value="scatter"${S.ui.plKind==='scatter'?' selected':''}>Scatter vs…</option>`:''}
+     </select>`
+  + (S.ui.plKind==='scatter'? `<label>against</label><select id="plc2">`
+      + numCols.filter(x=>x!==c).map(x=>`<option value="${esc(x)}"${x===S.ui.plCol2?' selected':''}>${esc(x)}</option>`).join('')+`</select>`:'')
+  + `</div><div id="pw"></div>`;
+  $('plc').onchange=e=>{S.ui.plCol=e.target.value;render();};
+  $('plk').onchange=e=>{S.ui.plKind=e.target.value; if(e.target.value==='scatter'&&!S.ui.plCol2)
+      S.ui.plCol2=numCols.filter(x=>x!==c)[0]||''; render();};
+  if($('plc2')) $('plc2').onchange=e=>{S.ui.plCol2=e.target.value;render();};
+  drawPlot();
+}
+const PL={displayModeBar:false,responsive:true};
+const CV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const LAY=t=>({title:{text:t,font:{size:13}},margin:{l:55,r:20,t:38,b:45},height:300,
+  font:{family:'Barlow Condensed,system-ui,sans-serif',size:13,color:CV('--ink')},paper_bgcolor:CV('--paper'),plot_bgcolor:CV('--paper'),
+  xaxis:{gridcolor:CV('--grid'),zerolinecolor:CV('--axis')},yaxis:{gridcolor:CV('--grid'),zerolinecolor:CV('--axis')}});
+function drawPlot(){
+  const w=$('pw'); if(!w) return;
+  const c=S.ui.plCol, k=S.ui.plKind, num=S.types[c]==='numeric';
+  const miss=colVals(c).filter(v=>v===null).length;
+  const mk=id=>{ const d=document.createElement('div'); d.className='plot'; d.id=id; w.appendChild(d); return d; };
+  w.innerHTML='';
+  if(k==='scatter'&&S.ui.plCol2){
+    const xi=ci(c), yi=ci(S.ui.plCol2), x=[],y=[];
+    S.rows.forEach(r=>{ if(r[xi]!==null&&r[yi]!==null){x.push(r[xi]);y.push(r[yi]);} });
+    mk('p1'); Plotly.newPlot('p1',[{x,y,mode:'markers',type:'scatter',
+      marker:{size:6,color:CV('--c1'),opacity:0.6}}],
+      Object.assign(LAY(`${c} vs ${S.ui.plCol2}`),{xaxis:{title:{text:c},gridcolor:CV('--grid')},yaxis:{title:{text:S.ui.plCol2},gridcolor:CV('--grid')},height:360}),PL);
+    const {r,n}=pearson(colVals(c),colVals(S.ui.plCol2));
+    w.insertAdjacentHTML('beforeend',`<div class="note">Pearson r = <b>${fmt(r,3)}</b> on ${n} complete pairs. Linear association only — check the scatter for curvature before trusting it.</div>`);
+    return;
+  }
+  if(num && (k==='auto'||k==='hist'||k==='box')){
+    const v=colNum(c);
+    if(k!=='box'){ mk('p1'); Plotly.newPlot('p1',[{x:v,type:'histogram',marker:{color:CV('--c1'),line:{color:CV('--paper'),width:1}}}],
+      Object.assign(LAY('Distribution of '+c),{xaxis:{title:{text:c},gridcolor:CV('--grid')},yaxis:{title:{text:'Count'},gridcolor:CV('--grid')}}),PL); }
+    if(k!=='hist'){ mk('p2'); Plotly.newPlot('p2',[{x:v,type:'box',boxpoints:'outliers',
+      marker:{color:CV('--c1'),size:4},line:{color:CV('--c1')},name:c}],
+      Object.assign(LAY('Boxplot of '+c),{height:220,xaxis:{title:{text:c},gridcolor:CV('--grid')}}),PL); }
+    const s=[['n',v.length],['mean',mean(v)],['median',median(v)],['sd',sd(v)],['min',Math.min(...v)],['max',Math.max(...v)],['skew',skew(v)]];
+    w.insertAdjacentHTML('beforeend',`<div class="strip">`+s.map(([k2,v2])=>
+      `<div class="sb"><div class="v">${fmt(v2,3)}</div><div class="k">${k2}</div></div>`).join('')
+      +`</div>`+(miss?`<div class="note">${miss} missing value${miss>1?'s':''} excluded from this plot.</div>`:''));
+    return;
+  }
+  const cnt=counts(colVals(c)).slice(0,30);
+  mk('p1'); Plotly.newPlot('p1',[{x:cnt.map(d=>d[0]),y:cnt.map(d=>d[1]),type:'bar',marker:{color:CV('--c1')}}],
+    Object.assign(LAY('Counts of '+c),{height:340,xaxis:{tickangle:-40,automargin:true},yaxis:{title:{text:'Count'},gridcolor:CV('--grid')},margin:{l:55,r:20,t:38,b:80}}),PL);
+  const total=counts(colVals(c)).length;
+  w.insertAdjacentHTML('beforeend',`<div class="sl">Value counts${total>30?' (top 30 of '+total+')':''}</div>
+   <div class="ts"><table class="t"><thead><tr><th>Value</th><th class="n">Count</th><th class="n">%</th></tr></thead><tbody>`
+   + cnt.map(([k2,v2])=>`<tr><td>${esc(k2)}</td><td class="n">${v2}</td><td class="n">${(v2/S.rows.length*100).toFixed(1)}</td></tr>`).join('')
+   + `</tbody></table></div>`);
+}
+
+/* ---- 05 Outliers ---- */
+function outlierFlags(){
+  const c=S.ui.outCol, i=ci(c);
+  const v=colNum(c); const out={idx:[],lo:NaN,hi:NaN,extra:{}};
+  if(!v.length) return out;
+  if(S.ui.outMethod==='iqr'){
+    const s=[...v].sort((a,b)=>a-b), q1=quantile(s,0.25), q3=quantile(s,0.75), iqr=q3-q1;
+    out.lo=q1-S.ui.outK*iqr; out.hi=q3+S.ui.outK*iqr; out.extra={q1,q3,iqr};
+  } else {
+    const m=mean(v), s=sd(v); out.lo=m-S.ui.outZ*s; out.hi=m+S.ui.outZ*s; out.extra={m,s};
+  }
+  S.rows.forEach((r,k)=>{ const x=r[i]; if(x!==null&&Number.isFinite(x)&&(x<out.lo||x>out.hi)) out.idx.push(k); });
+  return out;
+}
+function tOut(el){
+  const numCols=S.cols.filter(c=>S.types[c]==='numeric');
+  if(!numCols.length){ el.innerHTML=head('Outlier detection',TIPS.outliers)
+    +`<div class="warn">No numeric columns in this dataset, so there is nothing to test. Convert a column to numeric under <b>Data types</b> first.</div>`; return; }
+  if(!numCols.includes(S.ui.outCol)) S.ui.outCol=numCols[0];
+  const c=S.ui.outCol, o=outlierFlags(), i=ci(c), iqrM=S.ui.outMethod==='iqr';
+  el.innerHTML = head('Outlier detection','An outlier is not automatically an error. IQR (k = 1.5) suits skewed data; Z-score assumes roughly normal data and is itself distorted by the outliers it is looking for. Inspect the flagged rows and decide case by case — a genuine extreme value is data, not noise.')
+  + `<div class="ctl"><label>Variable</label>${selCols('oc',c,x=>S.types[x]==='numeric')}
+     <label>Method</label><select id="om">
+       <option value="iqr"${iqrM?' selected':''}>IQR</option><option value="z"${!iqrM?' selected':''}>Z-score</option></select>`
+  + (iqrM? `<label>k</label><input type="number" id="ok" value="${S.ui.outK}" step="0.1" min="0">`
+         : `<label>|z| &gt;</label><input type="number" id="oz" value="${S.ui.outZ}" step="0.1" min="0">`)
+  + `</div>`
+  + `<div class="strip">`
+  + (iqrM? [['Q1',o.extra.q1],['Q3',o.extra.q3],['IQR',o.extra.iqr]] : [['mean',o.extra.m],['sd',o.extra.s]])
+      .map(([k,v])=>`<div class="sb"><div class="v">${fmt(v,3)}</div><div class="k">${k}</div></div>`).join('')
+  + `<div class="sb"><div class="v">${fmt(o.lo,3)}</div><div class="k">lower bound</div></div>
+     <div class="sb"><div class="v">${fmt(o.hi,3)}</div><div class="k">upper bound</div></div>
+     <div class="sb${o.idx.length?' al':''}"><div class="v">${o.idx.length}</div><div class="k">flagged rows</div></div>
+     <div class="sb${o.idx.length?' al':''}"><div class="v">${(o.idx.length/Math.max(1,S.rows.length)*100).toFixed(1)}%</div><div class="k">of rows</div></div></div>`
+  + `<div id="ow" class="plot" style="padding:6px"></div>`
+  + (o.idx.length? `<div class="ctl"><button class="btn sm dgr" id="odel">Remove ${o.idx.length} flagged row${o.idx.length>1?'s':''}</button>
+      <span class="note" style="margin:0">Inspect the table first — removal is logged but not undoable.</span></div>`
+      +tableOf(o.idx.slice(0,200),'Flagged rows'+(o.idx.length>200?' (first 200 of '+o.idx.length+')':''))
+    : `<div class="tip" style="border-left-color:var(--ok);background:var(--oks);color:var(--ok)">No rows flagged at this threshold.</div>`);
+  $('oc').onchange=e=>{S.ui.outCol=e.target.value;render();};
+  $('om').onchange=e=>{S.ui.outMethod=e.target.value;render();};
+  if($('ok')) $('ok').onchange=e=>{S.ui.outK=parseFloat(e.target.value)||1.5;render();};
+  if($('oz')) $('oz').onchange=e=>{S.ui.outZ=parseFloat(e.target.value)||3;render();};
+  const flag=new Set(o.idx), xin=[],xout=[];
+  S.rows.forEach((r,k)=>{ const v=r[i]; if(v===null) return; (flag.has(k)?xout:xin).push(v); });
+  Plotly.newPlot('ow',[
+    {x:xin,type:'histogram',name:'kept',marker:{color:CV('--c1')}},
+    {x:xout,type:'histogram',name:'flagged',marker:{color:CV('--c2')}}
+  ],Object.assign(LAY(c+' — flagged values in red'),{barmode:'overlay',height:270,showlegend:true,
+     legend:{orientation:'h',y:1.12,x:0,font:{size:10}},xaxis:{title:{text:c},gridcolor:CV('--grid')},yaxis:{title:{text:'Count'},gridcolor:CV('--grid')},
+     shapes:[o.lo,o.hi].filter(Number.isFinite).map(v=>({type:'line',x0:v,x1:v,yref:'paper',y0:0,y1:1,
+       line:{color:CV('--c2'),width:1,dash:'dot'}}))}),PL);
+  if(o.idx.length) $('odel').onclick=()=>{
+    const b=S.rows.length; const keep=new Set(o.idx);
+    S.rows=S.rows.filter((_,k)=>!keep.has(k));
+    addLog('Outlier detection',`Removed ${b-S.rows.length} outliers in ${c}`,b,S.rows.length,
+      (iqrM?`IQR k=${S.ui.outK}`:`|z|>${S.ui.outZ}`)+`, bounds [${fmt(o.lo,3)}, ${fmt(o.hi,3)}]`);
+    render();
+  };
+}
+
+/* ---- 06 Correlation ---- */
+function tCorr(el){
+  const nc=S.cols.filter(c=>S.types[c]==='numeric');
+  if(nc.length<2){ el.innerHTML=head('Correlation matrix',TIPS.corr)
+    +`<div class="warn">Correlation needs at least two numeric columns; this dataset has ${nc.length}. Convert columns under <b>Data types</b> if some numbers are being read as text.</div>`; return; }
+  const M=nc.map(a=>nc.map(b=>pearson(colVals(a),colVals(b)).r));
+  const pairs=[];
+  for(let i=0;i<nc.length;i++) for(let j=i+1;j<nc.length;j++)
+    if(Number.isFinite(M[i][j])) pairs.push({a:nc[i],b:nc[j],r:M[i][j]});
+  pairs.sort((x,y)=>Math.abs(y.r)-Math.abs(x.r));
+  el.innerHTML = head('Correlation matrix','Pearson r measures <b>linear</b> association only, and correlation is not causation. A near-zero r can still hide a strong curved relationship, and an r near 1.0 between two columns often means they are duplicates of each other.')
+  + `<div id="cw" class="plot"></div>`
+  + `<div class="sl">Strongest pairs</div><div class="ts"><table class="t"><thead><tr><th>Variable A</th><th>Variable B</th>
+     <th class="n">r</th><th>Strength</th></tr></thead><tbody>`
+  + pairs.slice(0,15).map(p=>{ const a=Math.abs(p.r);
+      const lab=a>=0.9?['b','very strong — check for duplicate columns']:a>=0.7?['w','strong']:a>=0.4?['n','moderate']:['n','weak'];
+      return `<tr><td>${esc(p.a)}</td><td>${esc(p.b)}</td><td class="n">${fmt(p.r,3)}</td>
+        <td><span class="bg ${lab[0]}">${lab[1]}</span></td></tr>`; }).join('')
+  + `</tbody></table></div><div class="note">Pearson r, pairwise complete observations. Rows with a missing value in either variable are excluded from that pair only.</div>`;
+  const sz=Math.max(320,Math.min(620,nc.length*54+140));
+  Plotly.newPlot('cw',[{z:M,x:nc,y:nc,type:'heatmap',zmin:-1,zmax:1,
+    colorscale:[[0,CV('--c2')],[0.5,CV('--mid')],[1,CV('--c1')]],
+    hovertemplate:'%{y} × %{x}<br>r = %{z:.3f}<extra></extra>',
+    colorbar:{thickness:12,len:0.8,tickfont:{size:10}}}],
+    Object.assign(LAY('Pearson correlation'),{height:sz,margin:{l:110,r:20,t:38,b:110},
+      xaxis:{tickangle:-40,automargin:true},yaxis:{automargin:true}}),PL);
+}
+
+/* ---- 07 Summary ---- */
+function tSum(el){
+  const nc=S.cols.filter(c=>S.types[c]==='numeric');
+  const cc=S.cols.filter(c=>S.types[c]!=='numeric');
+  if(!S.cols.includes(S.ui.ssCol)) S.ui.ssCol=S.cols[0];
+  let h = head('Summary statistics','Compare mean against median: a large gap signals skew, and skew changes which fill strategy and which outlier method you should be using. Check n as well — a statistic computed on 12 non-missing values is not comparable to one from 1200.');
+  if(nc.length){
+    h += `<div class="sl">Numeric columns</div><div class="ts"><table class="t"><thead><tr><th>Column</th>
+      <th class="n">n</th><th class="n">NA</th><th class="n">Mean</th><th class="n">SD</th><th class="n">Min</th>
+      <th class="n">Q1</th><th class="n">Median</th><th class="n">Q3</th><th class="n">Max</th><th class="n">Skew</th></tr></thead><tbody>`;
+    nc.forEach(c=>{ const v=colNum(c), s=[...v].sort((a,b)=>a-b), na=colVals(c).filter(x=>x===null).length;
+      h += `<tr><td><b>${esc(c)}</b></td><td class="n">${v.length}</td><td class="n">${na}</td>
+        <td class="n">${fmt(mean(v),3)}</td><td class="n">${fmt(sd(v),3)}</td><td class="n">${fmt(s[0],3)}</td>
+        <td class="n">${fmt(quantile(s,0.25),3)}</td><td class="n">${fmt(quantile(s,0.5),3)}</td>
+        <td class="n">${fmt(quantile(s,0.75),3)}</td><td class="n">${fmt(s[s.length-1],3)}</td>
+        <td class="n">${fmt(skew(v),2)}</td></tr>`; });
+    h += `</tbody></table></div><div class="note">Quantiles use R's default type-7 definition, so these match <code class="ic">quantile()</code> in R. Skewness is the moment coefficient g₁.</div>`;
+  }
+  if(cc.length){
+    h += `<div class="sl">Categorical / text columns</div><div class="ts"><table class="t"><thead><tr><th>Column</th>
+      <th class="n">n</th><th class="n">NA</th><th class="n">Unique</th><th>Most common</th><th class="n">Count</th></tr></thead><tbody>`;
+    cc.forEach(c=>{ const v=colVals(c), p=v.filter(x=>x!==null), m=modeOf(v);
+      h += `<tr><td><b>${esc(c)}</b></td><td class="n">${p.length}</td><td class="n">${v.length-p.length}</td>
+        <td class="n">${new Set(p.map(String)).size}</td><td>${esc(m.value===null?'—':m.value)}</td>
+        <td class="n">${m.count}</td></tr>`; });
+    h += `</tbody></table></div>`;
+  }
+  h += `<div class="sl">Value counts</div><div class="ctl"><label>Column</label>${selCols('ssc',S.ui.ssCol)}</div><div id="vcw"></div>`;
+  el.innerHTML=h;
+  $('ssc').onchange=e=>{S.ui.ssCol=e.target.value;render();};
+  const cnt=counts(colVals(S.ui.ssCol));
+  $('vcw').innerHTML = `<div class="ts"><table class="t"><thead><tr><th>Value</th><th class="n">Count</th><th class="n">%</th></tr></thead><tbody>`
+   + cnt.slice(0,60).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v}</td><td class="n">${(v/S.rows.length*100).toFixed(1)}</td></tr>`).join('')
+   + `</tbody></table></div>`+(cnt.length>60?`<div class="note">Showing 60 of ${cnt.length} distinct values.</div>`:'');
+}
+
+/* ---- 08 Log ---- */
+function tLog(el){
+  el.innerHTML = head('Action log','Keep this log with your report. Recording row counts before and after each step is how you prove you did not quietly delete half your sample, and it is what makes the cleaning reproducible in your methodology section.')
+  + `<div class="strip"><div class="sb"><div class="v">${S.origRows} → ${S.rows.length}</div><div class="k">rows</div></div>
+     <div class="sb"><div class="v">${S.origCols} → ${S.cols.length}</div><div class="k">columns</div></div>
+     <div class="sb"><div class="v">${S.log.length}</div><div class="k">logged actions</div></div>
+     <div class="sb"><div class="v">${S.origRows?((S.rows.length/S.origRows)*100).toFixed(1):'0'}%</div><div class="k">of rows retained</div></div></div>`
+  + (S.origRows && S.rows.length/S.origRows < 0.8
+     ? `<div class="warn">You have removed over 20% of the original rows. That is a large share to drop — make sure the exclusions are defensible and stated in your write-up.</div>`:'')
+  + `<div class="ctl"><button class="btn sm" id="lcopy">Copy log</button>
+     <button class="btn sm" id="lcsv">Download CSV of cleaned data</button>
+     <button class="btn sm dgr" id="lclr">Clear log</button></div>`
+  + (S.log.length? `<div class="ts"><table class="t"><thead><tr><th class="n">#</th><th>Time</th><th>Tool</th>
+      <th>Action</th><th>Before</th><th>After</th><th>Detail</th></tr></thead><tbody>`
+    + S.log.map((l,i)=>`<tr><td class="n" style="color:var(--fnt)">${i+1}</td><td style="font-size:11.5px;color:var(--mut)">${esc(l.t)}</td>
+        <td><span class="bg n">${esc(l.tool)}</span></td><td>${esc(l.action)}</td>
+        <td class="n">${esc(l.before)}</td><td class="n">${esc(l.after)}</td>
+        <td style="color:var(--mut)">${esc(l.detail)}</td></tr>`).join('')
+    + `</tbody></table></div>`
+    : `<div class="tip">No actions recorded yet. Every cleanup step you take is added here automatically.</div>`);
+  $('lcopy').onclick=()=>{
+    const txt=['#\tTime\tTool\tAction\tBefore\tAfter\tDetail']
+      .concat(S.log.map((l,i)=>[i+1,l.t,l.tool,l.action,l.before,l.after,l.detail].join('\t'))).join('\n');
+    navigator.clipboard.writeText(txt).then(()=>{$('lcopy').textContent='Copied';setTimeout(()=>$('lcopy').textContent='Copy log',1400);});
+  };
+  $('lcsv').onclick=()=>{
+    const blob=new Blob([dfToCSV()],{type:'text/csv'}), a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=(S.file||'data').replace(/\.csv$/i,'')+'_cleaned.csv'; a.click();
+  };
+  $('lclr').onclick=()=>{ S.log=[]; saveLog(); render(); };
+}
+
+/* ============================ WIRING ============================ */
+$('upl').onclick=()=>$('finp').click();
+async function loadSample(){
+  try{ const t=await (await fetch('starter/files/study-habits.csv')).text(); loadCSV(t,'study-habits.csv'); }
+  catch(e){ alert('The sample data could not be loaded.'); }
+}
+$('smp').onclick=loadSample;
+/* Light unless Dark is chosen in Studybox's Settings; redraw the plots when it changes. */
+addEventListener('storage',e=>{ if(e.key!=='guides.settings') return;
+  let t='light'; try{t=JSON.parse(e.newValue||'{}').theme||'light'}catch(_){}
+  document.documentElement.dataset.theme=t==='dark'?'dark':'light'; render(); });
+$('finp').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>loadCSV(rd.result,f.name);
+  rd.readAsText(f); e.target.value='';
+};
+$('ctog').onclick=()=>{
+  const b=$('cbar'); b.classList.toggle('open');
+  $('ccar').textContent = b.classList.contains('open')?'▾':'▸';
+};
+$('crun').onclick=runR;
+$('crst').onclick=()=>{ $('ced').value=rcode(S.active||'view'); $('cst').className=''; $('cst').textContent='code reset'; };
+
+/* sidebar resize */
+const MINW=110, MAXW=480;
+function setSideW(w){
+  w=Math.max(MINW,Math.min(MAXW,Math.round(w)));
+  $('side').style.width=w+'px';
+  return w;
+}
+(function(){
+  const h=$('drag'); let dragging=false;
+  const move=e=>{
+    if(!dragging) return;
+    const x=(e.touches?e.touches[0].clientX:e.clientX)-$('row').getBoundingClientRect().left;
+    setSideW(x);
+  };
+  const up=()=>{
+    if(!dragging) return;
+    dragging=false; h.classList.remove('on'); document.body.classList.remove('dragging');
+    try{ window.storage.set('eda:sidew', String(parseInt($('side').style.width,10)||206)); }catch(e){}
+  };
+  const down=e=>{ dragging=true; h.classList.add('on'); document.body.classList.add('dragging'); e.preventDefault(); };
+  h.addEventListener('mousedown',down);
+  h.addEventListener('touchstart',down,{passive:false});
+  window.addEventListener('mousemove',move);
+  window.addEventListener('touchmove',move,{passive:false});
+  window.addEventListener('mouseup',up);
+  window.addEventListener('touchend',up);
+  h.addEventListener('dblclick',()=>{ setSideW(206); up(); });
+})();
+
+(async()=>{
+  await restoreLog();
+  try{ const w=await window.storage.get('eda:sidew'); if(w&&w.value) setSideW(parseInt(w.value,10)); }catch(e){}
+  render(); bootWebR();
+})();
+</script>
+</body>
+</html>
