@@ -358,3 +358,20 @@ body { font-size: 17px; }
 .ea-flag { fill: #a8324a; }
 :root[data-theme=dark] .ea-bar { fill: #6fd1b2; }
 :root[data-theme=dark] .ea-out, :root[data-theme=dark] .ea-flag { fill: #f08aa0; }
+
+/* ---------------------------------------------------------------- logo: the name in a folder, with a cursor.
+   Everything is sized in em, so font-size alone scales it. */
+.logo { position: relative; display: inline-block; font: 700 1em/1 "JetBrains Mono", Consolas, monospace; letter-spacing: -.02em; color: var(--color-text);
+  border: .085em solid currentColor; padding: .3em .42em .24em; margin-top: .4em; white-space: nowrap; }
+.logo::before { content: ""; position: absolute; left: -.085em; top: -.42em; width: 1.55em; height: .34em; border: .085em solid currentColor; border-bottom: 0; background: var(--color-accent-600); }
+.logo i { display: inline-block; width: .42em; height: .15em; margin-left: .08em; background: #d29a3c; animation: logo-blink 1.1s steps(1) infinite; }
+:root[data-theme=dark] .logo i { background: #e8b65c; }
+@keyframes logo-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .logo i { animation: none; } }
+.hub-hero h1 { font-size: clamp(40px, 5.2vw, 76px); }
+.rail-brand { font-size: 19px; min-height: 58px; }
+.rail-brand .logo { margin-top: .5em; }
+.rail-brand .logo i { animation: none; }
+.rail:not(.compact) .rail-brand .icon { display: none; }
+.rail-brand.here { background: none; }
+@media (max-width: 900px) { .rail .rail-brand .icon { display: block; } }

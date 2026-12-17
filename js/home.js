@@ -31,7 +31,7 @@ function rail() {
     : `<button type="button" class="rail-link" data-rail="in" title="Sign in">${icon('user')}<span class="rail-lbl">Sign in</span></button>`;
   const small = localStorage.getItem(RAIL_KEY) === 'compact';
   return `<nav class="rail${small ? ' compact' : ''}" aria-label="Quick links"><div class="rail-in">
-    <a class="rail-link rail-brand${(location.hash || '#/') === '#/' ? ' here' : ''}" href="#/" title="Studybox home">${icon('home')}<span class="rail-lbl">Studybox</span></a>
+    <a class="rail-link rail-brand${(location.hash || '#/') === '#/' ? ' here' : ''}" href="#/" title="Studybox home" aria-label="Studybox home">${icon('home')}<span class="rail-lbl"><span class="logo">studybox<i aria-hidden="true"></i></span></span></a>
     <p class="rail-group">Apps</p>${APPS.map(railLink).join('')}
     <p class="rail-group">Help</p>${HELP.map(railLink).join('')}
     <div class="rail-foot">${who}
@@ -100,7 +100,7 @@ export function renderHub(view, force) {
   const join = signedOut ? `<button class="btn btn-primary" data-act="up">Create account</button><button class="btn btn-secondary" data-act="in">Sign in</button>` : '';
   view.innerHTML = shell(`<main class="hub">
     <header class="hub-hero">
-      <h1>Studybox</h1>
+      <h1 aria-label="Studybox"><span class="logo">studybox<i aria-hidden="true"></i></span></h1>
       <p class="hub-lead">Free study tools for university students. Keep your own reference for how things work, explore the maths behind your units, and revise for the tests where you are on your own.</p>
       <p class="hub-why">AI can write code and solve problems for you, but it will not be there in a closed-book exam, a timed lab test or a technical interview. Studybox is for learning it yourself, so the knowledge sticks.</p>
       ${signedOut ? `<div class="hub-actions">${join}<span class="hint">Every tool works without an account. An account keeps your guides on any device.</span></div>`
