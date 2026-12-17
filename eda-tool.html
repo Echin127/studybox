@@ -186,6 +186,13 @@
   code.ic{background:var(--panel)}
   .spin{border-color:var(--bd2);border-top-color:var(--accent)}
   .na{color:var(--fnt);font-style:italic}
+  .pt-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .rbtn{flex:none}
+  #ctog{font:600 16px var(--sans);color:var(--ink);padding:10px 18px;border-top:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+  #ctog:hover{background:color-mix(in srgb,var(--accent) 22%,var(--panel))}
+  #ctog #ccar{color:var(--accent)}
+  #ctog .ctl-h{font:500 14px var(--sans);color:var(--muted)}
+  #ctog .rs{font:500 14px var(--mono)}
   .ts.view{max-height:calc(100vh - 330px);min-height:240px}
   .pvopt{display:inline-flex;align-items:center;gap:6px;font:500 15px var(--sans);color:var(--muted);margin-left:8px;cursor:pointer}
   .pvopt input{width:16px;height:16px;accent-color:var(--accent);margin:0}
@@ -212,7 +219,7 @@
     <div id="drag" title="Drag to resize"></div>
     <div id="main">
       <div id="content"></div>
-      <div id="ctog"><span id="ccar">▸</span><span>R code</span><span class="rs" id="wst">starting WebR…</span></div>
+      <div id="ctog" role="button" tabindex="0"><span id="ccar">▸</span><span class="ctl-l">R code for this step</span><span class="ctl-h" id="chint">Click to show</span><span class="rs" id="wst">starting WebR…</span></div>
       <div id="cbar">
         <textarea id="ced" spellcheck="false" placeholder="Select a tool to generate R code."></textarea>
         <div id="cft">
@@ -629,7 +636,7 @@ function renderSide(){
   }).join('');
   [...document.querySelectorAll('.tbtn')].forEach(b=>b.onclick=()=>{ S.active=b.dataset.t; render(); });
 }
-const head = (title,tip) => `<h2 class="pt">${title}</h2><div class="tip">${tip}</div>`;
+const head = (title,tip) => `<div class="pt-row"><h2 class="pt">${title}</h2><button type="button" class="btn sm rbtn" onclick="toggleR()" aria-expanded="${$('cbar').classList.contains('open')}">${$('cbar').classList.contains('open')?'Hide R code':'Show the R code'}</button></div><div class="tip">${tip}</div>`;
 
 /* ---- 01 View data ---- */
 function rowsTable(idxs, cls){
@@ -1094,10 +1101,15 @@ $('finp').onchange=e=>{
   rd.onload=()=>loadCSV(rd.result,f.name);
   rd.readAsText(f); e.target.value='';
 };
-$('ctog').onclick=()=>{
-  const b=$('cbar'); b.classList.toggle('open');
-  $('ccar').textContent = b.classList.contains('open')?'▾':'▸';
-};
+function toggleR(){
+  const b=$('cbar'), open=b.classList.toggle('open');
+  $('ccar').textContent = open?'▾':'▸';
+  $('chint').textContent = open?'Click to hide':'Click to show';
+  document.querySelectorAll('.rbtn').forEach(x=>{ x.textContent=open?'Hide R code':'Show the R code'; x.setAttribute('aria-expanded',open); });
+  if(open) $('ced').focus({preventScroll:true});
+}
+$('ctog').onclick=toggleR;
+$('ctog').onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleR(); } };
 $('crun').onclick=runR;
 $('crst').onclick=()=>{ $('ced').value=rcode(S.active||'view'); $('cst').className=''; $('cst').textContent='code reset'; };
 
