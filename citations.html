@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citation Builder · Studybox</title>
+<script>try{var t=JSON.parse(localStorage.getItem('guides.settings')||'{}').theme||'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t}catch(e){}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="css/industry.css">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  html, body { height: auto; }
+  body { display: block; }
+  .app-head { display: flex; align-items: baseline; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--color-divider); flex-wrap: wrap; }
+  .app-head h1 { margin: 0; font-size: 30px; }
+  .app-head .app-back { margin: 0; }
+  .app-head .seg { margin-left: auto; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px 22px 60px; display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 26px; align-items: start; }
+  .seg { display: inline-flex; flex-wrap: wrap; }
+  .seg button { font: 600 16px var(--font-heading); letter-spacing: .03em; padding: 7px 15px; border: 1px solid var(--color-divider); background: var(--color-bg); color: var(--color-text); cursor: pointer; margin: 0 0 -1px -1px; }
+  .seg button[aria-pressed=true] { background: var(--color-accent-600); border-color: var(--color-accent-600); color: #fff; }
+  :root[data-theme=dark] .seg button[aria-pressed=true] { color: #17191b; }
+  .card { border: 1px solid var(--color-divider); background: var(--color-surface); padding: 16px 18px; min-width: 0; }
+  .card h2 { font-size: 22px; margin: 0 0 10px; }
+  .form .field { margin-bottom: 12px; }
+  .form label, .form .label { display: block; font: 600 15px var(--font-heading); margin-bottom: 4px; }
+  .form .input { width: 100%; font: 15px var(--font-read); }
+  .form textarea.input { min-height: 74px; resize: vertical; }
+  .form .hint { font-size: 13.5px; margin-top: 3px; }
+  .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 14.5px; margin-top: 4px; }
+  .doi { display: flex; gap: 8px; }
+  .doi .input { flex: 1; }
+  .msg { font-size: 14px; margin: 6px 0 0; min-height: 1em; }
+  .msg.err { color: #a8324a; }
+  .out { font: 17px/1.6 var(--font-read); padding: 12px 14px; background: var(--color-bg); border: 1px solid var(--color-divider); border-left: 3px solid var(--color-accent-600); overflow-wrap: anywhere; }
+  .intext { font-size: 15px; margin: 10px 0 0; }
+  .intext code { font-size: 15px; }
+  .warn { font-size: 14px; color: #8a5a00; margin: 10px 0 0; padding-left: 18px; }
+  :root[data-theme=dark] .warn { color: #e8b65c; }
+  .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .list { margin-top: 22px; }
+  .list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  ol.refs { list-style: none; margin: 8px 0 0; padding: 0; }
+  ol.refs li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--color-divider); font: 15.5px/1.55 var(--font-read); overflow-wrap: anywhere; }
+  ol.refs .n { font-family: var(--mono); color: var(--muted); }
+  ol.refs.apa li { grid-template-columns: minmax(0, 1fr) auto; }
+  ol.refs.apa .txt { padding-left: 2em; text-indent: -2em; }
+  ol.refs .ops { display: flex; gap: 2px; }
+  ol.refs .ops button { border: 0; background: none; cursor: pointer; font: 600 14px var(--font-heading); color: var(--color-accent-700); padding: 2px 6px; }
+  .empty { color: var(--muted); font-size: 15px; margin: 8px 0 0; }
+  .note { font-size: 13.5px; color: var(--muted); margin: 14px 0 0; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .app-head .seg { margin-left: 0; } }
+</style>
+</head>
+<body>
+<header class="app-head">
+  <a class="app-back" href="./#/">← Studybox</a><h1>Citation Builder</h1>
+  <div class="seg" role="group" aria-label="Referencing style" id="styles"></div>
+</header>
+<div class="wrap">
+  <section class="card form">
+    <h2>Source</h2>
+    <div class="field"><span class="label">Type</span><div class="seg" role="group" aria-label="Source type" id="types"></div></div>
+    <div id="doiBox" class="field"><label for="doi">Fill in from a DOI</label>
+      <div class="doi"><input class="input" id="doiIn" placeholder="10.1109/5.771073"><button class="btn btn-secondary" id="doiGo" type="button">Look up</button></div>
+      <p class="msg" id="doiMsg"></p></div>
+    <form id="f" autocomplete="off"></form>
+  </section>
+
+  <div>
+    <section class="card">
+      <h2>Reference</h2>
+      <div class="out" id="out"></div>
+      <p class="intext" id="intext"></p>
+      <ul class="warn" id="warn"></ul>
+      <div class="acts">
+        <button class="btn btn-primary" id="add" type="button">Add to my list</button>
+        <button class="btn btn-secondary" id="copy1" type="button">Copy</button>
+        <button class="btn btn-ghost" id="clear" type="button">Clear the form</button>
+      </div>
+    </section>
+    <section class="card list">
+      <div class="list-head"><h2 id="listTitle">References</h2>
+        <div class="acts" style="margin:0"><button class="btn btn-secondary" id="copyAll" type="button">Copy all</button><button class="btn btn-ghost" id="wipe" type="button">Clear list</button></div></div>
+      <ol class="refs" id="refs"></ol>
+      <p class="note">Your list is saved in this browser only. Formats follow the IEEE Reference Guide and APA 7th edition; if your unit's guide differs, follow the unit's guide.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]);
+const KEY = 'studybox.citations';
+const MON = ['Jan.','Feb.','Mar.','Apr.','May','Jun.','Jul.','Aug.','Sep.','Oct.','Nov.','Dec.'];
+const MONTH = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+const TYPES = {
+  journal:    { name: 'Journal article', doi: true, fields: ['authors','title','container','volume','issue','pages','year','month','doi','url'] },
+  book:       { name: 'Book', doi: true, fields: ['authors','title','edition','publisher','place','year','doi','url'] },
+  website:    { name: 'Web page', doi: false, fields: ['authors','title','site','year','month','day','url','accessed'] },
+  conference: { name: 'Conference paper', doi: true, fields: ['authors','title','container','place','year','month','pages','doi'] },
+  report:     { name: 'Report', doi: true, fields: ['authors','title','publisher','place','number','year','url'] },
+};
+const LABEL = {
+  authors: ['Authors', 'One per line, as “First Middle Last” or “Last, First”. Use “Last, First” for surnames with spaces, such as “van der Berg, Anna”.'],
+  title: ['Title'], container: ['Journal'], volume: ['Volume'], issue: ['Issue (no.)'], pages: ['Pages', 'Such as 112-130, or one page.'],
+  year: ['Year'], month: ['Month'], day: ['Day'], doi: ['DOI', 'Such as 10.1109/5.771073'], url: ['URL'], edition: ['Edition', 'A number, such as 3. Leave blank for the first.'],
+  publisher: ['Publisher'], place: ['Place', 'City and country, such as “Hoboken, NJ, USA”.'], site: ['Website name'],
+  accessed: ['Date accessed'], number: ['Report number'],
+};
+const CONTAINER = { journal: 'Journal', conference: 'Conference proceedings name' };
+const PUBLISHER = { report: 'Organisation or publisher' };
+
+let style = localStorage.getItem(KEY + '.style') || 'ieee', type = 'journal', editing = null;
+let data = blank();
+let list = []; try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+function blank() { const t = new Date(); return { org: false, accessed: t.toISOString().slice(0, 10) }; }
+const save = () => localStorage.setItem(KEY, JSON.stringify(list));
+
+/* ---------------------------------------------------------------- names */
+function people(d) {
+  const lines = String(d.authors || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if (d.org) return lines.map(l => ({ org: l }));
+  return lines.map(l => {
+    let last, given;
+    if (l.includes(',')) { [last, given] = l.split(',').map(s => s.trim()); }
+    else { const p = l.split(/\s+/); last = p.pop(); given = p.join(' '); }
+    return { last, given: given || '' };
+  });
+}
+const initials = g => g.split(/\s+/).filter(Boolean).map(w => w.split('-').map(p => p[0].toUpperCase() + '.').join('-')).join(' ');
+const ieeeName = p => p.org || (p.given ? initials(p.given) + ' ' : '') + p.last;
+const apaName = p => p.org || p.last + (p.given ? ', ' + initials(p.given) : '');
+function ieeeAuthors(ps) {
+  const n = ps.map(ieeeName);
+  if (n.length > 6) return n[0] + ' <i>et al.</i>';
+  if (n.length <= 2) return n.join(' and ');
+  return n.slice(0, -1).join(', ') + ', and ' + n.at(-1);
+}
+function apaAuthors(ps) {
+  const n = ps.map(apaName);
+  if (n.length === 1) return n[0];
+  if (n.length === 2) return n[0] + ', &amp; ' + n[1];
+  if (n.length <= 20) return n.slice(0, -1).join(', ') + ', &amp; ' + n.at(-1);
+  return n.slice(0, 19).join(', ') + ', . . . ' + n.at(-1);
+}
+const pages = s => String(s || '').trim().replace(/\s*[-–—]+\s*/, '–');
+const isRange = s => /–/.test(pages(s));
+const doiOf = s => String(s || '').trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '');
+const ord = n => { n = +n; const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const endDot = s => /[.?!]$/.test(s.replace(/<[^>]+>/g, '')) ? s : s + '.';
+
+/* ---------------------------------------------------------------- formats */
+function ieee(t, d) {
+  const A = people(d).length ? ieeeAuthors(people(d)) : '';
+  const T = esc(d.title), mo = d.month ? MON[d.month - 1] + ' ' : '';
+  const pp = d.pages ? (isRange(d.pages) ? 'pp. ' : 'p. ') + pages(d.pages) : '';
+  const doi = doiOf(d.doi);
+  const parts = [];
+  const head = (A ? A + ', ' : '');
+  if (t === 'journal') {
+    const bits = [`<i>${esc(d.container)}</i>`, d.volume && 'vol. ' + esc(d.volume), d.issue && 'no. ' + esc(d.issue), pp, (mo + (d.year || '')).trim()].filter(Boolean);
+    let s = `${head}“${T},” ${bits.join(', ')}`;
+    s += doi ? `, doi: ${esc(doi)}.` : d.url ? `. [Online]. Available: ${esc(d.url)}` : '.';
+    return s;
+  }
+  if (t === 'book') {
+    const ed = d.edition && +d.edition > 1 ? `, ${ord(d.edition)} ed.` : '';
+    const pub = [d.place && esc(d.place) + ':', esc(d.publisher)].filter(Boolean).join(' ');
+    let s = `${head}<i>${T}</i>${ed}${ed ? ' ' : '. '}${pub ? pub + ', ' : ''}${d.year || ''}.`;
+    if (doi) s += ` doi: ${esc(doi)}.`; else if (d.url) s += ` [Online]. Available: ${esc(d.url)}`;
+    return s;
+  }
+  if (t === 'website') {
+    const acc = d.accessed ? (() => { const [y, m, dd] = d.accessed.split('-').map(Number); return `${MON[m - 1]} ${dd}, ${y}`; })() : '';
+    return `${head}“${T},” ${esc(d.site)}${d.site ? '. ' : ''}Accessed: ${acc}. [Online]. Available: ${esc(d.url)}`;
+  }
+  if (t === 'conference') {
+    const bits = [`in <i>${esc(d.container)}</i>`, esc(d.place), (mo + (d.year || '')).trim(), pp].filter(Boolean);
+    return `${head}“${T},” ${bits.join(', ')}${doi ? `, doi: ${esc(doi)}` : ''}.`;
+  }
+  if (t === 'report') {
+    const bits = [esc(d.publisher), esc(d.place), d.number && 'Rep. ' + esc(d.number), d.year].filter(Boolean);
+    let s = `${head}“${T},” ${bits.join(', ')}.`;
+    if (d.url) s += ` [Online]. Available: ${esc(d.url)}`;
+    return s;
+  }
+}
+function apa(t, d) {
+  const ps = people(d), T = esc(d.title);
+  const date = t === 'website' && d.year ? [d.year, d.month && MONTH[d.month - 1] + (d.day ? ' ' + d.day : '')].filter(Boolean).join(', ') : (d.year || 'n.d.');
+  const who = ps.length ? endDot(apaAuthors(ps)) + ` (${date}).` : '';
+  const lead = who ? who + ' ' : '';
+  const doi = doiOf(d.doi), link = doi ? `https://doi.org/${esc(doi)}` : esc(d.url || '');
+  const tail = link ? ' ' + link : '';
+  if (t === 'journal') {
+    let src = `<i>${esc(d.container)}</i>`;
+    if (d.volume) src += `, <i>${esc(d.volume)}</i>` + (d.issue ? `(${esc(d.issue)})` : '');
+    if (d.pages) src += ', ' + pages(d.pages);
+    return who ? `${lead}${endDot(T)} ${src}.${tail}` : `${endDot(T)} (${date}). ${src}.${tail}`;
+  }
+  if (t === 'book') {
+    const ed = d.edition && +d.edition > 1 ? ` (${ord(d.edition)} ed.)` : '';
+    const b = `<i>${T}</i>${ed}.`;
+    return (who ? `${lead}${b}` : `${b} (${date}).`) + (d.publisher ? ' ' + endDot(esc(d.publisher)) : '') + tail;
+  }
+  if (t === 'website') {
+    const site = d.site && !(ps.length === 1 && ps[0].org === d.site) ? ' ' + endDot(esc(d.site)) : '';
+    return (who ? `${lead}<i>${T}</i>.` : `<i>${T}</i>. (${date}).`) + site + tail;
+  }
+  if (t === 'conference') {
+    const pp = d.pages ? ` (${isRange(d.pages) ? 'pp.' : 'p.'} ${pages(d.pages)})` : '';
+    return (who ? `${lead}${endDot(T)}` : `${endDot(T)} (${date}).`) + ` In <i>${esc(d.container)}</i>${pp}.` + tail;
+  }
+  if (t === 'report') {
+    const no = d.number ? ` (Report No. ${esc(d.number)})` : '';
+    const pub = d.publisher && !(ps.length === 1 && ps[0].org === d.publisher) ? ' ' + endDot(esc(d.publisher)) : '';
+    return (who ? `${lead}<i>${T}</i>${no}.` : `<i>${T}</i>${no}. (${date}).`) + pub + tail;
+  }
+}
+const format = (t, d) => (style === 'ieee' ? ieee : apa)(t, d).replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
+function inText(d, n) {
+  if (style === 'ieee') return `[${n}]`;
+  const ps = people(d), y = d.year || 'n.d.';
+  const nm = p => p.org || p.last;
+  if (!ps.length) return `(“${d.title || 'Title'}”, ${y})`;
+  if (ps.length === 1) return `(${nm(ps[0])}, ${y})`;
+  if (ps.length === 2) return `(${nm(ps[0])} &amp; ${nm(ps[1])}, ${y})`;
+  return `(${nm(ps[0])} et al., ${y})`;
+}
+function missing(t, d) {
+  const need = { journal: ['authors','title','container','year'], book: ['authors','title','publisher','year'], website: ['title','url'], conference: ['authors','title','container','year'], report: ['authors','title','publisher','year'] }[t];
+  const m = need.filter(k => !String(d[k] || '').trim()).map(k => (k === 'container' ? CONTAINER[t] : k === 'publisher' && PUBLISHER[t] ? PUBLISHER[t] : LABEL[k][0]).toLowerCase());
+  const w = m.length ? [`Add the ${m.join(', ')}.`] : [];
+  if (t === 'journal' && !d.doi && !d.url) w.push('Add a DOI if the article has one. Most journal articles do.');
+  if (t === 'website' && style === 'ieee' && !d.accessed) w.push('IEEE needs the date you accessed the page.');
+  if (style === 'ieee' && t === 'journal' && d.container && d.container.split(' ').length > 3) w.push('IEEE abbreviates journal names, such as “IEEE Trans. Power Syst.”. Check the journal’s own abbreviation.');
+  return w;
+}
+
+/* ---------------------------------------------------------------- form */
+function drawForm() {
+  $('types').innerHTML = Object.entries(TYPES).map(([k, v]) => `<button type="button" data-t="${k}" aria-pressed="${k === type}">${v.name}</button>`).join('');
+  $('types').querySelectorAll('button').forEach(b => b.onclick = () => { type = b.dataset.t; drawForm(); });
+  $('doiBox').hidden = !TYPES[type].doi;
+  const F = TYPES[type].fields, inp = (k, extra = '') => {
+    const lab = k === 'container' ? CONTAINER[type] : k === 'publisher' && PUBLISHER[type] ? PUBLISHER[type] : LABEL[k][0];
+    const hint = LABEL[k][1] ? `<p class="hint">${LABEL[k][1]}</p>` : '';
+    if (k === 'authors') return `<div class="field"><label for="i-authors">${type === 'website' ? 'Authors or organisation' : 'Authors'}</label>
+      <textarea class="input" id="i-authors" name="authors">${esc(data.authors)}</textarea>${hint}
+      <label class="check"><input type="checkbox" name="org"${data.org ? ' checked' : ''}> The author is an organisation</label></div>`;
+    if (k === 'month') return `<div class="field"><label for="i-month">${lab}</label><select class="input" id="i-month" name="month"><option value="">—</option>${MONTH.map((m, i) => `<option value="${i + 1}"${+data.month === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}</select></div>`;
+    const ty = k === 'accessed' ? 'date' : k === 'year' || k === 'day' ? 'number' : 'text';
+    return `<div class="field"><label for="i-${k}">${lab}</label><input class="input" id="i-${k}" name="${k}" type="${ty}" value="${esc(data[k])}"${extra}>${hint}</div>`;
+  };
+  const has = k => F.includes(k);
+  let h = inp('authors') + inp('title');
+  if (has('container')) h += inp('container');
+  if (has('site')) h += inp('site');
+  const nums = ['volume','issue','pages'].filter(has); if (nums.length) h += `<div class="row">${nums.map(k => inp(k)).join('')}</div>`;
+  const dates = ['year','month','day'].filter(has); h += `<div class="row">${dates.map(k => inp(k)).join('')}</div>`;
+  if (has('edition')) h += inp('edition');
+  const pub = ['publisher','place'].filter(has); if (pub.length) h += `<div class="row2">${pub.map(k => inp(k)).join('')}</div>`;
+  if (has('number')) h += inp('number');
+  if (has('doi')) h += inp('doi');
+  if (has('url')) h += inp('url');
+  if (has('accessed')) h += inp('accessed');
+  $('f').innerHTML = h;
+  $('f').oninput = $('f').onchange = () => { const fd = new FormData($('f')); F.forEach(k => { if (fd.has(k)) data[k] = fd.get(k); }); data.org = fd.has('org'); preview(); };
+  preview();
+}
+function preview() {
+  $('out').innerHTML = format(type, data);
+  const n = editing !== null ? editing + 1 : list.length + 1;
+  $('intext').innerHTML = `In-text citation: <code>${inText(data, style === 'ieee' ? n : 0)}</code>`;
+  $('warn').innerHTML = missing(type, data).map(w => `<li>${w}</li>`).join('');
+  $('add').textContent = editing !== null ? 'Save changes' : 'Add to my list';
+}
+
+/* ---------------------------------------------------------------- list */
+function ordered() {
+  const items = list.map((x, i) => ({ ...x, i }));
+  if (style === 'apa') items.sort((a, b) => format(a.type, a.data).replace(/<[^>]+>/g, '').localeCompare(format(b.type, b.data).replace(/<[^>]+>/g, '')));
+  return items;
+}
+function drawList() {
+  $('listTitle').textContent = style === 'ieee' ? 'References' : 'Reference list';
+  $('refs').className = 'refs ' + style;
+  const items = ordered();
+  $('refs').innerHTML = items.length ? items.map((x, k) => `<li>${style === 'ieee' ? `<span class="n">[${k + 1}]</span>` : ''}<span class="txt">${format(x.type, x.data)}</span>
+      <span class="ops"><button data-edit="${x.i}">Edit</button><button data-del="${x.i}" aria-label="Delete">Delete</button></span></li>`).join('')
+    : '<p class="empty">Nothing yet. Add a reference and it appears here.</p>';
+  $('refs').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const x = list[+b.dataset.edit]; editing = +b.dataset.edit; type = x.type; data = { ...x.data }; drawForm(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('refs').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { list.splice(+b.dataset.del, 1); if (editing !== null) editing = null; save(); drawList(); preview(); });
+}
+async function copyHTML(html) {
+  const plain = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+  try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]); }
+  catch (e) { await navigator.clipboard.writeText(plain); }
+}
+function flash(btn, text) { const t = btn.textContent; btn.textContent = text; setTimeout(() => btn.textContent = t, 1300); }
+
+$('add').onclick = () => {
+  const item = { type, data: { ...data } };
+  if (editing !== null) { list[editing] = item; editing = null; } else list.push(item);
+  save(); drawList(); data = blank(); drawForm();
+};
+$('copy1').onclick = async e => { await copyHTML(format(type, data)); flash(e.target, 'Copied'); };
+$('clear').onclick = () => { data = blank(); editing = null; drawForm(); };
+$('copyAll').onclick = async e => {
+  const items = ordered(); if (!items.length) return;
+  const html = items.map((x, k) => `<p>${style === 'ieee' ? `[${k + 1}] ` : ''}${format(x.type, x.data)}</p>`).join('');
+  await copyHTML(html); flash(e.target, 'Copied');
+};
+$('wipe').onclick = () => { if (list.length && confirm('Remove every reference from your list?')) { list = []; save(); drawList(); } };
+
+$('styles').innerHTML = [['ieee','IEEE'],['apa','APA 7']].map(([k, v]) => `<button type="button" data-s="${k}" aria-pressed="${k === style}">${v}</button>`).join('');
+$('styles').querySelectorAll('button').forEach(b => b.onclick = () => {
+  style = b.dataset.s; localStorage.setItem(KEY + '.style', style);
+  $('styles').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); preview(); drawList();
+});
+
+/* ---------------------------------------------------------------- DOI lookup (Crossref) */
+$('doiGo').onclick = async () => {
+  const doi = doiOf($('doiIn').value), msg = $('doiMsg');
+  if (!/^10\.\S+\/\S+/.test(doi)) { msg.className = 'msg err'; msg.textContent = 'Enter a DOI, which starts with 10.'; return; }
+  msg.className = 'msg'; msg.textContent = 'Looking it up…';
+  try {
+    const r = await fetch('https://api.crossref.org/works/' + encodeURIComponent(doi));
+    if (!r.ok) throw new Error(r.status === 404 ? 'That DOI was not found.' : 'The lookup service did not answer.');
+    const w = (await r.json()).message;
+    const dp = (w.published?.['date-parts'] || w.issued?.['date-parts'] || [[]])[0];
+    type = { 'journal-article': 'journal', 'proceedings-article': 'conference', book: 'book', monograph: 'book', report: 'report' }[w.type] || type;
+    data = { ...blank(),
+      authors: (w.author || []).map(a => a.family ? (a.family + (a.given ? ', ' + a.given : '')) : a.name).join('\n'),
+      title: (w.title || [''])[0], container: (w['container-title'] || [''])[0], volume: w.volume || '', issue: w.issue || '',
+      pages: w.page || '', year: dp[0] || '', month: dp[1] || '', doi: w.DOI || doi, publisher: w.publisher || '', place: w['publisher-location'] || '' };
+    msg.textContent = 'Filled in from Crossref. Check the details, especially capitals in the title.';
+    drawForm();
+  } catch (e) { msg.className = 'msg err'; msg.textContent = e.message || 'The lookup failed. Check your connection.'; }
+};
+
+addEventListener('storage', e => { if (e.key === 'guides.settings') location.reload(); });
+drawForm(); drawList();
+</script>
+</body>
+</html>

@@ -16,6 +16,8 @@ const APPS = [
   { href: '#/guides', ico: 'book', name: 'Programming Guides' },
   { href: 'curve-workshop.html', ico: 'curve', name: 'Curve Workshop' },
   { href: 'eda-tool.html', ico: 'chart', name: 'EDA Tool' },
+  { href: 'sql-joins.html', ico: 'join', name: 'SQL Joins' },
+  { href: 'citations.html', ico: 'quote', name: 'Citation Builder' },
 ];
 const HELP = [
   { href: '#/about', ico: 'info', name: 'About' },
@@ -66,6 +68,16 @@ function curvePreview() {
     <path class="ca-area" d="M${X(x0)} ${base}${area}L${X(1.96)} ${base}Z"/>
     <path class="ca-l ca-3" d="${line(1.6)}"/><path class="ca-l ca-2" d="${line(.7)}"/><path class="ca-l ca-1" d="${line(1)}"/>
     <text class="ca-note" x="10" y="22">P(Z ≤ 1.96) = 0.975</text>
+  </svg>`;
+}
+
+function joinPreview() {
+  return `<svg class="curve-art" viewBox="0 0 320 190" role="img" aria-label="Two overlapping circles, customers and orders, with only the overlap shaded for an inner join">
+    <defs><clipPath id="jp-c"><circle cx="135" cy="88" r="62"/></clipPath></defs>
+    <circle cx="185" cy="88" r="62" clip-path="url(#jp-c)" class="jp-on"/>
+    <circle cx="135" cy="88" r="62" class="jp-c"/><circle cx="185" cy="88" r="62" class="jp-c"/>
+    <text x="100" y="178" class="ca-note">customers</text><text x="190" y="178" class="ca-note">orders</text>
+    <text x="160" y="92" text-anchor="middle" class="ca-note">INNER</text>
   </svg>`;
 }
 
@@ -128,6 +140,18 @@ export function renderHub(view, force) {
           <p>Load a CSV and check it before you analyse it: types, missing values, duplicates, outliers and plots.</p>
           <div class="app-foot"><span class="app-tag">No account needed</span><button type="button" class="app-more" data-go="eda">How it works ↓</button></div>
         </article>
+        <article class="app-card blueprint" style="--tile:${PALETTE[5].value}">
+          <span class="app-ico">${icon('join')}</span>
+          <h3><a href="sql-joins.html">SQL Join Visualiser</a></h3>
+          <p>See exactly which rows INNER, LEFT, RIGHT and FULL joins keep, and why.</p>
+          <div class="app-foot"><span class="app-tag">No account needed</span><button type="button" class="app-more" data-go="joins">How it works ↓</button></div>
+        </article>
+        <article class="app-card blueprint" style="--tile:${PALETTE[4].value}">
+          <span class="app-ico">${icon('quote')}</span>
+          <h3><a href="citations.html">Citation Builder</a></h3>
+          <p>Consistent IEEE and APA 7 references, filled in from a DOI, with a reference list you can copy.</p>
+          <div class="app-foot"><span class="app-tag">No account needed</span><button type="button" class="app-more" data-go="cite">How it works ↓</button></div>
+        </article>
         <div class="app-card app-soon"><h3>More on the way</h3><p>New tools are added over time. Ideas are welcome on the About page.</p></div>
       </div>
     </section>
@@ -181,6 +205,38 @@ export function renderHub(view, force) {
         <p class="hint">Your file stays in your browser and is never uploaded. A sample dataset is included to practise on.</p>
       </div>
       <figure class="app-desc-art">${edaPreview()}</figure>
+    </section>
+
+    <section class="app-desc" id="app-joins" aria-labelledby="joins-h">
+      <div class="app-desc-text">
+        <p class="app-kicker">App</p>
+        <h2 id="joins-h">SQL Join Visualiser</h2>
+        <p class="app-lead">Joins are easy to mix up under exam pressure. See them happen, row by row.</p>
+        <ul class="app-points">
+          <li><strong>Pick a join.</strong> INNER, LEFT, RIGHT or FULL, with the matching Venn diagram and SQL.</li>
+          <li><strong>See why.</strong> Every result row says which rows matched, or why it is padded with NULL.</li>
+          <li><strong>Break it.</strong> Change any key and watch rows appear and disappear.</li>
+        </ul>
+        <div class="hub-actions"><a class="btn btn-primary" href="sql-joins.html">Open SQL Join Visualiser</a></div>
+      </div>
+      <figure class="app-desc-art">${joinPreview()}</figure>
+    </section>
+
+    <section class="app-desc" id="app-cite" aria-labelledby="cite-h">
+      <div class="app-desc-text">
+        <p class="app-kicker">App</p>
+        <h2 id="cite-h">Citation Builder</h2>
+        <p class="app-lead">Reference generators often format IEEE inconsistently. This one follows the IEEE Reference Guide, and APA 7, the same way every time.</p>
+        <ul class="app-points">
+          <li><strong>Fill in from a DOI.</strong> Paste a DOI and the authors, journal, volume and pages fill themselves in.</li>
+          <li><strong>Five source types.</strong> Journal articles, books, web pages, conference papers and reports.</li>
+          <li><strong>Catch gaps.</strong> It tells you what is missing, and shows the in-text citation.</li>
+          <li><strong>Build your list.</strong> Numbered for IEEE, alphabetical for APA, copied with italics intact.</li>
+        </ul>
+        <div class="hub-actions"><a class="btn btn-primary" href="citations.html">Open Citation Builder</a></div>
+        <p class="hint">Your list is saved in this browser. No account is needed.</p>
+      </div>
+      <figure class="app-desc-art"><div class="cite-art">[1] A. B. Author and C. Author, “Title of the article,” <i>Abbrev. Title of Journal</i>, vol. 3, no. 2, pp. 45–67, Mar. 2024, doi: 10.xxxx/xxxxx.</div></figure>
     </section>
   </main>`);
   mountShell(view);

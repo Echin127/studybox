@@ -375,3 +375,7 @@ body { font-size: 17px; }
 .rail:not(.compact) .rail-brand .icon { display: none; }
 .rail-brand.here { background: none; }
 @media (max-width: 900px) { .rail .rail-brand .icon { display: block; } }
+
+.jp-c { fill: none; stroke: var(--color-text); stroke-width: 2; }
+.jp-on { fill: var(--color-accent-600); opacity: .4; }
+.cite-art { background: var(--color-bg); border: 1px solid var(--color-divider); border-left: 4px solid var(--color-accent-600); box-shadow: 0 18px 40px -18px rgb(0 0 0 / .28); padding: 22px 24px; font: 17px/1.6 var(--font-read); }
