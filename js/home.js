@@ -149,7 +149,7 @@ export function renderHub(view, force) {
         <article class="app-card blueprint" style="--tile:${PALETTE[4].value}">
           <span class="app-ico">${icon('quote')}</span>
           <h3><a href="citations.html">Citation Builder</a></h3>
-          <p>Consistent IEEE and APA 7 references, filled in from a DOI, with a reference list you can copy.</p>
+          <p>Consistent IEEE and APA 7 references.</p>
           <div class="app-foot"><span class="app-tag">No account needed</span><button type="button" class="app-more" data-go="cite">How it works ↓</button></div>
         </article>
         <div class="app-card app-soon"><h3>More on the way</h3><p>New tools are added over time. Ideas are welcome on the About page.</p></div>
@@ -215,7 +215,8 @@ export function renderHub(view, force) {
         <ul class="app-points">
           <li><strong>Pick a join.</strong> INNER, LEFT, RIGHT or FULL, with the matching Venn diagram and SQL.</li>
           <li><strong>See why.</strong> Every result row says which rows matched, or why it is padded with NULL.</li>
-          <li><strong>Break it.</strong> Change any key and watch rows appear and disappear.</li>
+          <li><strong>Use your own data.</strong> Edit any cell, or paste in two tables of your own.</li>
+          <li><strong>Write your own SQL.</strong> Run queries on the tables, right in your browser.</li>
         </ul>
         <div class="hub-actions"><a class="btn btn-primary" href="sql-joins.html">Open SQL Join Visualiser</a></div>
       </div>
@@ -226,15 +227,8 @@ export function renderHub(view, force) {
       <div class="app-desc-text">
         <p class="app-kicker">App</p>
         <h2 id="cite-h">Citation Builder</h2>
-        <p class="app-lead">Reference generators often format IEEE inconsistently. This one follows the IEEE Reference Guide, and APA 7, the same way every time.</p>
-        <ul class="app-points">
-          <li><strong>Fill in from a DOI.</strong> Paste a DOI and the authors, journal, volume and pages fill themselves in.</li>
-          <li><strong>Five source types.</strong> Journal articles, books, web pages, conference papers and reports.</li>
-          <li><strong>Catch gaps.</strong> It tells you what is missing, and shows the in-text citation.</li>
-          <li><strong>Build your list.</strong> Numbered for IEEE, alphabetical for APA, copied with italics intact.</li>
-        </ul>
+        <p class="app-lead">Consistent IEEE and APA 7 references. Paste a DOI or fill in the details, then copy your list.</p>
         <div class="hub-actions"><a class="btn btn-primary" href="citations.html">Open Citation Builder</a></div>
-        <p class="hint">Your list is saved in this browser. No account is needed.</p>
       </div>
       <figure class="app-desc-art"><div class="cite-art">[1] A. B. Author and C. Author, “Title of the article,” <i>Abbrev. Title of Journal</i>, vol. 3, no. 2, pp. 45–67, Mar. 2024, doi: 10.xxxx/xxxxx.</div></figure>
     </section>

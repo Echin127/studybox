@@ -54,12 +54,34 @@
   .row-tools { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
   .row-tools .hint { font-size: 14px; }
   @media (max-width: 860px) { .sources { grid-template-columns: 1fr; } }
+  .tag:empty { display: none; }
+  .jt th { text-transform: none; letter-spacing: 0; font-size: 15px; }
+  .tbl { overflow: auto; max-height: 420px; }
+  .jt input.cell { width: 100%; min-width: 56px; font: 14px var(--mono); padding: 2px 4px; border: 1px solid transparent; background: transparent; color: inherit; }
+  .jt input.cell:hover, .jt input.cell:focus { border-color: var(--color-divider); background: var(--color-bg); color: var(--color-text); }
+  .jt input.cell::placeholder { color: inherit; opacity: .6; font-style: italic; }
+  .jt td.k input.cell { border-color: var(--color-divider); background: var(--color-bg); color: var(--color-text); }
+  .jt .x { border: 0; background: none; cursor: pointer; color: inherit; font-size: 16px; padding: 0 6px; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .card-head .sub { margin-bottom: 8px; }
+  .keypick { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .keypick select { font: 14px var(--mono); padding: 3px 6px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-divider); max-width: 190px; }
+  .paste { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-divider); }
+  .paste label { display: block; font: 600 15px var(--font-heading); margin: 0 0 4px; }
+  .paste .input { width: 100%; margin-bottom: 10px; }
+  .paste textarea.input, textarea.query { font: 14px/1.5 var(--mono); min-height: 130px; resize: vertical; white-space: pre; overflow: auto; }
+  textarea.query { width: 100%; display: block; tab-size: 2; }
+  .bad { color: #a8324a; font-size: 15px; margin: 8px 0 0; white-space: pre-wrap; }
+  :root[data-theme=dark] .bad, :root[data-theme=dark] .tag { color: #f08aa0; }
+  .card + .card { margin-top: 20px; }
+  .sources .card + .card { margin-top: 0; }
+  .info { font-size: 15px; margin: 8px 0 0; }
 </style>
 </head>
 <body>
 <header class="app-head"><a class="app-back" href="./#/">← Studybox</a><h1>SQL Join Visualiser</h1></header>
 <div class="wrap">
-  <p class="intro">Pick a join type and see which rows of <b>customers</b> and <b>orders</b> end up in the result, and why. Rows that match share a colour. Change any <b>customer_id</b> to see how the result changes.</p>
+  <p class="intro">Pick a join type and see which rows of each table end up in the result, and why. Rows that match share a colour. Edit any cell, or use your own tables, to see how the result changes.</p>
 
   <div class="controls">
     <div class="seg" role="group" aria-label="Join type" id="types"></div>
@@ -68,104 +90,309 @@
   </div>
 
   <div class="sources">
-    <section class="card"><h2>customers</h2><p class="sub">The left table, written first (after FROM).</p><div id="left"></div></section>
-    <section class="card"><h2>orders</h2><p class="sub">The right table, written after JOIN.</p><div id="right"></div></section>
+    <section class="card" id="card0"></section>
+    <section class="card" id="card1"></section>
   </div>
 
   <section class="card">
     <h2>Result</h2>
-    <p class="sub">Hover a result row to see the rows it came from.</p>
+    <p class="sub">Hover over a result row to see the rows it came from.</p>
     <pre class="sql" id="sql"></pre>
+    <p class="bad" id="keywarn" hidden></p>
     <p class="summary" id="summary"></p>
-    <div id="result"></div>
-    <div class="row-tools"><button class="btn btn-secondary" id="reset">Reset the data</button>
-      <span class="hint">The rows are a few from the SQL sample's customers and orders tables. Order 110 belongs to customer 6, who is not in this list.</span></div>
+    <div id="result" class="tbl"></div>
+    <div class="row-tools"><button type="button" class="btn btn-secondary" id="reset">Back to the sample data</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Write your own query</h2>
+    <p class="sub" id="qhelp"></p>
+    <textarea class="input query" id="query" spellcheck="false" aria-label="Your SQL query"></textarea>
+    <div class="row-tools"><button type="button" class="btn btn-primary" id="run">Run</button>
+      <button type="button" class="btn btn-secondary" id="useJoin">Start from the join above</button>
+      <span class="hint">Ctrl+Enter also runs it. This is SQLite, running in your browser.</span></div>
+    <div id="qout" aria-live="polite"></div>
   </section>
 </div>
 
 <script>
-const L0 = [[1,'Amelia','Perth'],[2,'Ben','Sydney'],[3,'Chloe','Melbourne'],[5,'Elena','Brisbane'],[7,'Grace','Adelaide']];
-const R0 = [[101,1,'Notebook'],[102,2,'Backpack'],[103,1,'Pen'],[104,3,'Desk lamp'],[108,5,'Water bottle'],[110,6,'Notebook']];
+const MAX_ROWS = 100, MAX_COLS = 12;
+const SAMPLE = () => [
+  { name: 'customers', key: 0, cols: ['customer_id', 'name', 'city'], rows: [[1,'Amelia','Perth'],[2,'Ben','Sydney'],[3,'Chloe','Melbourne'],[5,'Elena','Brisbane'],[7,'Grace','Adelaide']] },
+  { name: 'orders', key: 1, cols: ['order_id', 'customer_id', 'item'], rows: [[101,1,'Notebook'],[102,2,'Backpack'],[103,1,'Pen'],[104,3,'Desk lamp'],[108,5,'Water bottle'],[110,6,'Notebook']] },
+];
 const KEYC = ['#cfe0f1','#f6d5c4','#d6e8d6','#f1e3a0','#e5d5f0','#bfe3df','#f3c9d6','#dcdcf5'];
-let L = L0.map(r => r.slice()), R = R0.map(r => r.slice()), type = 'INNER';
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]);
 const nul = '<span class="null">NULL</span>';
+const show = v => v === null || v === undefined ? nul : esc(v);
+const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+let T = SAMPLE(), type = 'INNER';
 
-const TYPES = {
-  INNER: { sql: 'INNER JOIN', text: 'Keeps only the rows that match in <b>both</b> tables. Grace has no orders and order 110 has no customer here, so both are left out. Writing just <code>JOIN</code> means the same thing.' },
-  LEFT:  { sql: 'LEFT JOIN', text: 'Keeps <b>every customer</b>. A customer with no orders still appears once, with NULL in the order columns. Orders with no matching customer are dropped.' },
-  RIGHT: { sql: 'RIGHT JOIN', text: 'Keeps <b>every order</b>. An order with no matching customer still appears, with NULL in the customer columns. Customers with no orders are dropped. It is a LEFT JOIN with the tables swapped.' },
-  FULL:  { sql: 'FULL OUTER JOIN', text: 'Keeps <b>everything</b> from both tables. Matches are joined up; rows with no partner on either side appear once, padded with NULL. SQLite supports it from version 3.39; MySQL does not.' },
-};
+/* ---------------------------------------------------------------- values and names */
+const numeric = s => /^-?(0|[1-9]\d*)(\.\d+)?$/.test(s) && (s.includes('.') || Number.isSafeInteger(Number(s)));
+const isNull = s => s === '' || s.toUpperCase() === 'NULL';
+const numCol = (t, c, skip) => { const v = t.rows.filter((_, i) => i !== skip).map(r => r[c]).filter(x => x !== null); return v.length > 0 && v.every(x => typeof x === 'number'); };
+const RESERVED = new Set('abort all alter and as asc between by case cast check collate column commit create cross current default delete desc distinct drop else end escape except exists from full group having if in index inner insert intersect into is isnull join key left like limit natural not notnull null offset on or order outer over partition primary references right rollback row rows select set table then to transaction union unique update using values view when where window with'.split(' '));
+const q = n => /^[A-Za-z_]\w*$/.test(n) && !RESERVED.has(n.toLowerCase()) ? n : '"' + n.replace(/"/g, '""') + '"';
+function aliases() {
+  const f = t => (t.name.match(/[A-Za-z]/) || ['t'])[0].toLowerCase(), a = f(T[0]), b = f(T[1]);
+  return a === b ? ['a', 'b'] : [a, b];
+}
 
+/* ---------------------------------------------------------------- pasted data */
+function parse(text) {
+  text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const first = text.split('\n').find(l => l.trim()) || '';
+  const sep = ['\t', ';', ','].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const out = []; let row = [], f = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else quoted = false; } else f += c; }
+    else if (c === '"' && !f.trim()) { quoted = true; f = ''; }
+    else if (c === sep) { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); out.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (quoted) throw new Error('A quotation mark is opened but never closed.');
+  row.push(f); out.push(row);
+  return out.map(r => r.map(v => v.trim())).filter(r => r.some(v => v !== ''));
+}
+function makeTable(name, text, other) {
+  name = name.trim();
+  if (!name) throw new Error('Give the table a name.');
+  if (/^sqlite_/i.test(name)) throw new Error('SQLite keeps names starting with sqlite_ for itself. Choose another name.');
+  if (name.toLowerCase() === other.name.toLowerCase()) throw new Error(`The other table is already called ${other.name}. Choose a different name.`);
+  const all = parse(text);
+  if (!all.length) throw new Error('Paste some rows first, with the column names on the first line.');
+  const cols = all[0], rows = all.slice(1);
+  if (cols.length > MAX_COLS) throw new Error(`Use at most ${MAX_COLS} columns. This has ${cols.length}.`);
+  if (rows.length > MAX_ROWS) throw new Error(`Use at most ${MAX_ROWS} rows. This has ${rows.length}.`);
+  if (cols.some(c => !c)) throw new Error('Every column needs a name on the first line.');
+  if (new Set(cols.map(c => c.toLowerCase())).size < cols.length) throw new Error('Two columns have the same name. Rename one.');
+  const bad = rows.findIndex(x => x.length !== cols.length);
+  if (bad >= 0) throw new Error(`Row ${bad + 1} has ${many(rows[bad].length, 'value')}, but there ${cols.length === 1 ? 'is 1 column' : `are ${cols.length} columns`}.`);
+  const num = cols.map((_, c) => { const v = rows.map(x => x[c]).filter(x => !isNull(x)); return v.length > 0 && v.every(numeric); });
+  return { name, key: 0, cols, rows: rows.map(x => x.map((v, c) => isNull(v) ? null : num[c] ? Number(v) : v)) };
+}
+/* Join on a column both tables share, preferring one that looks like an ID. */
+function guessKeys() {
+  const shared = T[0].cols.map((c, i) => [i, T[1].cols.findIndex(d => d.toLowerCase() === c.toLowerCase())]).filter(([, j]) => j >= 0);
+  const [i, j] = shared.find(([i]) => /id$/i.test(T[0].cols[i]) && T[0].cols[i].toLowerCase() !== 'id') || shared[0] || [0, 0];
+  T[0].key = i; T[1].key = j;
+}
+const toCSV = t => [t.cols, ...t.rows].map(x => x.map(v => v === null ? '' : /[",\n\t;]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(',')).join('\n');
+
+/* ---------------------------------------------------------------- the join */
+const keyOf = (s, i) => T[s].rows[i][T[s].key];
+const matched = (s, i) => { const k = keyOf(s, i); return k !== null && T[1 - s].rows.some(x => x[T[1 - s].key] === k); };
 function join() {
-  const rows = [], usedR = new Set();
-  L.forEach((l, i) => {
-    const hits = R.map((r, j) => [r, j]).filter(([r]) => l[0] !== null && r[1] === l[0]);
-    hits.forEach(([, j]) => { rows.push({ i, j }); usedR.add(j); });
-    if (!hits.length && (type === 'LEFT' || type === 'FULL')) rows.push({ i, j: null });
+  const rows = [], used = new Set();
+  T[0].rows.forEach((_, i) => {
+    const k = keyOf(0, i); let hit = false;
+    if (k !== null) T[1].rows.forEach((_, j) => { if (keyOf(1, j) === k) { rows.push({ i, j }); used.add(j); hit = true; } });
+    if (!hit && (type === 'LEFT' || type === 'FULL')) rows.push({ i, j: null });
   });
-  if (type === 'RIGHT' || type === 'FULL') R.forEach((r, j) => { if (!usedR.has(j) && !rows.some(x => x.j === j)) rows.push({ i: null, j }); });
-  if (type === 'RIGHT') rows.sort((a, b) => a.j - b.j);
+  if (type === 'RIGHT' || type === 'FULL') T[1].rows.forEach((_, j) => { if (!used.has(j)) rows.push({ i: null, j }); });
+  if (type === 'RIGHT') rows.sort((a, b) => a.j - b.j || a.i - b.i);
   return rows;
 }
-const keyColour = k => { const keys = [...new Set(L.map(l => l[0]).filter(k => k !== null))].sort((a, b) => a - b); return KEYC[keys.indexOf(k) % KEYC.length]; };
-const matchedL = i => L[i][0] !== null && R.some(r => r[1] === L[i][0]);
-const matchedR = j => R[j][1] !== null && L.some(l => l[0] === R[j][1]);
+const joinSQL = { INNER: 'INNER JOIN', LEFT: 'LEFT JOIN', RIGHT: 'RIGHT JOIN', FULL: 'FULL OUTER JOIN' };
+function explain() {
+  const [a, b] = T.map(t => `<b>${esc(t.name)}</b>`);
+  return {
+    INNER: `Keeps only the rows that match in <b>both</b> tables. Rows with no match on either side are left out. Writing just <code>JOIN</code> means the same thing.`,
+    LEFT: `Keeps <b>every row</b> of ${a}. One with no match still appears once, with NULL in the ${b} columns. Unmatched ${b} rows are dropped.`,
+    RIGHT: `Keeps <b>every row</b> of ${b}. One with no match still appears, with NULL in the ${a} columns. Unmatched ${a} rows are dropped. It is a LEFT JOIN with the tables swapped.`,
+    FULL: `Keeps <b>everything</b> from both tables. Rows with no match on either side appear once, padded with NULL. SQLite supports it from version 3.39; MySQL does not.`,
+  }[type];
+}
+function sqlText(html) {
+  const [a, b] = aliases(), B = w => html ? `<b>${w}</b>` : w, n = x => html ? esc(q(x)) : q(x);
+  const cols = [...T[0].cols.map(c => `${a}.${n(c)}`), ...T[1].cols.map(c => `${b}.${n(c)}`)];
+  return `${B('SELECT')} ${cols.join(', ')}\n${B('FROM')} ${n(T[0].name)} ${B('AS')} ${a}\n${B(joinSQL[type])} ${n(T[1].name)} ${B('AS')} ${b}\n  ${B('ON')} ${a}.${n(T[0].cols[T[0].key])} = ${b}.${n(T[1].cols[T[1].key])};`;
+}
 
-function render() {
-  $('types').innerHTML = Object.keys(TYPES).map(t => `<button type="button" data-t="${t}" aria-pressed="${t === type}">${t}</button>`).join('');
-  $('types').querySelectorAll('button').forEach(b => b.onclick = () => { type = b.dataset.t; render(); });
-  $('explain').innerHTML = TYPES[type].text;
+/* ---------------------------------------------------------------- source tables */
+function drawCard(s) {
+  const t = T[s], card = $('card' + s);
+  card.innerHTML = `<div class="card-head"><h2>${esc(t.name)}</h2>
+      <label class="keypick">Join on <select>${t.cols.map((c, i) => `<option value="${i}"${i === t.key ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div>
+    <p class="sub">${s ? 'The right table, written after JOIN.' : 'The left table, written first (after FROM).'}</p>
+    <div class="tbl"><table class="jt"><thead><tr>${t.cols.map((c, i) => `<th${i === t.key ? ' class="key"' : ''}>${esc(c)}</th>`).join('')}<th></th></tr></thead><tbody>
+      ${t.rows.map((x, i) => `<tr data-row="${i}">${x.map((v, c) => `<td${c === t.key ? ' class="k"' : ''}><input class="cell" data-c="${c}" value="${esc(v)}" placeholder="NULL" size="${Math.min(22, Math.max(6, String(v ?? '').length))}" aria-label="${esc(t.cols[c])}, row ${i + 1}"></td>`).join('')}
+        <td><span class="tag"></span><button type="button" class="x" aria-label="Delete row ${i + 1}" title="Delete row">×</button></td></tr>`).join('')}</tbody></table></div>
+    <div class="row-tools"><button type="button" class="btn btn-secondary" data-a="add">Add a row</button><button type="button" class="btn btn-secondary" data-a="own" aria-expanded="false">Use my own data</button></div>
+    <div class="paste" hidden><label for="nm${s}">Table name</label><input class="input" id="nm${s}" maxlength="40" value="${esc(t.name)}">
+      <label for="tx${s}">Rows</label><textarea class="input" id="tx${s}" spellcheck="false"></textarea>
+      <p class="hint">Column names go on the first line. Paste from a spreadsheet, or type CSV. Blank cells become NULL. Up to ${MAX_ROWS} rows and ${MAX_COLS} columns.</p>
+      <div class="row-tools"><button type="button" class="btn btn-primary" data-a="use">Use this data</button><button type="button" class="btn btn-secondary" data-a="file">Open a CSV file</button><input type="file" accept=".csv,.tsv,.txt,text/csv" hidden></div>
+      <p class="bad" role="alert"></p></div>`;
+  const $c = x => card.querySelector(x), paste = $c('.paste'), err = $c('.paste .bad'), file = $c('input[type=file]');
+  $c('select').onchange = e => { t.key = +e.target.value; drawCard(s); paint(); };
+  card.querySelectorAll('.cell').forEach(inp => inp.onchange = () => {
+    const i = +inp.closest('tr').dataset.row, c = +inp.dataset.c, v = inp.value.trim();
+    const others = t.rows.some((x, k) => k !== i && x[c] !== null);
+    t.rows[i][c] = isNull(v) ? null : numeric(v) && (!others || numCol(t, c, i)) ? Number(v) : v;
+    inp.value = t.rows[i][c] ?? '';
+    paint();
+  });
+  card.querySelectorAll('.x').forEach(b => b.onclick = () => { t.rows.splice(+b.closest('tr').dataset.row, 1); drawCard(s); paint(); });
+  $c('[data-a=add]').onclick = () => {
+    if (t.rows.length >= MAX_ROWS) return;
+    t.rows.push(t.cols.map(() => null)); drawCard(s); paint();
+    card.querySelector('tbody tr:last-child .cell').focus();
+  };
+  $c('[data-a=own]').onclick = e => {
+    paste.hidden = !paste.hidden; e.target.setAttribute('aria-expanded', !paste.hidden);
+    if (!paste.hidden) { $('tx' + s).value = toCSV(t); $('tx' + s).focus(); $('tx' + s).select(); }
+  };
+  $c('[data-a=use]').onclick = () => {
+    try { T[s] = makeTable($('nm' + s).value, $('tx' + s).value, T[1 - s]); } catch (e) { err.textContent = e.message; return; }
+    guessKeys(); drawAll();
+  };
+  $c('[data-a=file]').onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files[0]; if (!f) return;
+    if (f.size > 200000) { err.textContent = `That file is too big. Use at most ${MAX_ROWS} rows.`; file.value = ''; return; }
+    $('tx' + s).value = await f.text(); $('nm' + s).value = f.name.replace(/\.[^.]*$/, '').replace(/\W+/g, '_').slice(0, 40);
+    err.textContent = ''; file.value = '';
+  };
+}
+
+/* Everything that depends on the data, without rebuilding the cells being typed in. */
+function paint() {
+  $('types').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === type));
+  $('explain').innerHTML = explain();
   const lOn = type === 'LEFT' || type === 'FULL', rOn = type === 'RIGHT' || type === 'FULL';
+  const short = n => esc(n.length > 12 ? n.slice(0, 11) + '…' : n);
   $('venn').innerHTML = `<defs><clipPath id="cl"><circle cx="58" cy="40" r="32"/></clipPath></defs>
     ${lOn ? '<circle class="on" cx="58" cy="40" r="32"/>' : ''}${rOn ? '<circle class="on" cx="92" cy="40" r="32"/>' : ''}
     ${!lOn && !rOn ? '<circle class="on" cx="92" cy="40" r="32" clip-path="url(#cl)"/>' : ''}
     <circle cx="58" cy="40" r="32"/><circle cx="92" cy="40" r="32"/>
-    <text x="40" y="85">customers</text><text x="112" y="85">orders</text>`;
+    <text x="38" y="85">${short(T[0].name)}</text><text x="112" y="85">${short(T[1].name)}</text>`;
+  const keys = [...new Set(T[0].rows.map((_, i) => keyOf(0, i)).filter(k => k !== null))];
+  const colour = k => KEYC[keys.indexOf(k) % KEYC.length];
+  [0, 1].forEach(s => $('card' + s).querySelectorAll('tbody tr').forEach((tr, i) => {
+    const m = matched(s, i); tr.className = m ? 'm' : 'miss';
+    tr.style.setProperty('--k', m ? colour(keyOf(s, i)) : 'transparent');
+    tr.querySelector('.tag').textContent = m ? '' : 'no match';
+  }));
+  $('sql').innerHTML = sqlText(true);
+  const a = numCol(T[0], T[0].key), b = numCol(T[1], T[1].key), warn = a !== b && T.every((t, s) => t.rows.some((_, i) => keyOf(s, i) !== null));
+  $('keywarn').hidden = !warn;
+  if (warn) { const n = T.map(t => `${t.name}.${t.cols[t.key]}`); $('keywarn').textContent = `${n[a ? 0 : 1]} holds numbers, but ${n[a ? 1 : 0]} holds text, so they may never match. Check the columns chosen under “Join on”.`; }
 
-  $('left').innerHTML = `<table class="jt"><thead><tr><th class="key">customer_id</th><th>name</th><th>city</th></tr></thead><tbody>` +
-    L.map((l, i) => `<tr class="${matchedL(i) ? 'm' : 'miss'}" data-l="${i}" style="--k:${keyColour(l[0])}">
-      <td><input class="key" type="number" data-side="L" data-i="${i}" value="${l[0] ?? ''}" aria-label="customer_id of ${esc(l[1])}">${matchedL(i) ? '' : '<span class="tag">no orders</span>'}</td>
-      <td class="txt">${esc(l[1])}</td><td class="txt">${esc(l[2])}</td></tr>`).join('') + `</tbody></table>`;
-  $('right').innerHTML = `<table class="jt"><thead><tr><th>order_id</th><th class="key">customer_id</th><th>item</th></tr></thead><tbody>` +
-    R.map((r, j) => `<tr class="${matchedR(j) ? 'm' : 'miss'}" data-r="${j}" style="--k:${keyColour(r[1])}">
-      <td>${r[0]}</td><td><input class="key" type="number" data-side="R" data-i="${j}" value="${r[1] ?? ''}" aria-label="customer_id of order ${r[0]}">${matchedR(j) ? '' : '<span class="tag">no customer</span>'}</td>
-      <td class="txt">${esc(r[2])}</td></tr>`).join('') + `</tbody></table>`;
-  document.querySelectorAll('input.key').forEach(inp => inp.onchange = () => {
-    const v = inp.value.trim() === '' ? null : Number(inp.value);
-    if (inp.dataset.side === 'L') L[inp.dataset.i][0] = v; else R[inp.dataset.i][1] = v;
-    render();
-  });
-
-  $('sql').innerHTML = `<b>SELECT</b> c.customer_id, c.name, o.order_id, o.customer_id, o.item
-<b>FROM</b> customers <b>AS</b> c
-<b>${TYPES[type].sql}</b> orders <b>AS</b> o
-  <b>ON</b> c.customer_id = o.customer_id;`;
-
-  const rows = join();
-  const nm = rows.filter(x => x.i !== null && x.j !== null).length, lo = rows.filter(x => x.j === null).length, ro = rows.filter(x => x.i === null).length;
-  $('summary').textContent = `${rows.length} row${rows.length === 1 ? '' : 's'}: ${nm} matched` + (lo ? `, ${lo} customer${lo > 1 ? 's' : ''} with no orders` : '') + (ro ? `, ${ro} order${ro > 1 ? 's' : ''} with no customer` : '') + '.';
-  $('result').innerHTML = `<table class="jt"><thead><tr><th>c.customer_id</th><th>c.name</th><th>o.order_id</th><th>o.customer_id</th><th>o.item</th><th>Why this row</th></tr></thead><tbody>` +
-    rows.map(({ i, j }) => {
-      const l = i === null ? null : L[i], r = j === null ? null : R[j];
-      const why = l && r ? `customer_id ${l[0]} = ${r[1]}` : l ? `${esc(l[1])} has no orders, so the order columns are NULL` : `no customer ${r[1] ?? 'NULL'}, so the customer columns are NULL`;
-      const cls = l && r ? 'm' : 'miss', k = l && r ? keyColour(l[0]) : 'transparent';
-      return `<tr class="${cls}" style="--k:${k}" data-i="${i ?? ''}" data-j="${j ?? ''}">
-        <td>${l ? l[0] ?? nul : nul}</td><td class="txt">${l ? esc(l[1]) : nul}</td><td>${r ? r[0] : nul}</td><td>${r ? r[1] ?? nul : nul}</td><td class="txt">${r ? esc(r[2]) : nul}</td><td class="why">${why}</td></tr>`;
-    }).join('') + (rows.length ? '' : `<tr><td colspan="6" class="why">No rows. Nothing matches.</td></tr>`) + `</tbody></table>`;
+  const rows = join(), nm = rows.filter(x => x.i !== null && x.j !== null).length, lo = rows.filter(x => x.j === null).length, ro = rows.filter(x => x.i === null).length;
+  $('summary').textContent = `${many(rows.length, 'row')}: ${nm} matched` + (lo ? `, ${lo} only in ${T[0].name}` : '') + (ro ? `, ${ro} only in ${T[1].name}` : '') + '.';
+  const LIMIT = 300, [al, bl] = aliases(), pad = s => T[s].cols.map(() => `<td>${nul}</td>`).join('');
+  const why = (s, i) => { const k = keyOf(s, i), o = T[1 - s].name; return k === null ? `its ${esc(T[s].cols[T[s].key])} is NULL, which never matches, so the ${esc(o)} columns are NULL` : `${esc(T[s].cols[T[s].key])} ${esc(k)} is not in ${esc(o)}, so the ${esc(o)} columns are NULL`; };
+  $('result').innerHTML = `<table class="jt"><thead><tr>${T[0].cols.map(c => `<th>${al}.${esc(c)}</th>`).join('')}${T[1].cols.map(c => `<th>${bl}.${esc(c)}</th>`).join('')}<th>Why this row</th></tr></thead><tbody>` +
+    rows.slice(0, LIMIT).map(({ i, j }) => { const m = i !== null && j !== null;
+      return `<tr class="${m ? 'm' : 'miss'}" style="--k:${m ? colour(keyOf(0, i)) : 'transparent'}" data-i="${i ?? ''}" data-j="${j ?? ''}">
+        ${i === null ? pad(0) : T[0].rows[i].map(v => `<td>${show(v)}</td>`).join('')}${j === null ? pad(1) : T[1].rows[j].map(v => `<td>${show(v)}</td>`).join('')}
+        <td class="why">${m ? `${esc(keyOf(0, i))} = ${esc(keyOf(1, j))}` : i !== null ? why(0, i) : why(1, j)}</td></tr>`; }).join('') +
+    (rows.length ? '' : `<tr><td colspan="${T[0].cols.length + T[1].cols.length + 1}" class="why">No rows. Nothing matches.</td></tr>`) + `</tbody></table>` +
+    (rows.length > LIMIT ? `<p class="info">Showing the first ${LIMIT} rows.</p>` : '');
   $('result').querySelectorAll('tbody tr[data-i]').forEach(tr => {
-    const on = v => { const a = tr.dataset.i, b = tr.dataset.j;
-      if (a !== '') document.querySelector(`#left tr[data-l="${a}"]`)?.classList.toggle('hl', v);
-      if (b !== '') document.querySelector(`#right tr[data-r="${b}"]`)?.classList.toggle('hl', v);
-      tr.classList.toggle('hl', v); };
+    const on = v => { [['i', 0], ['j', 1]].forEach(([d, s]) => { if (tr.dataset[d] !== '') $('card' + s).querySelector(`tr[data-row="${tr.dataset[d]}"]`)?.classList.toggle('hl', v); }); tr.classList.toggle('hl', v); };
     tr.onmouseenter = () => on(true); tr.onmouseleave = () => on(false);
   });
+  $('qhelp').innerHTML = `Your tables: ${T.map(t => `<code>${esc(q(t.name))}</code> (${t.cols.map(c => esc(q(c))).join(', ')})`).join(' and ')}. Edits you make above are included.`;
+  if (!typed) $('query').value = sqlText(false);
 }
-$('reset').onclick = () => { L = L0.map(r => r.slice()); R = R0.map(r => r.slice()); render(); };
-addEventListener('storage', e => { if (e.key === 'guides.settings') location.reload(); });
-render();
+function drawAll() { drawCard(0); drawCard(1); paint(); }
+
+/* ---------------------------------------------------------------- your own queries: SQLite in a worker, so a runaway query can be stopped */
+let typed = false, worker = null, busy = false;
+const CDN = 'https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/';
+const WORKER = `
+  let ready;
+  onmessage = async ({ data: { tables, sql, max } }) => {
+    try {
+      ready = ready || (importScripts('${CDN}sql-wasm.js'), initSqlJs({ locateFile: f => '${CDN}' + f }));
+      const SQL = await ready; postMessage({ started: true });
+      const db = new SQL.Database(), q = n => '"' + n.replace(/"/g, '""') + '"';
+      try {
+        for (const t of tables) {
+          db.run('CREATE TABLE ' + q(t.name) + ' (' + t.cols.map(q).join(', ') + ')');
+          for (const r of t.rows) db.run('INSERT INTO ' + q(t.name) + ' VALUES (' + r.map(() => '?').join(',') + ')', r);
+        }
+        let out = null, ran = 0;
+        for (const st of db.iterateStatements(sql)) {
+          const cols = st.getColumnNames(), rows = []; let more = false;
+          while (st.step()) { if (rows.length >= max) { more = true; break; } rows.push(st.get().map(v => v instanceof Uint8Array ? '(binary data)' : v)); }
+          ran++; if (cols.length) out = { cols, rows, more };
+        }
+        postMessage({ done: true, out, ran });
+      } finally { db.close(); }
+    } catch (e) { postMessage({ error: String(e && e.message || e), loading: !ready }); if (!self.initSqlJs) ready = null; }
+  };`;
+function stopWorker() { worker?.terminate(); worker = null; }
+function runSQL(sql) {
+  return new Promise((ok, no) => {
+    if (!worker) worker = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })));
+    const wait = (ms, msg) => setTimeout(() => { stopWorker(); no(new Error(msg)); }, ms);
+    let timer = wait(60000, 'SQLite took too long to load. Check your connection and try again.');
+    worker.onmessage = ({ data: d }) => {
+      clearTimeout(timer);
+      if (d.started) { timer = wait(8000, 'Stopped after 8 seconds. The query may never finish.'); return; }
+      d.error ? no(new Error(d.error)) : ok(d);
+    };
+    worker.onerror = e => { e.preventDefault(); clearTimeout(timer); stopWorker(); no(new Error('SQLite could not load. Check your connection and try again.')); };
+    worker.postMessage({ tables: T.map(({ name, cols, rows }) => ({ name, cols, rows })), sql, max: 500 });
+  });
+}
+
+/* If the query is one plain join of the two tables, set the picture above to match it. */
+function readJoin(sql) {
+  const s = sql.replace(/'(?:[^']|'')*'/g, "''").replace(/--[^\n]*/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\s+/g, ' ');
+  if ((s.match(/\bjoin\b/gi) || []).length !== 1 || (s.match(/\bselect\b/gi) || []).length !== 1 || /\b(natural|cross)\b/i.test(s)) return false;
+  const N = '("(?:[^"]|"")+"|[A-Za-z_]\\w*)', AS = `(?: (?:as )?(?!(?:inner|left|right|full|join|on|using)\\b)${N})?`;
+  const m = s.match(new RegExp(`\\bfrom ${N}${AS} (?:(inner|left|right|full)(?: outer)? )?join ${N}${AS} (?:on \\(? ?(?:${N} ?\\. ?)?${N} ?={1,2} ?(?:${N} ?\\. ?)?${N} ?\\)?|using ?\\( ?${N} ?\\))(?= ?(?:;|$|where\\b|group\\b|order\\b|limit\\b|having\\b))`, 'i'));
+  if (!m) return false;
+  const un = x => x === undefined ? undefined : (x[0] === '"' ? x.slice(1, -1).replace(/""/g, '"') : x).toLowerCase();
+  const [, t1, a1, kind, t2, a2, p1, c1, p2, c2, using] = m.map((x, i) => i === 0 || i === 3 ? x : un(x));
+  const first = T.findIndex(t => t.name.toLowerCase() === t1), second = T.findIndex(t => t.name.toLowerCase() === t2);
+  if (first < 0 || second < 0 || first === second) return false;
+  const col = (s, c) => T[s].cols.findIndex(x => x.toLowerCase() === c), key = [-1, -1];
+  if (using !== undefined) { key[0] = col(0, using); key[1] = col(1, using); }
+  else for (const [p, c] of [[p1, c1], [p2, c2]]) {
+    const side = p === undefined ? [0, 1].filter(s => col(s, c) >= 0) : p === (a1 ?? t1) ? [first] : p === (a2 ?? t2) ? [second] : [];
+    if (side.length !== 1) return false;
+    key[side[0]] = col(side[0], c);
+  }
+  if (key[0] < 0 || key[1] < 0) return false;
+  let k = (kind || 'inner').toUpperCase();
+  if (first === 1) k = { LEFT: 'RIGHT', RIGHT: 'LEFT' }[k] || k;
+  type = k; T[0].key = key[0]; T[1].key = key[1]; drawAll();
+  return true;
+}
+async function run() {
+  const sql = $('query').value;
+  if (busy) return;
+  if (!sql.trim()) { $('qout').innerHTML = '<p class="bad">Write a query first.</p>'; return; }
+  if (sql !== sqlText(false)) typed = true;
+  busy = true; $('run').disabled = true; $('qout').innerHTML = '<p class="info">Running… The first run downloads SQLite.</p>';
+  try {
+    const { out, ran } = await runSQL(sql), synced = readJoin(sql);
+    const note = synced ? `<p class="info">The picture above now shows this query’s join. ${/\b(where|group by|having|order by|limit|distinct)\b/i.test(sql) ? 'The rest of the query is applied after it.' : ''}</p>`
+      : /\bjoin\b/i.test(sql) ? '<p class="info">The picture above did not change. It can only show one join of your two tables, on one pair of equal columns.</p>' : '';
+    $('qout').innerHTML = !out ? `<p class="info">${ran ? 'Done. The query returned no table. Changes it made are not kept.' : 'There was nothing to run.'}</p>`
+      : `<p class="summary" style="margin-top:14px">${out.more ? 'The first ' : ''}${many(out.rows.length, 'row')}</p><div class="tbl"><table class="jt"><thead><tr>${out.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${out.rows.map(x => `<tr>${x.map(v => `<td>${show(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${note}`;
+  } catch (e) { $('qout').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+  busy = false; $('run').disabled = false;
+}
+
+$('types').innerHTML = Object.keys(joinSQL).map(t => `<button type="button" data-t="${t}">${t}</button>`).join('');
+$('types').querySelectorAll('button').forEach(b => b.onclick = () => { type = b.dataset.t; paint(); });
+$('query').oninput = () => { typed = true; };
+$('query').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } };
+$('run').onclick = run;
+$('useJoin').onclick = () => { typed = false; $('query').value = sqlText(false); $('qout').innerHTML = ''; };
+$('reset').onclick = () => { T = SAMPLE(); typed = false; $('qout').innerHTML = ''; drawAll(); };
+addEventListener('storage', e => { if (e.key === 'guides.settings') { let t = 'light'; try { t = JSON.parse(e.newValue || '{}').theme || 'light'; } catch (_) {} document.documentElement.dataset.theme = t === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; } });
+drawAll();
 </script>
 </body>
 </html>
