@@ -17,13 +17,12 @@
   .app-head { display: flex; align-items: baseline; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--color-divider); flex-wrap: wrap; }
   .app-head h1 { margin: 0; font-size: 30px; }
   .app-head .app-back { margin: 0; }
-  .app-head .seg { margin-left: auto; }
   .wrap { max-width: 1240px; margin: 0 auto; padding: 22px 22px 60px; display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 26px; align-items: start; }
   .seg { display: inline-flex; flex-wrap: wrap; }
   .seg button { font: 600 16px var(--font-heading); letter-spacing: .03em; padding: 7px 15px; border: 1px solid var(--color-divider); background: var(--color-bg); color: var(--color-text); cursor: pointer; margin: 0 0 -1px -1px; }
   .seg button[aria-pressed=true] { background: var(--color-accent-600); border-color: var(--color-accent-600); color: #fff; }
   :root[data-theme=dark] .seg button[aria-pressed=true] { color: #17191b; }
-  .types { grid-column: 1 / -1; justify-self: start; margin-bottom: -8px; }
+  .styles { grid-column: 1 / -1; justify-self: start; margin-bottom: -8px; }
   .card { border: 1px solid var(--color-divider); background: var(--color-surface); padding: 16px 18px; min-width: 0; }
   .card h2 { font-size: 22px; margin: 0 0 10px; }
   .form .field { margin-bottom: 12px; }
@@ -55,18 +54,18 @@
   ol.refs .ops button { border: 0; background: none; cursor: pointer; font: 600 14px var(--font-heading); color: var(--color-accent-700); padding: 2px 6px; }
   .empty { color: var(--muted); font-size: 15px; margin: 8px 0 0; }
   .note { font-size: 13.5px; color: var(--muted); margin: 14px 0 0; }
-  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .app-head .seg { margin-left: 0; } }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header class="app-head">
   <a class="app-back" href="./#/">← Studybox</a><h1>Citation Builder</h1>
-  <div class="seg" role="group" aria-label="Referencing style" id="styles"></div>
 </header>
 <div class="wrap">
-  <div class="seg types" role="group" aria-label="Source type" id="types"></div>
+  <div class="seg styles" role="group" aria-label="Referencing style" id="styles"></div>
   <section class="card form">
     <h2>Source</h2>
+    <div class="field"><span class="label">Type</span><div class="seg" role="group" aria-label="Source type" id="types"></div></div>
     <div id="doiBox" class="field"><label for="doi">Fill in from a DOI</label>
       <div class="doi"><input class="input" id="doiIn" placeholder="10.1109/5.771073"><button class="btn btn-secondary" id="doiGo" type="button">Look up</button></div>
       <p class="msg" id="doiMsg"></p></div>
