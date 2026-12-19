@@ -206,6 +206,7 @@ button.tag:hover { background: color-mix(in srgb, var(--color-accent) 10%, trans
 .page li { margin-bottom: 6px; }
 .maker { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .maker p { margin: 0; }
+.maker + p { margin-top: var(--space-3); }
 .brand-logo { width: 20px; height: 20px; fill: #0a66c2; flex: none; }
 :root[data-theme=dark] .brand-logo { fill: #fff; }
 .feedback { max-width: 68ch; margin-top: var(--space-4); }

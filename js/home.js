@@ -11,6 +11,7 @@ import { openSettings } from './settings.js';
    Quick links down the left of every page except a dictionary. The toggle at its foot
    switches between full and condensed (icons only); narrow screens are always condensed. Programming Guides, like Curve Workshop, is a full page of its own. */
 const RAIL_KEY = 'guides.rail';
+const KOFI = 'https://ko-fi.com/echin127';
 const APPS = [
   { href: '#/guides', ico: 'book', name: 'Programming Guides' },
   { href: 'curve-workshop.html', ico: 'curve', name: 'Curve Workshop' },
@@ -36,7 +37,7 @@ function rail() {
     <a class="rail-link rail-brand${(location.hash || '#/') === '#/' ? ' here' : ''}" href="#/" title="Studybox home" aria-label="Studybox home">${icon('home')}<span class="rail-lbl"><span class="logo">studybox<i aria-hidden="true"></i></span></span></a>
     <p class="rail-group">Apps</p>${APPS.map(railLink).join('')}
     <p class="rail-group">Help</p>${HELP.map(railLink).join('')}
-    <div class="rail-foot">${who}
+    <div class="rail-foot"><a class="rail-link" href="${KOFI}" target="_blank" rel="noopener" title="Support on Ko-fi">${icon('cup')}<span class="rail-lbl">Support on Ko-fi</span></a>${who}
       <button type="button" class="rail-link" data-rail="settings" title="Settings">${icon('gear')}<span class="rail-lbl">Settings</span></button>
       <button type="button" class="rail-link rail-toggle" data-rail="toggle" aria-pressed="${small}" title="${toggleName(small)}" aria-label="${toggleName(small)}">${icon('back')}</button></div>
   </div></nav>`;
@@ -374,7 +375,9 @@ export function renderAbout(view) {
     <p>Python and SQL run through <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>, R through <a href="https://docs.r-wasm.org/webr/latest/" target="_blank" rel="noopener">webR</a>, Java through <a href="https://teavm.org" target="_blank" rel="noopener">TeaVM</a> and C through <a href="https://yowasp.org" target="_blank" rel="noopener">YoWASP Clang</a>, all inside your browser. Your code is not sent to a server to run.</p>
     <h2>Who made it</h2>
     <div class="maker"><p>Created by Ethan Chin.</p>
-      <a class="btn btn-secondary" href="https://www.linkedin.com/in/ethan-chin-4a8456398/" target="_blank" rel="noopener"><svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a></div>
+      <a class="btn btn-secondary" href="https://www.linkedin.com/in/ethan-chin-4a8456398/" target="_blank" rel="noopener"><svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a>
+      <a class="btn btn-secondary" href="${KOFI}" target="_blank" rel="noopener">${icon('cup')}Support on Ko-fi</a></div>
+    <p>Studybox is free. If it helps you, you can support it on Ko-fi. It is optional, and nothing is locked behind it.</p>
     ${accountsOn ? `<h2 id="feedback">Send feedback</h2>
     <p>Found a mistake, or have an idea? Tell me here. You do not need an account.</p>
     <form class="feedback stack" novalidate>
