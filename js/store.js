@@ -57,8 +57,6 @@ export async function loadSample(language) {
     createdAt: now, updatedAt: now, entries: j.functions,
   });
 }
-/* New users start with an empty home page. Samples can be added from the Samples page. */
-const firstDicts = async () => [];
 
 /* ---------------------------------------------------------------- cloud */
 const pending = new Map();        // key -> { kind, dictId, id?, row? }
@@ -124,7 +122,7 @@ async function doFlush() {
     return false;
   }
 }
-export const unsaved = () => pending.size > 0;
+const unsaved = () => pending.size > 0;
 
 async function selectAll(table) {
   const rows = [], page = 1000;
@@ -186,12 +184,11 @@ export function addDict(d) {
 }
 
 /* --------------------------------------------------------------- sessions */
-async function enterGuest() {
-  const mine = epoch, g = readGuest();
+function enterGuest() {
+  const g = readGuest();
   if (g) { state.dicts = g.dictionaries; guestTouched = g.touched; return; }
-  const dicts = await firstDicts();
-  if (mine !== epoch) return;
-  state.dicts = dicts; guestTouched = false; writeGuest();
+  // New users start with nothing. Samples can be added from the Samples page.
+  state.dicts = []; guestTouched = false; writeGuest();
 }
 async function copyIn(dicts) {
   dicts.forEach(d => { if (getDict(d.id)) d.id = uid('d'); addDict(d); });
@@ -211,9 +208,7 @@ async function enterCloud(user) {
   state.dicts = dicts;
   const guest = readGuest();
   if (!user.user_metadata?.started && !dicts.length) {
-    const first = guest ? guest.dictionaries : await firstDicts();
-    if (mine !== epoch) return;
-    if (await copyIn(first)) supa.auth.updateUser({ data: { started: true } });
+    if (await copyIn(guest?.dictionaries || [])) supa.auth.updateUser({ data: { started: true } });
   } else if (guest?.touched) state.guestOffer = guest.dictionaries.length;
 }
 

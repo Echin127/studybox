@@ -16,7 +16,7 @@ const IRIS = '150 flowers from three species, with four measurements each.';
 const STUDENTS = '12 students with their course, year and mark.';
 const PRODUCTS = '10 shop items with category, price and stock.';
 
-export const DATASETS = {
+const DATASETS = {
   Python: [
     csv('iris', 'Iris.csv', IRIS),
     csv('mtcars', 'mtcars.csv', CARS),
@@ -94,7 +94,7 @@ function cCode(t) {
 }
 
 /* ---------------------------------------------------------------- the user's own files */
-export const FILE_LIMITS = { each: 5 * 1024 * 1024, total: 20 * 1024 * 1024 };
+const FILE_LIMITS = { each: 5 * 1024 * 1024, total: 20 * 1024 * 1024 };
 const decode = buf => {
   const b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
   const enc = b[0] === 0xff && b[1] === 0xfe ? 'utf-16le' : b[0] === 0xfe && b[1] === 0xff ? 'utf-16be' : 'utf-8';

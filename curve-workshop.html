@@ -73,7 +73,6 @@
   .x{border:0;background:none;font-size:18px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
   .x:hover{color:var(--danger)}
   .expr{width:100%;font:13px var(--mono);padding:5px 7px;border:1px solid var(--grid);border-radius:0;background:var(--panel)}
-  .cerr{color:var(--danger);font-size:12px}
   .prow{display:grid;grid-template-columns:30px 44px 1fr 44px 62px;gap:5px;align-items:center}
   .pname{font:italic 500 17px/1 var(--math);text-align:center;overflow:hidden;text-overflow:ellipsis}
   .prow input[type=number]{width:100%;padding:3px 4px;border:1px solid var(--rule);border-radius:0;font:12px var(--mono);background:var(--paper);font-variant-numeric:tabular-nums}
@@ -89,10 +88,6 @@
   .rbox pre{font:12px/1.5 var(--mono);background:var(--panel);border:1px solid var(--grid);border-radius:0;padding:8px;margin:6px 0;overflow-x:auto;white-space:pre}
   .copy{border:1px solid var(--rule);background:var(--paper);border-radius:0;padding:2px 10px;font-size:12px;cursor:pointer}
   .prob{background:var(--paper);border:1px solid var(--rule);border-radius:0;padding:12px}
-  .probrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .probrow select{flex:1 1 100%;padding:5px;border:1px solid var(--rule);border-radius:0;background:var(--paper)}
-  .probrow input{width:70px;padding:4px 6px;border:1px solid var(--rule);border-radius:0;font:13px var(--mono)}
-  .probrow .rel{font:italic 500 17px var(--math)}
   #pval{font:500 26px var(--mono);margin-top:8px;font-variant-numeric:tabular-nums}
   #plab{font-size:12px;color:var(--muted)}
   .stage{display:flex;flex-direction:column;min-width:0}
@@ -595,14 +590,6 @@ function updateAnswer(){
 }
 
 /* ---------- integration & stats ---------- */
-function integrate(c,a,b){
-  if(c.discrete){
-    let s=0;for(let k=Math.ceil(a),n=0;k<=b&&n<2e5;k++,n++){const y=ev(c,k);if(isFinite(y))s+=y}return s;
-  }
-  if(!(b>a)) return 0;
-  const n=2000,h=(b-a)/n,f=x=>{let y=ev(c,x);if(!isFinite(y))y=ev(c,x+(x===a?1:-1)*h*1e-3);return isFinite(y)?y:0};
-  let s=f(a)+f(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3;
-}
 function moments(c){
   if(c.dist) return {exact:true,m:c.dist.mean(c.P),v:c.dist.vr(c.P)};
   let A=0,M=0,S=0;

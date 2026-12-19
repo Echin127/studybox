@@ -1,5 +1,5 @@
 /* One dictionary: the category list, search, entries and running examples. */
-import { $, $$, esc, uid, plural, toast, cleanEntry, RUNNABLE, HAS_SETUP } from './util.js';
+import { $, $$, esc, uid, plural, toast, cleanEntry, HAS_SETUP } from './util.js';
 import { state, getDict, saveDict, saveEntries, deleteEntry, flush } from './store.js';
 import { search, relatedGaps } from './search.js';
 import { renderMarkdown, typesetMath } from './markdown.js';
@@ -35,7 +35,6 @@ function byCategory() {
 }
 
 function drawFrame(view) {
-  const run = RUNNABLE.has(dict.language);
   view.innerHTML = `<header class="bar">
       <div class="bar-title"><a class="back" href="#/guides" aria-label="Back to Programming Guides">${icon('back')}</a><h1></h1></div>
       <input class="input search" type="search" placeholder="Search by name or by what it does" aria-label="Search entries" autocomplete="off" spellcheck="false">
@@ -99,7 +98,7 @@ function drawSide() {
     return;
   }
   const shut = collapsed[dict.id] || new Set();
-  side.innerHTML = `<div class="side-head"><button class="btn btn-ghost" data-all>${shut.size ? 'Expand all' : 'Collapse all'}</button></div>`
+  side.innerHTML = `<div class="side-head"><button class="btn btn-ghost" data-all>${shut.size ? 'Expand all' : 'Collapse all'}</button><span class="total">${plural(dict.entries.length, 'entry', 'entries')}</span></div>`
     + byCategory().map(([c, list]) => `<div class="cat">
       <button class="cat-toggle" data-cat="${esc(c)}" aria-expanded="${!shut.has(c)}">${icon('down')}<span>${esc(c)}</span><span class="n">${list.length}</span></button>
       <button class="cat-rename" data-rename="${esc(c)}" aria-label="Rename ${esc(c)}">${icon('pen')}</button></div>
@@ -114,12 +113,12 @@ function drawEntry() {
   shown = stamp;
   if (!e) {
     main.innerHTML = dict.entries.length ? '' : `<div class="message"><h2>No entries yet</h2>
-      <p>Add the first one yourself, or press Import to load a JSON file.</p>
+      <p>Add the first one yourself, or press Import Existing to load a JSON file.</p>
       <button class="btn btn-primary">New entry</button></div>`;
     const b = $('button', main); if (b) b.onclick = () => editEntry();
     return;
   }
-  const run = RUNNABLE.has(dict.language), gaps = relatedGaps(e, dict.entries, dict.language);
+  const gaps = relatedGaps(e, dict.entries, dict.language);
   main.innerHTML = `<article class="entry">
     <div class="entry-head"><div>
         <a class="btn btn-ghost only-small" href="#/d/${dict.id}">${icon('back')}All entries</a>
@@ -131,10 +130,10 @@ function drawEntry() {
     <section><h3>Examples</h3>${e.examples.map((x, i) => `<div class="example">
         ${x.note ? `<div class="note">${esc(x.note)}</div>` : ''}
         <textarea spellcheck="false" aria-label="Example ${i + 1} code">${esc(x.code)}</textarea>
-        <div class="example-bar">${run ? '<button class="btn btn-primary" data-run>Run</button>' : ''}
+        <div class="example-bar"><button class="btn btn-primary" data-run>Run</button>
           <button class="btn btn-secondary" data-copy>Copy</button>
           <button class="btn btn-secondary" data-keep hidden>Save changes</button>
-          ${run ? '<span class="hint">Ctrl+Enter to run</span>' : ''}</div>
+          <span class="hint">Ctrl+Enter to run</span></div>
         <div class="output" aria-live="polite" hidden><pre></pre><div class="plots"></div></div>
       </div>`).join('') || '<p class="hint">No examples yet. Press Edit to add one.</p>'}</section>
     ${gaps.length ? `<section><h3>Related functions you have not added</h3><div class="tags">${gaps.map(g => `<button class="tag" data-gap="${esc(g)}">${esc(g)}</button>`).join('')}</div></section>` : ''}
@@ -148,11 +147,11 @@ function drawEntry() {
 
 function wireExample(box, e, i) {
   const ta = $('textarea', box), keep = $('[data-keep]', box), btn = $('[data-run]', box);
-  const run = btn && (() => runInto(btn, $('.output', box), ta.value, false));
+  const run = () => runInto(btn, $('.output', box), ta.value, false);
   autosize(ta);
   ta.oninput = () => { autosize(ta); keep.hidden = ta.value === e.examples[i].code; };
   codeKeys(ta, run);
-  if (btn) btn.onclick = run;
+  btn.onclick = run;
   $('[data-copy]', box).onclick = () => navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => toast('This browser blocked copying'));
   keep.onclick = () => {
     e.examples[i].code = ta.value; e.updatedAt = Date.now();
@@ -191,14 +190,16 @@ async function runInto(btn, out, code, isSetup) {
 /* ---------------------------------------------------------------- dialogs */
 function editEntry(e, name = '') {
   let examples = (e?.examples.length ? e.examples : [{ code: '', note: '' }]).map(x => ({ ...x }));
-  const d = dict;
+  const d = dict, NONE = 'Uncategorised', cats = byCategory().map(([c]) => c);
   const field = (id, label, control) => `<div class="field"><label for="${id}">${label}</label>${control}</div>`;
   const dlg = openDialog({
     title: e ? 'Edit entry' : 'New entry', wide: true, submit: 'Save',
     footer: e ? '<button type="button" class="btn btn-secondary danger" data-del>Delete</button>' : '',
     html: field('e-name', 'Name, as you would type it', `<input class="input" id="e-name" name="name" maxlength="200" autocomplete="off" spellcheck="false" value="${esc(e?.name || name)}">`)
-      + field('e-cat', 'Category', `<input class="input" id="e-cat" name="category" maxlength="100" list="e-cats" autocomplete="off" value="${esc(e?.category || '')}">
-          <datalist id="e-cats">${byCategory().map(([c]) => `<option value="${esc(c)}">`).join('')}</datalist>`)
+      + field('e-cat', 'Category', `<select class="input" id="e-cat" name="category">
+          ${cats.includes(NONE) ? '' : `<option>${NONE}</option>`}${cats.map(c => `<option${c === e?.category ? ' selected' : ''}>${esc(c)}</option>`).join('')}
+          <option value="">New category…</option></select>
+          <input class="input" name="newCategory" maxlength="100" autocomplete="off" placeholder="Name the new category" aria-label="New category name" hidden>`)
       + field('e-syn', 'Syntax', `<textarea class="input code" id="e-syn" name="syntax" rows="2" maxlength="5000" spellcheck="false">${esc(e?.syntax || '')}</textarea>`)
       + field('e-desc', 'Description', `<textarea class="input" id="e-desc" name="desc" rows="4" maxlength="20000">${esc(e?.desc || '')}</textarea>`)
       + field('e-kw', 'Keywords, separated by commas', `<input class="input" id="e-kw" name="keywords" autocomplete="off" placeholder="e.g. average, central tendency" value="${esc((e?.keywords || []).join(', '))}">`)
@@ -206,11 +207,12 @@ function editEntry(e, name = '') {
     onSubmit(form) {
       const f = form.elements, nm = f.name.value.trim();
       if (!nm) { f.name.focus(); return 'A name is required.'; }
+      if (!f.category.value && !f.newCategory.value.trim()) { f.newCategory.focus(); return 'Name the new category, or pick one from the list.'; }
       if (!getDict(d.id)) return 'This dictionary no longer exists.';
       const now = Date.now();
       const next = cleanEntry({
         id: e?.id || uid(), createdAt: e?.createdAt || now, updatedAt: now, name: nm,
-        category: f.category.value.trim(), syntax: f.syntax.value.trimEnd(), desc: f.desc.value.trim(),
+        category: f.category.value || f.newCategory.value.trim(), syntax: f.syntax.value.trimEnd(), desc: f.desc.value.trim(),
         keywords: f.keywords.value.split(',').map(s => s.trim()).filter(Boolean),
         examples: examples.map(x => ({ code: x.code.trimEnd(), note: x.note.trim() })).filter(x => x.code || x.note),
       });
@@ -233,7 +235,10 @@ function editEntry(e, name = '') {
       if (del) del.onclick = () => confirmDialog(`Delete ${e.name}?`, 'This cannot be undone.', 'Delete', () => {
         close(); deleteEntry(d.id, e.id); location.hash = '#/d/' + d.id;
       });
-      if (name) $('#e-cat', el).focus();
+      const cat = $('#e-cat', el), fresh = $('[name=newCategory]', el);
+      if (!e && cats.includes(NONE)) cat.value = NONE;
+      cat.onchange = () => { fresh.hidden = !!cat.value; if (!fresh.hidden) fresh.focus(); };
+      if (name) cat.focus();
     },
   });
   // Esc or Cancel with unsaved typing asks first, rather than discarding it.

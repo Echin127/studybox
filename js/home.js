@@ -1,6 +1,6 @@
 /* The Studybox hub, the Programming Guides grid, the side rail of quick links,
    and the Tutorial, Samples, About and Privacy pages. */
-import { $, $$, esc, uid, plural, toast, cleanDict, LANGUAGES, RUNNABLE, PALETTE } from './util.js';
+import { $, $$, esc, uid, plural, toast, cleanDict, LANGUAGES, PALETTE } from './util.js';
 import { state, accountsOn, supa, getDict, saveDict, deleteDict, addDict, loadSample } from './store.js';
 import { icon, openDialog, openMenu, confirmDialog } from './ui.js';
 import { signIn, accountMenu } from './account.js';
@@ -9,8 +9,7 @@ import { openSettings } from './settings.js';
 
 /* ---------------------------------------------------------------- side rail
    Quick links down the left of every page except a dictionary. The toggle at its foot
-   switches between full and condensed (icons only); narrow screens
-   are always condensed. Programming Guides, like Curve Workshop, is a full page of its own. */
+   switches between full and condensed (icons only); narrow screens are always condensed. Programming Guides, like Curve Workshop, is a full page of its own. */
 const RAIL_KEY = 'guides.rail';
 const APPS = [
   { href: '#/guides', ico: 'book', name: 'Programming Guides' },
@@ -23,6 +22,7 @@ const HELP = [
   { href: '#/about', ico: 'info', name: 'About' },
   { href: '#/privacy', ico: 'lock', name: 'Privacy' },
 ];
+const toggleName = small => small ? 'Show the full side bar' : 'Condense the side bar';
 const railLink = ({ href, ico, name }) => {
   const here = href.startsWith('#') && (location.hash || '#/') === href;
   return `<a class="rail-link${here ? ' here' : ''}" href="${href}"${here ? ' aria-current="page"' : ''} title="${name}">${icon(ico)}<span class="rail-lbl">${name}</span></a>`;
@@ -38,7 +38,7 @@ function rail() {
     <p class="rail-group">Help</p>${HELP.map(railLink).join('')}
     <div class="rail-foot">${who}
       <button type="button" class="rail-link" data-rail="settings" title="Settings">${icon('gear')}<span class="rail-lbl">Settings</span></button>
-      <button type="button" class="rail-link rail-toggle" data-rail="toggle" aria-pressed="${small}" title="${small ? 'Show the full side bar' : 'Condense the side bar'}" aria-label="${small ? 'Show the full side bar' : 'Condense the side bar'}">${icon('back')}</button></div>
+      <button type="button" class="rail-link rail-toggle" data-rail="toggle" aria-pressed="${small}" title="${toggleName(small)}" aria-label="${toggleName(small)}">${icon('back')}</button></div>
   </div></nav>`;
 }
 const shell = inner => `<div class="shell">${rail()}<div class="shell-main">${inner}</div></div>`;
@@ -48,7 +48,7 @@ function mountShell(view) {
     const small = !r.classList.contains('compact'), b = e.currentTarget;
     localStorage.setItem(RAIL_KEY, small ? 'compact' : 'full');
     r.classList.toggle('compact', small);
-    b.setAttribute('aria-pressed', small); b.title = small ? 'Show the full side bar' : 'Condense the side bar'; b.setAttribute('aria-label', b.title);
+    b.setAttribute('aria-pressed', small); b.title = toggleName(small); b.setAttribute('aria-label', b.title);
     b.blur();
   };
   const act = { in: () => signIn('in'), account: e => accountMenu(e.currentTarget), settings: openSettings, toggle };
@@ -284,14 +284,11 @@ function editDict(d) {
         <input class="input" id="d-title" name="title" maxlength="80" autocomplete="off" placeholder="e.g. Java Notebook" value="${esc(d?.title || '')}"></div>
       <div class="field"><label for="d-lang">Language</label>
         <select class="input" id="d-lang" name="language">${LANGUAGES.map(l => `<option${l === (d?.language || 'Python') ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
-      <p class="hint" data-hint></p>
+      <p class="hint">Examples can be run in the page.</p>
       <div class="field" role="radiogroup" aria-label="Colour"><span class="label">Colour</span><div class="swatches">
         ${PALETTE.map(p => `<label title="${p.name}"><input type="radio" name="color" value="${p.value}" aria-label="${p.name}"${p.value === color ? ' checked' : ''}><span style="background:${p.value}"></span></label>`).join('')}
       </div></div>`,
     onOpen(dlg) {
-      const sel = $('#d-lang', dlg), hint = $('[data-hint]', dlg);
-      const show = () => { hint.textContent = `Examples ${RUNNABLE.has(sel.value) ? 'can be run in the page.' : 'are saved for reference. They cannot be run here.'}`; };
-      sel.onchange = show; show();
     },
     onSubmit(form) {
       const f = form.elements, title = f.title.value.trim();

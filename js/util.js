@@ -5,7 +5,6 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 export const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 export const LANGUAGES = ['Python', 'R', 'SQL', 'Java', 'C'];
-export const RUNNABLE = new Set(['Python', 'R', 'SQL', 'Java', 'C']);
 /* Java and C examples are whole programs, so there is no shared Setup to run first. */
 export const HAS_SETUP = new Set(['Python', 'R', 'SQL']);
 export const PALETTE = [

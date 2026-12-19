@@ -7,7 +7,7 @@ const tokens = s => String(s || '').toLowerCase().split(/[^a-z0-9_.]+/).filter(B
 
 /* Every callable an entry's name covers: "np.mean()" -> mean, "dnorm() / pnorm()" -> both.
    Dots separate modules in Python but are part of the name in R (t.test). */
-export function callables(name, language) {
+function callables(name, language) {
   return String(name || '').toLowerCase().split(/\s*\/\s*|\s+and\s+/)
     .map(p => p.replace(/[([].*$/, '').trim())
     .map(p => language === 'R' ? p : p.split('.').filter(Boolean).pop() || '')

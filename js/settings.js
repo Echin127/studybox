@@ -12,7 +12,7 @@ function read() {
 }
 export const settings = read();
 
-export function applyTheme() {
+function applyTheme() {
   const t = settings.theme === 'system' ? (dark.matches ? 'dark' : 'light') : settings.theme;
   document.documentElement.dataset.theme = t;
 }
