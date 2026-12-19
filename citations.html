@@ -23,6 +23,7 @@
   .seg button { font: 600 16px var(--font-heading); letter-spacing: .03em; padding: 7px 15px; border: 1px solid var(--color-divider); background: var(--color-bg); color: var(--color-text); cursor: pointer; margin: 0 0 -1px -1px; }
   .seg button[aria-pressed=true] { background: var(--color-accent-600); border-color: var(--color-accent-600); color: #fff; }
   :root[data-theme=dark] .seg button[aria-pressed=true] { color: #17191b; }
+  .types { grid-column: 1 / -1; justify-self: start; margin-bottom: -8px; }
   .card { border: 1px solid var(--color-divider); background: var(--color-surface); padding: 16px 18px; min-width: 0; }
   .card h2 { font-size: 22px; margin: 0 0 10px; }
   .form .field { margin-bottom: 12px; }
@@ -63,9 +64,9 @@
   <div class="seg" role="group" aria-label="Referencing style" id="styles"></div>
 </header>
 <div class="wrap">
+  <div class="seg types" role="group" aria-label="Source type" id="types"></div>
   <section class="card form">
     <h2>Source</h2>
-    <div class="field"><span class="label">Type</span><div class="seg" role="group" aria-label="Source type" id="types"></div></div>
     <div id="doiBox" class="field"><label for="doi">Fill in from a DOI</label>
       <div class="doi"><input class="input" id="doiIn" placeholder="10.1109/5.771073"><button class="btn btn-secondary" id="doiGo" type="button">Look up</button></div>
       <p class="msg" id="doiMsg"></p></div>
