@@ -28,17 +28,19 @@ function save(change) {
 }
 
 export function openSettings() {
+  // Search only exists in Programming Guides, so its setting only shows there.
+  const guides = /^#\/(guides|d)(\/|$)/.test(location.hash);
   const themes = [['light', 'Light'], ['dark', 'Dark'], ['system', 'Match my computer']];
   openDialog({
     title: 'Settings', size: 'roomy',
     html: `<fieldset class="field setting"><legend class="label">Colour theme</legend>
         <div class="seg" role="radiogroup">${themes.map(([v, l]) => `<label class="seg-opt"><input type="radio" name="theme" value="${v}"${settings.theme === v ? ' checked' : ''}>${l}</label>`).join('')}</div></fieldset>
-      <label class="check"><input type="checkbox" name="searchDesc"${settings.searchDesc ? ' checked' : ''}>
-        <span>Search descriptions too<span class="hint">Off: search looks at names, keywords and categories only.</span></span></label>
+      ${guides ? `<label class="check"><input type="checkbox" name="searchDesc"${settings.searchDesc ? ' checked' : ''}>
+        <span>Search descriptions too<span class="hint">Off: search looks at names, keywords and categories only.</span></span></label>` : ''}
       <p class="hint">Settings are saved in this browser.</p>`,
     onOpen(d) {
       d.querySelectorAll('[name=theme]').forEach(r => { r.onchange = () => save({ theme: r.value }); });
-      $('[name=searchDesc]', d).onchange = e => save({ searchDesc: e.target.checked });
+      if (guides) $('[name=searchDesc]', d).onchange = e => save({ searchDesc: e.target.checked });
     },
   });
 }
