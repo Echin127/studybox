@@ -25,11 +25,11 @@ const MIN = 8;   // matches the minimum set in Supabase
 const newPassHint = `<div class="hint">At least ${MIN} characters.</div>`;
 const val = (form, n) => form.elements[n].value;
 
-export function signIn(mode = 'in') {
+export function signIn(mode = 'in', { email: known = '', note = '' } = {}) {
   const up = mode === 'up';
   openDialog({
     title: up ? 'Create an account' : 'Sign in', size: 'roomy',
-    html: `${up ? '<p>Your dictionaries stay private to you, and you can open them on any device.</p>' : ''}
+    html: `${note ? `<p role="status">${esc(note)}</p>` : ''}${up ? '<p>Your dictionaries stay private to you, and you can open them on any device.</p>' : ''}
       ${emailField}${up ? passField('Password', 'new-password', newPassHint) : passField('Password', 'current-password')}
       <div><button type="button" class="btn btn-ghost" data-swap>${up ? 'I already have an account' : 'Create an account instead'}</button>
       ${up ? '' : '<button type="button" class="btn btn-ghost" data-forgot>Forgot password</button>'}</div>
@@ -37,9 +37,10 @@ export function signIn(mode = 'in') {
     submit: up ? 'Create account' : 'Sign in',
     onOpen(d, close) {
       wirePass(d);
+      if (known) { $('#a-email', d).value = known; $('#a-pass', d).focus(); }
       const pv = $('[data-privacy]', d);
       if (pv) pv.onclick = () => close();
-      $('[data-swap]', d).onclick = () => { close(); signIn(up ? 'in' : 'up'); };
+      $('[data-swap]', d).onclick = () => { const email = $('#a-email', d).value; close(); signIn(up ? 'in' : 'up', { email }); };
       const f = $('[data-forgot]', d);
       if (f) f.onclick = () => { const email = $('#a-email', d).value; close(); forgot(email); };
     },
@@ -53,6 +54,11 @@ export function signIn(mode = 'in') {
       }
       if (password.length < MIN) return `Use at least ${MIN} characters for the password.`;
       const { data, error } = await supa.auth.signUp({ email, password, options: { emailRedirectTo: home() } });
+      // For an email that already has an account, Supabase sends no email and returns a user with no identities.
+      if (['user_already_exists', 'email_exists'].includes(error?.code) || (!error && !data.session && data.user?.identities?.length === 0)) {
+        signIn('in', { email, note: `${email} already has an account. Sign in below, or choose Forgot password if you need a new one.` });
+        return;
+      }
       if (error) return error.message;
       if (!data.session) openDialog({ title: 'Check your email', html: `<p>We sent a link to ${esc(email)}. Open it in this browser to finish creating your account.</p>` });
     },
@@ -71,9 +77,15 @@ function forgot(email) {
   });
 }
 
+/* A reset link announces itself twice, and in every open tab, so there is only ever one of these boxes,
+   and saving in one tab closes it in the others. */
+let passDialog = null;
+supa?.auth.onAuthStateChange(event => { if (event === 'USER_UPDATED') passDialog?.close(); });
 export function newPassword() {
-  openDialog({
+  if (passDialog?.open) return;
+  passDialog = openDialog({
     title: 'Choose a new password', html: passField('New password', 'new-password', newPassHint), submit: 'Save password',
+    onOpen: wirePass,
     async onSubmit(form) {
       const password = val(form, 'password');
       if (password.length < MIN) return `Use at least ${MIN} characters for the password.`;
