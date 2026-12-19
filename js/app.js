@@ -28,7 +28,7 @@ function route() {
     if (!same) PAGES[name][1](view);       // static: no need to redraw on data changes
     return;
   }
-  document.title = name === 'guides' ? 'Programming Guides · Studybox' : 'Studybox';
+  document.title = name === 'guides' ? 'Programming Guides · Studybox' : name === 'home' ? 'Studybox: free study tools for university students' : 'Studybox';
   if (name === 'home') { renderHub(view, !same); return; }
   if (state.loading) { view.innerHTML = '<div class="message">Loading your dictionaries…</div>'; leaveDictionary(); return; }
   if (state.loadError) {
