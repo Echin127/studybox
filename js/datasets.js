@@ -53,7 +53,7 @@ function parse(text) {
   }
   rows.at(-1).push(cell);
   const all = rows.filter(r => r.length > 1 || r[0] !== '');
-  return { cols: all[0] || [], rows: all.slice(1) };
+  return { cols: all[0] || [], rows: all.slice(1), sep };
 }
 function typeOf(rows, i) {
   const v = rows.map(r => r[i] ?? '').filter(x => x !== '');
@@ -93,6 +93,72 @@ function cCode(t) {
   }).join('\n') + `\n\nfor (int i = 0; i < ROWS; i++) {\n    printf("%d %s\\n", ${t.cols[0]}[i], ${t.cols[1]}[i]);\n}`;
 }
 
+/* ---------------------------------------------------------------- the user's own files */
+export const FILE_LIMITS = { each: 5 * 1024 * 1024, total: 20 * 1024 * 1024 };
+const decode = buf => {
+  const b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+  const enc = b[0] === 0xff && b[1] === 0xfe ? 'utf-16le' : b[0] === 0xfe && b[1] === 0xff ? 'utf-16be' : 'utf-8';
+  return new TextDecoder(enc).decode(buf);
+};
+/* Excel's Unicode text files are UTF-16, which Python and R do not expect. */
+export const toUtf8 = buf => {
+  const b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+  return b[0] + b[1] === 0x1fd && b[0] >= 0xfe ? new TextEncoder().encode(decode(buf)).buffer : buf;
+};
+/* A .txt file is a table only when its first lines split evenly; otherwise it is shown line by line. */
+function ownTable(f) {
+  const text = decode(f.buf);
+  if (/\.txt$/i.test(f.name)) {
+    const top = text.split(/\r?\n/).filter(l => l.trim()).slice(0, 20);
+    const even = [',', '\t', ';'].some(c => top.length > 1 && top[0].includes(c) && new Set(top.map(l => l.split(c).length)).size === 1);
+    if (!even) return { cols: ['line'], rows: text.replace(/\r?\n$/, '').split(/\r?\n/).map(l => [l]), plain: true, sep: '' };
+  }
+  return parse(text);
+}
+export const tableName = file => file.replace(/\.[^.]*$/, '').replace(/\W+/g, '_').replace(/^(?=\d)/, 't_') || 'data';
+const RESERVED = /^(order|group|table|index|select|from|where|join|left|right|full|values|set|union|case|when|then|else|end|limit|all|and|or|not|null|create|update|delete|insert|into|default|check|references|unique|primary|foreign|to|as|on|in|is|by|having|distinct|exists|between|transaction|commit|using|add|alter|column|constraint|drop)$/i;
+const ident = n => RESERVED.test(n) || !/^\w+$/.test(n) ? `"${n.replace(/"/g, '""')}"` : n;
+/* Why a file cannot be added, or '' when it can. */
+export function fileProblem(language, f, others) {
+  if (!/\.(csv|txt)$/i.test(f.name)) return `${f.name} is not a .csv or .txt file`;
+  if (!f.buf.byteLength) return `${f.name} is empty`;
+  if (f.buf.byteLength > FILE_LIMITS.each) return `${f.name} is over 5 MB`;
+  if (decode(f.buf.slice(0, 4000)).includes('\u0000')) return `${f.name} is not plain text`;
+  if (others.reduce((t, o) => t + o.buf.byteLength, f.buf.byteLength) > FILE_LIMITS.total) return `${f.name} would take you over 20 MB in total. Remove a file first`;
+  if (language !== 'SQL') return '';
+  const name = tableName(f.name).toLowerCase();
+  if (DATASETS.SQL.some(d => d.name === name)) return `There is already a practice table called ${name}. Rename your file`;
+  const clash = others.find(o => tableName(o.name).toLowerCase() === name);
+  if (clash) return `${f.name} would make the same table as ${clash.name}. Rename one of them`;
+  return ownTable(f).cols.length > 200 ? `${f.name} has more than 200 columns` : '';
+}
+/* Each of the user's files as a table, for the SQL examples. Blank cells become NULL. */
+export function ownTables(files) {
+  return files.map(f => {
+    const t = ownTable(f), used = new Set(), id = '"' + tableName(f.name) + '"';
+    const cols = t.cols.map((c, i) => {
+      let n = c.replace(/^\ufeff/, '').trim() || `column_${i + 1}`;
+      while (used.has(n.toLowerCase())) n += '_2';
+      used.add(n.toLowerCase());
+      return '"' + n.replace(/"/g, '""') + '"';
+    });
+    const num = cols.map((_, i) => typeOf(t.rows, i) !== 'text' && !t.rows.some(r => /^-?0\d/.test(r[i] ?? '')));
+    const kind = cols.map((_, i) => !num[i] ? 'TEXT' : typeOf(t.rows, i) === 'int' ? 'INTEGER' : 'REAL');
+    const cell = (v, i) => v === undefined || v === '' ? 'NULL' : num[i] ? v : `'${v.replace(/'/g, "''")}'`;
+    let out = `CREATE TABLE ${id} (${cols.map((c, i) => `${c} ${kind[i]}`).join(', ')});\n`;
+    for (let k = 0; k < t.rows.length; k += 400)
+      out += `INSERT INTO ${id} VALUES ${t.rows.slice(k, k + 400).map(r => `(${cols.map((_, i) => cell(r[i], i)).join(',')})`).join(',')};\n`;
+    return out;
+  }).join('');
+}
+/* Code that loads one of the user's files. */
+export function loadCode(language, f, t = ownTable(f)) {
+  if (language === 'SQL') return `SELECT *\nFROM ${ident(tableName(f.name))}\nLIMIT 5;`;
+  const v = tableName(f.name), path = JSON.stringify('/data/' + f.name);
+  if (language === 'R') return t.plain ? `${v} <- readLines(${path})` : `${v} <- read.csv(${path}${t.sep === ',' ? '' : `, sep = ${JSON.stringify(t.sep)}`})`;
+  return t.plain ? `with open(${path}) as f:\n    ${v} = f.read()` : `import pandas as pd\n${v} = pd.read_csv(${path}${t.sep === ',' ? '' : `, sep=${JSON.stringify(t.sep)}`})`;
+}
+
 /* ---------------------------------------------------------------- the window */
 const MAX = 200;
 export function showData(language, own = []) {
@@ -100,8 +166,9 @@ export function showData(language, own = []) {
   const sets = [
     ...DATASETS[language].filter(d => !replaced.has(d.file)),
     ...own.map(f => ({
-      name: f.name, buf: f.buf, about: 'Added by you.',
-      code: () => language === 'R' ? `read.csv("/data/${f.name}")` : `import pandas as pd\npd.read_csv('/data/${f.name}')`,
+      name: language === 'SQL' ? tableName(f.name) : f.name, own: f,
+      about: language === 'SQL' ? `Added by you, from ${f.name}.` : 'Added by you.',
+      code: t => loadCode(language, f, t),
     })),
   ];
   openDialog({
@@ -119,12 +186,12 @@ export function showData(language, own = []) {
         wrap.textContent = 'Loading…'; count.textContent = ''; use.hidden = make.hidden = true;
         let text;
         try {
-          if (d.buf) text = new TextDecoder().decode(d.buf);
+          if (d.own) text = decode(d.own.buf);
           else { const r = await fetch(DIR + d.file, { cache: 'no-cache' }); if (!r.ok) throw new Error(); text = await r.text(); }
         } catch { if (mine === turn) wrap.textContent = 'This dataset did not load. Check your connection and try again.'; return; }
         if (mine !== turn) return;
         if (text.slice(0, 2000).includes('\u0000') || text.startsWith('PK')) { wrap.textContent = 'This file cannot be shown as a table, but your code can still read it.'; return; }
-        const t = parse(text.replace(/^﻿/, '')), num = t.cols.map((_, i) => typeOf(t.rows, i) !== 'text');
+        const t = d.own ? ownTable(d.own) : parse(text.replace(/^﻿/, '')), num = t.cols.map((_, i) => typeOf(t.rows, i) !== 'text');
         wrap.innerHTML = `<table class="table"><thead><tr>${t.cols.map((c, i) => `<th scope="col"${num[i] ? ' class="num"' : ''}>${esc(c)}</th>`).join('')}</tr></thead>
           <tbody>${t.rows.slice(0, MAX).map(r => `<tr>${t.cols.map((_, i) => `<td${num[i] ? ' class="num"' : ''}>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         wrap.scrollTop = wrap.scrollLeft = 0;

@@ -1,11 +1,10 @@
 /* One shared session per language. Globals persist between runs, so a
    dictionary's Setup and earlier examples stay available. */
 import { idbGet, idbSet } from './util.js';
-import { sqlTables } from './datasets.js';
+import { sqlTables, ownTables, fileProblem, toUtf8 } from './datasets.js';
 
 const WEBR = 'https://webr.r-wasm.org/v0.6.1/';
 const SAMPLES = ['Iris.csv', 'mtcars.csv', 'sample_data.csv', 'reg_Data.csv'];
-export const SAMPLE_FILES = { Python: SAMPLES, R: [] };
 let onBanner = () => {};
 export const setBanner = fn => { onBanner = fn; };
 
@@ -55,12 +54,14 @@ const python = workerEngine('Python', {
   run(code) { return this.call({ cmd: 'run', code }); },
 });
 
-/* SQLite. Each run starts from the default tables plus the dictionary's Setup. */
+/* SQLite. Each run starts from the default tables and the user's files, then the dictionary's Setup. */
 const sql = workerEngine('the SQL engine', {
-  fresh: true, tables: null,
-  async run(code, setup) {
+  fresh: true, tables: null, own: '', ownKey: '',
+  async run(code, setup, files = []) {
     this.tables ??= await sqlTables();
-    return this.call({ cmd: 'sql', code, setup, tables: this.tables });
+    const key = files.map(f => `${f.name}:${f.at}`).join('|');
+    if (key !== this.ownKey) { this.own = ownTables(files); this.ownKey = key; }
+    return this.call({ cmd: 'sql', code, setup, tables: this.tables + '\n' + this.own });
   },
 });
 
@@ -189,7 +190,7 @@ function session(engine, language) {
   async function job(code, setup, isSetup) {
     try { await boot(); }
     catch (e) { reset(e.message); throw e; }
-    if (engine.fresh) return engine.run(code, isSetup ? '' : setup);
+    if (engine.fresh) return engine.run(code, isSetup ? '' : setup, await files());
     const before = [];
     if (isSetup) setupFor = code;
     else if (setup.trim() && setupFor !== setup) {
@@ -218,15 +219,21 @@ function session(engine, language) {
       cancels.forEach(c => c(fail('Stopped. The next run starts a fresh session.')));
     },
     files,
+    /* Adds what it can and returns { added, problems }. */
     async addFiles(list) {
-      const all = await files();
+      const all = await files(), problems = [], added = [];
       for (const f of list) {
-        const rec = { name: f.name.replace(/[\\/]/g, '_'), buf: await f.arrayBuffer() };
+        const rec = { name: f.name.replace(/[\\/]/g, '_'), buf: f.size > 50 * 1024 * 1024 ? new ArrayBuffer(0) : toUtf8(await f.arrayBuffer()), at: Date.now() };
         const at = all.findIndex(x => x.name === rec.name);
+        const why = f.size > 50 * 1024 * 1024 ? `${rec.name} is over 5 MB` : fileProblem(language, rec, all.filter((_, i) => i !== at));
+        if (why) { problems.push(why); continue; }
         if (at >= 0) all[at] = rec; else all.push(rec);
+        added.push(rec.name);
       }
+      if (!added.length) return { added, problems };
       await idbSet(key, all);
       if (booting) { await booting; await engine.writeFiles(all); setupFor = null; }
+      return { added, problems };
     },
     async removeFile(name) { await idbSet(key, (await files()).filter(f => f.name !== name)); },
   };

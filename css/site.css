@@ -136,7 +136,7 @@ textarea.input.code { font-family: var(--mono); font-size: 13px; line-height: 1.
 .results .item { padding-left: var(--space-4); }
 .item[aria-current] { background: var(--dict-color); color: var(--ink); }
 .item:focus-visible, .cat-toggle:focus-visible { outline-offset: -2px; }
-.side-foot { padding: var(--space-3) var(--space-4); }
+.side-head { position: sticky; top: calc(-1 * var(--space-3)); z-index: 1; margin-top: calc(-1 * var(--space-3)); padding: var(--space-2) var(--space-4); background: var(--color-bg); border-bottom: 1px solid var(--color-divider); }
 
 .main { flex: 1 1 auto; overflow-y: auto; min-width: 0; }
 .entry { max-width: 900px; margin: 0 auto; padding: var(--space-8) var(--space-8) 80px; display: flex; flex-direction: column; gap: 26px; }
@@ -379,3 +379,23 @@ body { font-size: 17px; }
 .jp-c { fill: none; stroke: var(--color-text); stroke-width: 2; }
 .jp-on { fill: var(--color-accent-600); opacity: .4; }
 .cite-art { background: var(--color-bg); border: 1px solid var(--color-divider); border-left: 4px solid var(--color-accent-600); box-shadow: 0 18px 40px -18px rgb(0 0 0 / .28); padding: 22px 24px; font: 17px/1.6 var(--font-read); }
+
+/* The top bar takes the dictionary's colour, so its text and controls use the dark ink in both themes. */
+.bar { --muted: color-mix(in srgb, var(--ink) 78%, transparent); background: var(--dict-color); color: var(--ink); }
+:root[data-theme=dark] .bar { background: color-mix(in srgb, var(--dict-color) 78%, #000); }
+.bar .btn-secondary, .bar .btn-ghost, .bar .icon-btn { color: var(--ink); }
+.bar .btn-secondary { border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+.bar .btn-secondary:hover, .bar .btn-ghost:hover, .back:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.bar .btn-primary { background: var(--ink); color: #fff; }
+.bar .btn-primary:hover { background: #000; }
+.bar .search { background: #fff; color: var(--ink); border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+.bar .search::placeholder { color: #5f5f63; }
+.bar .save.error { color: #8b1d1d; }
+.bar :focus-visible { outline-color: var(--ink); }
+
+.setup-h { font-size: 19px; margin: 0 0 4px; }
+.setup-h + p { margin-bottom: var(--space-2); }
+.dialog section .example:has(> .output[hidden]) { display: none; }
+.files .hint { margin-left: 6px; }
+.setup-run { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.dialog section + section { border-top: 1px solid var(--color-divider); padding-top: var(--space-4); }

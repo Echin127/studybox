@@ -269,7 +269,7 @@ export function renderHome(view) {
     const d = getDict(b.dataset.menu);
     b.onclick = () => openMenu(b, [
       ['Edit', () => editDict(d)],
-      ['Export', () => exportDict(d)],
+      ['Export Guide', () => exportDict(d)],
       ['Delete', () => confirmDialog(`Delete ${d.title}?`,
         `This deletes the dictionary and its ${plural(d.entries.length, 'entry', 'entries')}. It cannot be undone.`, 'Delete', () => deleteDict(d.id)), true],
     ]);
@@ -320,9 +320,9 @@ export function renderTutorial(view) {
     <p>Each Java or C example runs as its own program. You can write a whole program with <code>main</code>, or just a few statements. Programs cannot read typed input or open files.</p>
     <p>SQL runs on SQLite, with <code>customers</code> and <code>orders</code> tables ready to query. Every run starts with a fresh copy of them, so you can safely try <code>UPDATE</code> or <code>DELETE</code>. Add your own tables in <strong>Setup</strong>.</p>
     <h2>Use your own data</h2>
-    <p>Every dictionary comes with practice datasets. Press <strong>View data</strong> to see them, with code to load each one. In Python and R, press <strong>Add files</strong> to add your own, then read them from <code>/data/</code>, for example <code>pd.read_csv("/data/myfile.csv")</code>. Put imports and file loading in <strong>Setup</strong>, which runs once before your first Python or R example.</p>
+    <p>Every dictionary comes with practice datasets. Press <strong>View data</strong> to see them, with code to load each one. To add your own, open <strong>Setup</strong> and press <strong>Add data</strong>. It takes .csv and .txt files, up to 5 MB each and 20 MB in total. In SQL each file becomes a table. In Python and R you read it from <code>/data/</code>, for example <code>pd.read_csv("/data/myfile.csv")</code>, and <strong>Insert</strong> writes that code for you. Setup also holds imports, and runs before your examples.</p>
     <h2>Move entries in and out</h2>
-    <p><strong>Import</strong> and <strong>Export</strong>, at the top of a dictionary, save a dictionary as a JSON file and load one back in. Use it to keep a backup, move a dictionary to another browser, or share it with a classmate.</p>`);
+    <p><strong>Export Guide</strong>, at the top of a dictionary, saves it as a JSON file. <strong>Import Existing</strong> loads one back in. Use it to keep a backup, move a dictionary to another browser, or share it with a classmate.</p>`);
 }
 
 export function renderSamples(view) {

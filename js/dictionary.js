@@ -3,8 +3,8 @@ import { $, $$, esc, uid, plural, toast, cleanEntry, RUNNABLE, HAS_SETUP } from 
 import { state, getDict, saveDict, saveEntries, deleteEntry, flush } from './store.js';
 import { search, relatedGaps } from './search.js';
 import { renderMarkdown, typesetMath } from './markdown.js';
-import { sessions, SAMPLE_FILES } from './runtimes.js';
-import { showData } from './datasets.js';
+import { sessions } from './runtimes.js';
+import { showData, loadCode, tableName } from './datasets.js';
 import { settings, onSettings, openSettings } from './settings.js';
 import { icon, openDialog, openMenu, confirmDialog, codeKeys, autosize, download, pickFiles } from './ui.js';
 
@@ -21,7 +21,7 @@ export function renderDictionary(view, id, wanted) {
   $('.split', view).classList.toggle('show-entry', !!entryId);
   if (!entryId && !small) entryId = byCategory()[0]?.[1][0].id || null;
   $('.bar h1', view).textContent = dict.title;
-  $('.split', view).style.setProperty('--dict-color', dict.color);
+  view.style.setProperty('--dict-color', dict.color);
   drawSide();
   drawEntry();
 }
@@ -43,8 +43,7 @@ function drawFrame(view) {
       <span class="spacer"></span>
       <span class="save" role="status"></span>
       ${HAS_SETUP.has(dict.language) ? '<button class="btn btn-secondary extra" data-b="setup">Setup</button>' : ''}
-      ${SAMPLE_FILES[dict.language] ? '<button class="btn btn-secondary extra" data-b="data">Add files</button>' : ''}
-      <button class="btn btn-secondary extra" data-b="import">Import</button><button class="btn btn-secondary extra" data-b="export">Export</button>
+      <button class="btn btn-secondary extra" data-b="import">Import Existing</button><button class="btn btn-secondary extra" data-b="export">Export Guide</button>
       <button class="btn btn-secondary extra" data-b="view">View data</button>
       <button class="btn btn-secondary only-small" data-b="more" aria-haspopup="true" aria-label="More actions">${icon('more')}More</button>
       <button class="btn btn-ghost icon-btn" data-b="settings" aria-label="Settings" title="Settings">${icon('gear')}</button>
@@ -54,7 +53,6 @@ function drawFrame(view) {
   on('new', () => editEntry());
   on('setup', editSetup);
   on('settings', openSettings);
-  on('data', editData);
   on('view', async () => { const d = dict, s = sessions[d.language]; showData(d.language, s ? await s.files() : []); });
   on('import', importEntries);
   on('export', () => exportDict(dict));
@@ -71,7 +69,7 @@ function drawFrame(view) {
     const shut = collapsed[dict.id] ??= new Set();
     if (tog) { const c = tog.dataset.cat; if (!shut.delete(c)) shut.add(c); drawSide(); $$('.side [data-cat]').find(b => b.dataset.cat === c)?.focus(); }
     if (ren) renameCategory(ren.dataset.rename);
-    if (all) { const cats = byCategory().map(x => x[0]); if (shut.size) shut.clear(); else cats.forEach(c => shut.add(c)); drawSide(); }
+    if (all) { const cats = byCategory().map(x => x[0]); if (shut.size) shut.clear(); else cats.forEach(c => shut.add(c)); drawSide(); $('.side [data-all]')?.focus(); }
   };
   drawSave();
 }
@@ -101,11 +99,11 @@ function drawSide() {
     return;
   }
   const shut = collapsed[dict.id] || new Set();
-  side.innerHTML = byCategory().map(([c, list]) => `<div class="cat">
+  side.innerHTML = `<div class="side-head"><button class="btn btn-ghost" data-all>${shut.size ? 'Expand all' : 'Collapse all'}</button></div>`
+    + byCategory().map(([c, list]) => `<div class="cat">
       <button class="cat-toggle" data-cat="${esc(c)}" aria-expanded="${!shut.has(c)}">${icon('down')}<span>${esc(c)}</span><span class="n">${list.length}</span></button>
       <button class="cat-rename" data-rename="${esc(c)}" aria-label="Rename ${esc(c)}">${icon('pen')}</button></div>
-      ${shut.has(c) ? '' : list.map(e => link(e)).join('')}`).join('')
-    + `<div class="side-foot"><button class="btn btn-ghost" data-all>${shut.size ? 'Expand all' : 'Collapse all'}</button></div>`;
+      ${shut.has(c) ? '' : list.map(e => link(e)).join('')}`).join('');
 }
 
 function drawEntry() {
@@ -262,45 +260,55 @@ function renameCategory(old) {
   });
 }
 
+/* Setup holds what a dictionary's examples need first: code such as imports, and the user's own data. */
 function editSetup() {
-  const d = dict;
+  const d = dict, lang = d.language, s = sessions[lang], sql = lang === 'SQL';
+  const size = n => n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
   openDialog({
     title: 'Setup', wide: true, submit: 'Save',
-    html: `<p>${d.language === 'SQL' ? 'Runs before every example. Use it to create and fill your own tables. The customers and orders tables are already there.' : 'Runs once before your first example. Use it for imports and loading data.'}</p>
-      <textarea class="input code" name="setup" rows="9" maxlength="20000" spellcheck="false" aria-label="Setup code">${esc(d.setup)}</textarea>
-      <div class="example"><div class="output" aria-live="polite" hidden><pre></pre><div class="plots"></div></div></div>`,
-    footer: '<button type="button" class="btn btn-secondary" data-run>Run now</button>',
+    html: `<section><h3 class="setup-h">Code to run first</h3>
+        <p>${sql ? 'Runs before every example. Use it to create your own tables. The customers and orders tables are already there.' : 'Runs once before your first example. Use it to import packages and load data.'}</p>
+        <textarea class="input code" name="setup" rows="7" maxlength="20000" spellcheck="false" aria-label="Setup code">${esc(d.setup)}</textarea>
+        <div class="setup-run"><button type="button" class="btn btn-secondary" data-run>Run now</button></div>
+        <div class="example"><div class="output" aria-live="polite" hidden><pre></pre><div class="plots"></div></div></div></section>
+      <section><h3 class="setup-h">Your own data</h3>
+        <p>${sql ? 'Each file becomes a table you can query.' : `Insert adds the code that loads a file.`} You can see your files in <strong>View data</strong>.</p>
+        <ul class="files"></ul>
+        <div class="setup-run"><button type="button" class="btn btn-secondary" data-add>Add data</button><span class="hint">.csv or .txt, up to 5 MB each and 20 MB in total.</span></div>
+        <p class="form-error" data-file-error role="alert"></p>
+        <p class="hint">Files are saved as soon as you add them, in this browser only, and work in all your ${esc(lang)} dictionaries.</p></section>`,
     onOpen(el) {
       const ta = $('textarea', el), btn = $('[data-run]', el), go = () => runInto(btn, $('.output', el), ta.value, true);
       btn.onclick = go; codeKeys(ta, go);
-    },
-    onSubmit(form) { d.setup = form.elements.setup.value; saveDict(d); },
-  });
-}
-
-function editData() {
-  const lang = dict.language, s = sessions[lang];
-  openDialog({
-    title: 'Data files',
-    html: `<p>Read these from your code at <code>/data/</code>. Files you add stay on this device.</p><ul class="files"></ul>
-      <button type="button" class="btn btn-primary" data-add>Add files</button>`,
-    onOpen(el) {
+      const problem = $('[data-file-error]', el);
       const draw = async () => {
-        const mine = await s.files(), names = mine.map(f => f.name);
-        $('.files', el).innerHTML = SAMPLE_FILES[lang].filter(n => !names.includes(n)).map(n => `<li><code>/data/${esc(n)}</code><span class="hint">Sample</span></li>`).join('')
-          + mine.map(f => `<li><code>/data/${esc(f.name)}</code><button type="button" class="btn btn-ghost danger" data-rm="${esc(f.name)}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join('')
+        const mine = await s.files();
+        $('.files', el).innerHTML = mine.map((f, i) => `<li><span><code>${esc(sql ? tableName(f.name) : f.name)}</code> <span class="hint">${size(f.buf.byteLength)}</span></span>
+            <span>${sql ? '' : `<button type="button" class="btn btn-ghost" data-load="${i}" aria-label="Insert code to load ${esc(f.name)}">Insert</button>`}
+            <button type="button" class="btn btn-ghost danger" data-rm="${i}" aria-label="Remove ${esc(f.name)}">Remove</button></span></li>`).join('')
           || '<li class="hint">No files yet.</li>';
-        $$('[data-rm]', el).forEach(b => { b.onclick = async () => { await s.removeFile(b.dataset.rm); draw(); }; });
+        $$('[data-rm]', el).forEach(b => { b.onclick = async () => { await s.removeFile(mine[b.dataset.rm].name); draw(); }; });
+        $$('[data-load]', el).forEach(b => { b.onclick = () => {
+          let code = loadCode(lang, mine[b.dataset.load]);
+          if (/^import pandas as pd$/m.test(ta.value)) code = code.replace('import pandas as pd\n', '');
+          ta.value = ta.value.trimEnd() + (ta.value.trim() ? '\n' : '') + code + '\n';
+          ta.focus(); ta.scrollTop = ta.scrollHeight;
+        }; });
       };
       draw();
       $('[data-add]', el).onclick = async () => {
-        const list = await pickFiles({ multiple: true });
+        const list = await pickFiles({ accept: '.csv,.txt,text/csv,text/plain', multiple: true });
         if (!list.length) return;
-        try { await s.addFiles(list); toast(`Added ${plural(list.length, 'file')}`); }
-        catch (x) { toast('Could not store that file: ' + x.message); }
+        problem.textContent = '';
+        try {
+          const { added, problems } = await s.addFiles(list);
+          if (added.length) toast(`Added ${plural(added.length, 'file')}`);
+          if (problems.length) problem.textContent = `Not added: ${problems.join('. ')}.`;
+        } catch { problem.textContent = 'Not added: this browser is out of storage space, or blocks it.'; }
         draw();
       };
     },
+    onSubmit(form) { d.setup = form.elements.setup.value; saveDict(d); },
   });
 }
 
@@ -320,7 +328,7 @@ async function importEntries() {
   const have = new Set(d.entries.map(e => e.id)), over = list.filter(e => have.has(e.id)).length;
   const other = data.language && String(data.language).toLowerCase() !== d.language.toLowerCase();
   openDialog({
-    title: 'Import entries', submit: 'Import',
+    title: 'Import Existing', submit: 'Import',
     html: `<p>${esc(file.name)} has ${plural(list.length, 'entry', 'entries')}.${over ? ` ${over} of them will replace the version you have here.` : ''}</p>
       ${other ? `<p>This file says it is for ${esc(data.language)}, but this dictionary is for ${esc(d.language)}.</p>` : ''}
       ${data.setup ? `<label><input type="checkbox" name="setup"${d.setup.trim() ? '' : ' checked'}> Replace this dictionary's Setup code with the file's</label>` : ''}`,
