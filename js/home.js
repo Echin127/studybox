@@ -165,7 +165,7 @@ export function renderHub(view, force) {
           <li><strong>Write it once.</strong> Each entry has the syntax, a description and examples.</li>
           <li><strong>Find it fast.</strong> Search by name or by what you are trying to do.</li>
           <li><strong>Run it here.</strong> Try Python, R, SQL, Java and C examples in your browser.</li>
-          <li><strong>Keep it private.</strong> ${accountsOn ? 'With an account, only you can see your dictionaries, on any device.' : 'Your dictionaries stay in this browser.'}</li>
+          <li><strong>Recall by Functionality:</strong> Can't recall the exact command? Search what you want to achieve (e.g. append) and see what suits your requirements best.</li>
         </ul>
         <div class="hub-actions"><a class="btn btn-primary" href="#/guides">Open Programming Guides</a></div>
         ${signedOut ? '<p class="hint">Without an account, your dictionaries are saved only in this browser.</p>' : ''}
