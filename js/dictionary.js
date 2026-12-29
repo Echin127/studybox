@@ -43,7 +43,7 @@ function drawFrame(view) {
       <span class="save" role="status"></span>
       ${HAS_SETUP.has(dict.language) ? '<button class="btn btn-secondary extra" data-b="setup">Setup</button>' : ''}
       <button class="btn btn-secondary extra" data-b="import">Import Existing</button><button class="btn btn-secondary extra" data-b="export">Export Guide</button>
-      <button class="btn btn-secondary extra" data-b="view">View data</button>
+      ${dict.language !== 'Git' ? '<button class="btn btn-secondary extra" data-b="view">View data</button>' : ''}
       <button class="btn btn-secondary only-small" data-b="more" aria-haspopup="true" aria-label="More actions">${icon('more')}More</button>
       <button class="btn btn-ghost icon-btn" data-b="settings" aria-label="Settings" title="Settings">${icon('gear')}</button>
     </header>
@@ -130,10 +130,10 @@ function drawEntry() {
     <section><h3>Examples</h3>${e.examples.map((x, i) => `<div class="example">
         ${x.note ? `<div class="note">${esc(x.note)}</div>` : ''}
         <textarea spellcheck="false" aria-label="Example ${i + 1} code">${esc(x.code)}</textarea>
-        <div class="example-bar"><button class="btn btn-primary" data-run>Run</button>
+        <div class="example-bar">${sessions[dict.language] ? '<button class="btn btn-primary" data-run>Run</button>' : ''}
           <button class="btn btn-secondary" data-copy>Copy</button>
           <button class="btn btn-secondary" data-keep hidden>Save changes</button>
-          <span class="hint">Ctrl+Enter to run</span></div>
+          ${sessions[dict.language] ? '<span class="hint">Ctrl+Enter to run</span>' : ''}</div>
         <div class="output" aria-live="polite" hidden><pre></pre><div class="plots"></div></div>
       </div>`).join('') || '<p class="hint">No examples yet. Press Edit to add one.</p>'}</section>
     ${gaps.length ? `<section><h3>Related functions you have not added</h3><div class="tags">${gaps.map(g => `<button class="tag" data-gap="${esc(g)}">${esc(g)}</button>`).join('')}</div></section>` : ''}
@@ -147,11 +147,11 @@ function drawEntry() {
 
 function wireExample(box, e, i) {
   const ta = $('textarea', box), keep = $('[data-keep]', box), btn = $('[data-run]', box);
-  const run = () => runInto(btn, $('.output', box), ta.value, false);
+  const run = () => btn && runInto(btn, $('.output', box), ta.value, false);
   autosize(ta);
   ta.oninput = () => { autosize(ta); keep.hidden = ta.value === e.examples[i].code; };
   codeKeys(ta, run);
-  btn.onclick = run;
+  if (btn) btn.onclick = run;
   $('[data-copy]', box).onclick = () => navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => toast('This browser blocked copying'));
   keep.onclick = () => {
     e.examples[i].code = ta.value; e.updatedAt = Date.now();

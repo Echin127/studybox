@@ -27,7 +27,7 @@
       "name": ".info()",
       "category": "Exploratory",
       "syntax": "df.info()",
-      "desc": ".info(): Returns a list of columns and their data type",
+      "desc": ".info() returns a list of columns and their data types",
       "keywords": [
         "column",
         "explore",
@@ -125,7 +125,7 @@
       "name": "np.all",
       "category": "Arrays",
       "syntax": "np.all(array, axis=None)\narray.all(axis=None)",
-      "desc": "Returns a single bool 'True' if all entries in that array return True. Used to check boolean masks.",
+      "desc": "Returns one bool 'True' if all entries in that array return True. Used to check boolean masks.",
       "keywords": [
         "bool",
         "mask",
@@ -332,7 +332,7 @@
       "name": "len(df)",
       "category": "Exploratory",
       "syntax": "len(df)",
-      "desc": "len(df): No. of rows",
+      "desc": "len(df) returns the number of rows",
       "keywords": [
         "row",
         "length"
@@ -793,7 +793,7 @@
       "name": "Slicing (lists)",
       "category": "Lists",
       "syntax": "list[a:b]\na = slice(a,b,c)",
-      "desc": "Slices a list, from a inclusive to b exclusive.\nUse -a to slice from the tail end of the list.\nlist[a:b:c] - Where a and be are the same, c is the step\nslice() allows the slice to be stored for repeated use. Use None for different lengths",
+      "desc": "Slices a list, from a inclusive to b exclusive.\nUse -a to slice from the tail end of the list.\nlist[a:b:c] - Where a and b are the same, c is the step\nslice() allows the slice to be stored for repeated use. Use None for different lengths",
       "keywords": [
         "slice",
         "list"

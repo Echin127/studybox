@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQL Join Visualiser: see INNER, LEFT, RIGHT and FULL joins | Studybox</title>
+<script src="js/help.js" defer></script>
 <meta name="description" content="See which rows INNER, LEFT, RIGHT and FULL joins keep, and why. Edit the tables, paste in your own data and run your own SQL queries. Free, with no account needed.">
 <link rel="canonical" href="https://studybox-sand.vercel.app/sql-joins.html">
 <meta property="og:type" content="website">
@@ -78,9 +79,9 @@
 </style>
 </head>
 <body>
-<header class="app-head"><a class="app-back" href="./#/">← Studybox</a><h1>SQL Join Visualiser</h1></header>
+<header class="app-head"><a class="app-back" href="./#/">← Studybox</a><h1>SQL Join Visualiser</h1><button type="button" class="btn btn-secondary" data-help="joins" style="margin-left:auto">Help</button></header>
 <div class="wrap">
-  <p class="intro">Pick a join type and see which rows of each table end up in the result, and why. Rows that match share a colour. Edit any cell, or use your own tables, to see how the result changes.</p>
+  <p class="intro">Pick a join type and see which rows of each table are in the result, and why. Rows that match share a colour. Edit any cell, or use your own tables, to see how the result changes.</p>
 
   <div class="controls">
     <div class="seg" role="group" aria-label="Join type" id="types"></div>

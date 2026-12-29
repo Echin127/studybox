@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="js/help.js" defer></script>
+<title>Uncertainty calculator with working: Uncertainty Calculator | Studybox</title>
+<meta name="claude:search" content="Studybox Uncertainty Calculator, an error propagation tool for lab reports. Choose a common case or type your own formula, enter values and uncertainties, and see the working and derivations.">
+<meta name="description" content="Propagate measurement uncertainties through common cases or your own formulas, with working and derivations. Free.">
+<link rel="canonical" href="https://studybox-sand.vercel.app/uncertainty.html">
+<script>try{var t=JSON.parse(localStorage.getItem('guides.settings')||'{}').theme||'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t}catch(e){}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="css/industry.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/tool.css">
+<style>
+  .wrap { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 26px; align-items: start; }
+  .card { border: 1px solid var(--color-divider); background: var(--color-surface); padding: 16px 18px; min-width: 0; }
+  .card h2 { font-size: 22px; margin: 0 0 10px; }
+  .card h3 { font-size: 19px; margin: 18px 0 6px; }
+  .field { margin-bottom: 12px; }
+  .field > label, .field > .label { display: block; font: 600 15px var(--font-heading); margin-bottom: 4px; }
+  .wrap .input { width: 100%; font: 15px var(--font-read); min-width: 0; }
+  .vars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; }
+  .vars .name { min-width: 2.5em; }
+  .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .hint { font-size: 14px; }
+  .intro { grid-column: 1 / -1; margin: 0 0 -8px; font: 15.5px/1.5 var(--font-read); }
+  .msg { color: var(--error); font-size: 14.5px; margin: 8px 0 0; }
+  .answer { font-size: 24px; padding: 6px 14px; background: var(--color-bg); border: 1px solid var(--color-divider); border-left: 3px solid var(--color-accent-600); overflow-x: auto; }
+  .math { overflow-x: auto; overflow-y: hidden; }
+  .math .katex-display { margin: .5em 0; text-align: left; }
+  .math .katex-display > .katex { text-align: left; }
+  .prose { font: 15.5px/1.6 var(--font-read); }
+  .prose p { margin: 8px 0; }
+  table.share { border-collapse: collapse; width: 100%; font: 15px var(--font-read); }
+  .share th, .share td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-divider); }
+  details { border-top: 1px solid var(--color-divider); padding: 8px 0; }
+  summary { cursor: pointer; font: 600 17px var(--font-heading); }
+  .saved { list-style: none; margin: 0; padding: 0; }
+  .saved li { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--color-divider); padding: 6px 0; }
+  .saved .open { flex: 1; min-width: 0; text-align: left; border: 0; background: none; color: inherit; cursor: pointer; font: 15px var(--font-read); overflow-wrap: anywhere; }
+  .col { display: grid; gap: 22px; min-width: 0; align-content: start; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="app-head">
+  <a class="app-back" href="./#/">← Studybox</a><h1>Uncertainty Calculator</h1>
+  <button type="button" class="btn btn-secondary" data-help="uncertainty" style="margin-left:auto">Help</button>
+</header>
+<div class="wrap">
+  <p class="intro">Calculate the uncertainty of a lab result. Choose a case, then enter your measurements.</p>
+  <div class="col">
+    <section class="card">
+      <div class="field"><label for="case">What are you working out?</label><select class="input" id="case"></select></div>
+      <div id="inputs"></div>
+      <div class="field" id="method-box"><span class="label">Method</span>
+        <div class="seg" role="group" aria-label="Method" id="method"><button type="button" data-v="quad">Quadrature</button><button type="button" data-v="worst">Worst case</button></div><p class="hint">Quadrature squares each effect, adds them and takes the square root. Worst case adds them directly. Use the one your lab manual asks for.</p></div>
+      <div class="field"><label for="sf">Round the uncertainty to</label>
+        <select class="input" id="sf"><option value="1">1 significant figure</option><option value="2">2 significant figures</option><option value="3">3 significant figures</option><option value="0">No rounding (6 figures)</option></select></div>
+      <div class="field"><label for="unit">Unit of the result (optional)</label><input class="input" id="unit" maxlength="30" autocomplete="off" placeholder="e.g. m/s"></div>
+    </section>
+    <section class="card">
+      <h2>My formulas</h2>
+      <p class="hint" id="where"></p>
+      <ul class="saved" id="saved"></ul>
+      <div class="acts" id="upload-box" hidden><button type="button" class="btn btn-secondary" id="upload"></button></div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="card">
+      <h2>Result</h2>
+      <div id="result" aria-live="polite"></div>
+      <div class="acts"><button type="button" class="btn btn-secondary" id="toggle-work" aria-expanded="false">Show working</button></div>
+      <div id="working" hidden></div>
+    </section>
+    <section class="card">
+      <h2>Derivations</h2>
+      <div id="derivations"></div>
+    </section>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script type="module" src="js/uncertainty.js"></script>
+</body>
+</html>

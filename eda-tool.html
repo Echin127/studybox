@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>EDA Tool: explore and clean a CSV online, with R code | Studybox</title>
+<script src="js/help.js" defer></script>
 <meta name="description" content="Explore a CSV in your browser: data types, missing values, duplicates, outliers, plots and correlation, with the matching R code for each step. Your file is never uploaded.">
 <link rel="canonical" href="https://studybox-sand.vercel.app/eda-tool.html">
 <meta property="og:type" content="website">
@@ -179,7 +180,7 @@
 <body>
 <div id="app">
   <div id="topbar">
-    <div class="lead"><a class="home" href="./#/">← Studybox</a><h1>EDA Tool</h1></div>
+    <div class="lead"><a class="home" href="./#/">← Studybox</a><h1>EDA Tool</h1><button type="button" class="help-btn" data-help="eda" style="margin-left:16px">Help</button></div>
     <div id="tbr">
       <span id="fmeta"></span>
       <button class="btn" id="smp">Try sample data</button>
@@ -399,7 +400,7 @@ df[duplicated(df), ]         # show the repeat rows
 colSums(is.na(df))                       # count per column
 round(colMeans(is.na(df)) * 100, 2)      # percent per column
 
-# Fix the selected column (${esc(c)}) — strategy: ${u.mvStrat}
+# Fix the selected column (${esc(c)}), strategy: ${u.mvStrat}
 ${strat}`;
     }
 
@@ -497,7 +498,7 @@ async function bootWebR(){
   }catch(e){
     S.wstate='fail';
     $('wst').textContent='R unavailable';
-    set('WebR could not load here — code below is reference R for RStudio. All results shown were computed locally.','e');
+    set('WebR could not load here. The code below is R for you to run in RStudio. All results shown were computed locally.','e');
     $('crun').disabled=true;
   }
 }
@@ -545,7 +546,7 @@ function applyRResult(csv, consoleOut, before){
   }
   const dr=before.r-S.rows.length, dc=before.c-S.cols.length;
   const st=$('cst'); st.className='k';
-  st.textContent = 'ran ok'+(dr||dc ? ` — ${dr?dr+' rows':''}${dr&&dc?', ':''}${dc?dc+' columns':''} removed` : '');
+  st.textContent = 'ran ok'+(dr||dc ? `: ${dr?dr+' rows':''}${dr&&dc?', ':''}${dc?dc+' columns':''} removed` : '');
   if(dr||dc) addLog('R code','Ran edited R code', before.r+'r × '+before.c+'c', S.rows.length+'r × '+S.cols.length+'c', '');
   S.lastConsole = consoleOut;
   render();
@@ -564,14 +565,14 @@ const TOOLS=[
   {id:'log',     n:'Action log',        i:'09'}
 ];
 const TIPS={
- types:'Check every column reads as the type you expect. A numeric column that arrives as <b>text</b> usually has a stray symbol, comma or footnote in it — fix the source value rather than forcing the conversion, or you will silently turn those cells into missing values.',
- dupes:'Exact duplicate rows are often a join or export artefact rather than real repeated measurements. Before deleting, ask whether a genuine repeat is possible in your data — in sensor logs two identical readings can be real.',
- missing:'Count missing values <b>before</b> choosing a fix. Mean-filling a skewed column drags it toward the tail; median is safer. Filling more than ~10–15% of a column invents structure that was never measured, so consider dropping the column instead.',
- plot:'Always plot before you summarise. A mean and standard deviation cannot tell you a distribution is bimodal, truncated at zero, or has a spike at a placeholder value like 999 — a histogram shows all three instantly.',
- outliers:'An outlier is not automatically an error. IQR (k = 1.5) suits skewed data; Z-score assumes roughly normal data and is itself distorted by the outliers it is looking for. Inspect the flagged rows and decide case by case — a genuine extreme value is data, not noise.',
+ types:'Check every column reads as the type you expect. A numeric column that arrives as <b>text</b> usually contains a stray symbol, comma or footnote. Fix the source value. Forcing the conversion turns those cells into missing values without warning.',
+ dupes:'Exact duplicate rows are often a join or export artefact rather than real repeated measurements. Before deleting, ask whether a genuine repeat is possible in your data. In sensor logs, two identical readings can both be real.',
+ missing:'Count missing values <b>before</b> choosing a fix. Filling a skewed column with the mean pulls it toward the tail, so use the median. If more than about 10–15% of a column is missing, filling it creates data that was never measured. Consider dropping the column.',
+ plot:'Always plot before you summarise. A mean and standard deviation cannot tell you a distribution is bimodal, truncated at zero, or has a spike at a placeholder value like 999. A histogram shows all three.',
+ outliers:'An outlier is not automatically an error. IQR (k = 1.5) suits skewed data; Z-score assumes roughly normal data and is itself distorted by the outliers it is looking for. Inspect the flagged rows and decide case by case and keep genuine extreme values.',
  corr:'Pearson r measures <b>linear</b> association only, and correlation is not causation. A near-zero r can still hide a strong curved relationship, and an r near 1.0 between two columns often means they are duplicates of each other.',
- summary:'Compare mean against median: a large gap signals skew, and skew changes which fill strategy and which outlier method you should be using. Check n as well — a statistic computed on 12 non-missing values is not comparable to one from 1200.',
- log:'Keep this log with your report. Recording row counts before and after each step is how you prove you did not quietly delete half your sample, and it is what makes the cleaning reproducible in your methodology section.'
+ summary:'Compare mean against median: a large gap means the data are skewed, which affects the fill strategy and outlier method to use. Also check n: a statistic from 12 non-missing values is much less reliable than one from 1200.',
+ log:'Keep this log with your report. The row counts before and after each step show what was removed and let you describe the cleaning in your method section.'
 };
 
 function selCols(id,val,filter,onchange){
@@ -690,16 +691,16 @@ function dtypeFlags(c){
   if(!p.length) return [['b','all missing']];
   if(S.types[c]!=='numeric'){
     const n=p.filter(x=>numParse(x)!==null).length;
-    if(n/p.length>=0.5) f.push(['w',`${(n/p.length*100).toFixed(0)}% of values are numeric — stored as text`]);
+    if(n/p.length>=0.5) f.push(['w',`${(n/p.length*100).toFixed(0)}% of values are numeric but are stored as text`]);
   }
-  if(u===1) f.push(['w','constant — no variation']);
-  if(u===p.length && p.length>20) f.push(['n','all unique — likely an ID']);
+  if(u===1) f.push(['w','constant: every value is the same']);
+  if(u===p.length && p.length>20) f.push(['n','all values unique, probably an ID']);
   if(S.types[c]==='categorical'&&u>25) f.push(['w','high cardinality ('+u+')']);
   if(v.filter(x=>x===null).length/v.length>0.5) f.push(['b','over 50% missing']);
   return f;
 }
 function tTypes(el){
-  el.innerHTML = head('Data types','Check every column reads as the type you expect. A numeric column that arrives as <b>text</b> usually has a stray symbol, comma or footnote in it — fix the source value rather than forcing the conversion, or you will silently turn those cells into missing values.')
+  el.innerHTML = head('Data types','Check every column reads as the type you expect. A numeric column that arrives as <b>text</b> usually contains a stray symbol, comma or footnote. Fix the source value. Forcing the conversion turns those cells into missing values without warning.')
   + `<div class="ctl"><label>Convert</label>${selCols('dtc',S.ui.dtCol)}
      <label>to</label><select id="dtt">
        <option value="numeric"${S.ui.dtTo==='numeric'?' selected':''}>numeric</option>
@@ -738,7 +739,7 @@ function dupIdx(){ const s=new Set(),d=[]; S.rows.forEach((r,i)=>{const k=rowKey
 const dupCount = () => dupIdx().length;
 function tDupes(el){
   const d=dupIdx();
-  el.innerHTML = head('Duplicate rows','Exact duplicate rows are often a join or export artefact rather than real repeated measurements. Before deleting, ask whether a genuine repeat is possible in your data — in sensor logs two identical readings can be real.')
+  el.innerHTML = head('Duplicate rows','Exact duplicate rows are often a join or export artefact rather than real repeated measurements. Before deleting, ask whether a genuine repeat is possible in your data. In sensor logs, two identical readings can both be real.')
   + `<div class="strip"><div class="sb"><div class="v">${S.rows.length}</div><div class="k">total rows</div></div>
      <div class="sb${d.length?' al':''}"><div class="v">${d.length}</div><div class="k">duplicate rows</div></div>
      <div class="sb"><div class="v">${S.rows.length-d.length}</div><div class="k">unique rows</div></div></div>`
@@ -770,7 +771,7 @@ function tMissing(el){
   const tot=stats.reduce((s,x)=>s+x.m,0);
   const compRows=S.rows.filter(r=>r.every(v=>v!==null)).length;
   const c=S.ui.mvCol, isNum=S.types[c]==='numeric';
-  el.innerHTML = head('Missing values','Count missing values <b>before</b> choosing a fix. Mean-filling a skewed column drags it toward the tail; median is safer. Filling more than ~10–15% of a column invents structure that was never measured, so consider dropping the column instead.')
+  el.innerHTML = head('Missing values','Count missing values <b>before</b> choosing a fix. Filling a skewed column with the mean pulls it toward the tail, so use the median. If more than about 10–15% of a column is missing, filling it creates data that was never measured. Consider dropping the column.')
   + `<div class="strip"><div class="sb${tot?' al':''}"><div class="v">${tot}</div><div class="k">missing cells</div></div>
      <div class="sb"><div class="v">${stats.filter(s=>s.m>0).length}</div><div class="k">affected columns</div></div>
      <div class="sb"><div class="v">${compRows}</div><div class="k">complete rows</div></div>
@@ -793,9 +794,9 @@ function tMissing(el){
   + (S.ui.mvStrat==='value'?`<input type="text" id="mvv" placeholder="value" value="${esc(S.ui.mvVal)}" style="width:120px">`:'')
   + `<button class="btn sm pri" id="mvgo">Apply</button>${pvToggle()}</div><div id="pvbox"></div>`
   + ((S.ui.mvStrat==='mean'||S.ui.mvStrat==='median')&&!isNum
-      ? `<div class="warn">${esc(c)} is <b>${S.types[c]}</b>, not numeric — mean and median do not apply. Use mode, a custom value, or convert the column first.</div>`:'')
+      ? `<div class="warn">${esc(c)} is <b>${S.types[c]}</b>, not numeric so mean and median do not apply. Use mode, a custom value, or convert the column first.</div>`:'')
   + (isNum && S.ui.mvStrat==='mean' && Math.abs(skew(colNum(c)))>1
-      ? `<div class="warn">${esc(c)} is skewed (skewness ${fmt(skew(colNum(c)),2)}). The mean sits away from the bulk of the data here — median is the safer fill.</div>`:'');
+      ? `<div class="warn">${esc(c)} is skewed (skewness ${fmt(skew(colNum(c)),2)}). The mean sits away from the bulk of the data here so use the median to fill.</div>`:'');
   $('mvc').onchange=e=>{S.ui.mvCol=e.target.value;render();};
   $('mvs').onchange=e=>{S.ui.mvStrat=e.target.value;render();};
   const redraw=wirePreview(applyFill);
@@ -838,7 +839,7 @@ function applyFill(){
 function tPlot(el){
   const c=S.ui.plCol, num=S.types[c]==='numeric';
   const numCols=S.cols.filter(x=>S.types[x]==='numeric');
-  el.innerHTML = head('Plot variable','Always plot before you summarise. A mean and standard deviation cannot tell you a distribution is bimodal, truncated at zero, or has a spike at a placeholder value like 999 — a histogram shows all three instantly.')
+  el.innerHTML = head('Plot variable','Always plot before you summarise. A mean and standard deviation cannot tell you a distribution is bimodal, truncated at zero, or has a spike at a placeholder value like 999. A histogram shows all three.')
   + `<div class="ctl"><label>Variable</label>${selCols('plc',c)}
      <label>Chart</label><select id="plk">
        <option value="auto"${S.ui.plKind==='auto'?' selected':''}>Auto (${num?'histogram + box':'bar'})</option>
@@ -874,7 +875,7 @@ function drawPlot(){
       marker:{size:6,color:CV('--c1'),opacity:0.6}}],
       Object.assign(LAY(`${c} vs ${S.ui.plCol2}`),{xaxis:{title:{text:c},gridcolor:CV('--grid')},yaxis:{title:{text:S.ui.plCol2},gridcolor:CV('--grid')},height:360}),PL);
     const {r,n}=pearson(colVals(c),colVals(S.ui.plCol2));
-    w.insertAdjacentHTML('beforeend',`<div class="note">Pearson r = <b>${fmt(r,3)}</b> on ${n} complete pairs. Linear association only — check the scatter for curvature before trusting it.</div>`);
+    w.insertAdjacentHTML('beforeend',`<div class="note">Pearson r = <b>${fmt(r,3)}</b> on ${n} complete pairs. This measures linear association only, so check the scatter plot for curvature.</div>`);
     return;
   }
   if(num && (k==='auto'||k==='hist'||k==='box')){
@@ -920,7 +921,7 @@ function tOut(el){
     +`<div class="warn">No numeric columns in this dataset, so there is nothing to test. Convert a column to numeric under <b>Data types</b> first.</div>`; return; }
   if(!numCols.includes(S.ui.outCol)) S.ui.outCol=numCols[0];
   const c=S.ui.outCol, o=outlierFlags(), i=ci(c), iqrM=S.ui.outMethod==='iqr';
-  el.innerHTML = head('Outlier detection','An outlier is not automatically an error. IQR (k = 1.5) suits skewed data; Z-score assumes roughly normal data and is itself distorted by the outliers it is looking for. Inspect the flagged rows and decide case by case — a genuine extreme value is data, not noise.')
+  el.innerHTML = head('Outlier detection','An outlier is not automatically an error. IQR (k = 1.5) suits skewed data; Z-score assumes roughly normal data and is itself distorted by the outliers it is looking for. Inspect the flagged rows and decide case by case and keep genuine extreme values.')
   + `<div class="ctl"><label>Variable</label>${selCols('oc',c,x=>S.types[x]==='numeric')}
      <label>Method</label><select id="om">
        <option value="iqr"${iqrM?' selected':''}>IQR</option><option value="z"${!iqrM?' selected':''}>Z-score</option></select>`
@@ -936,7 +937,7 @@ function tOut(el){
      <div class="sb${o.idx.length?' al':''}"><div class="v">${(o.idx.length/Math.max(1,S.rows.length)*100).toFixed(1)}%</div><div class="k">of rows</div></div></div>`
   + `<div id="ow" class="plot" style="padding:6px"></div>`
   + (o.idx.length? `<div class="ctl"><button class="btn sm dgr" id="odel">Remove ${o.idx.length} flagged row${o.idx.length>1?'s':''}</button>
-      <span class="note" style="margin:0">Inspect the table first — removal is logged but not undoable.</span></div>`
+      <span class="note" style="margin:0">Check the table first. Removal is logged but cannot be undone.</span></div>`
       +tableOf(o.idx.slice(0,200),'Flagged rows'+(o.idx.length>200?' (first 200 of '+o.idx.length+')':''))
     : `<div class="tip" style="border-left-color:var(--ok);background:var(--oks);color:var(--ok)">No rows flagged at this threshold.</div>`);
   $('oc').onchange=e=>{S.ui.outCol=e.target.value;render();};
@@ -948,7 +949,7 @@ function tOut(el){
   Plotly.newPlot('ow',[
     {x:xin,type:'histogram',name:'kept',marker:{color:CV('--c1')}},
     {x:xout,type:'histogram',name:'flagged',marker:{color:CV('--c2')}}
-  ],Object.assign(LAY(c+' — flagged values in red'),{barmode:'overlay',height:270,showlegend:true,
+  ],Object.assign(LAY(c+': flagged values in red'),{barmode:'overlay',height:270,showlegend:true,
      legend:{orientation:'h',y:1.12,x:0,font:{size:10}},xaxis:{title:{text:c},gridcolor:CV('--grid')},yaxis:{title:{text:'Count'},gridcolor:CV('--grid')},
      shapes:[o.lo,o.hi].filter(Number.isFinite).map(v=>({type:'line',x0:v,x1:v,yref:'paper',y0:0,y1:1,
        line:{color:CV('--c2'),width:1,dash:'dot'}}))}),PL);
@@ -976,7 +977,7 @@ function tCorr(el){
   + `<div class="sl">Strongest pairs</div><div class="ts"><table class="t"><thead><tr><th>Variable A</th><th>Variable B</th>
      <th class="n">r</th><th>Strength</th></tr></thead><tbody>`
   + pairs.slice(0,15).map(p=>{ const a=Math.abs(p.r);
-      const lab=a>=0.9?['b','very strong — check for duplicate columns']:a>=0.7?['w','strong']:a>=0.4?['n','moderate']:['n','weak'];
+      const lab=a>=0.9?['b','very strong: check for duplicate columns']:a>=0.7?['w','strong']:a>=0.4?['n','moderate']:['n','weak'];
       return `<tr><td>${esc(p.a)}</td><td>${esc(p.b)}</td><td class="n">${fmt(p.r,3)}</td>
         <td><span class="bg ${lab[0]}">${lab[1]}</span></td></tr>`; }).join('')
   + `</tbody></table></div><div class="note">Pearson r, pairwise complete observations. Rows with a missing value in either variable are excluded from that pair only.</div>`;
@@ -994,7 +995,7 @@ function tSum(el){
   const nc=S.cols.filter(c=>S.types[c]==='numeric');
   const cc=S.cols.filter(c=>S.types[c]!=='numeric');
   if(!S.cols.includes(S.ui.ssCol)) S.ui.ssCol=S.cols[0];
-  let h = head('Summary statistics','Compare mean against median: a large gap signals skew, and skew changes which fill strategy and which outlier method you should be using. Check n as well — a statistic computed on 12 non-missing values is not comparable to one from 1200.');
+  let h = head('Summary statistics','Compare mean against median: a large gap means the data are skewed, which affects the fill strategy and outlier method to use. Also check n: a statistic from 12 non-missing values is much less reliable than one from 1200.');
   if(nc.length){
     h += `<div class="sl">Numeric columns</div><div class="ts"><table class="t"><thead><tr><th>Column</th>
       <th class="n">n</th><th class="n">NA</th><th class="n">Mean</th><th class="n">SD</th><th class="n">Min</th>
@@ -1027,13 +1028,13 @@ function tSum(el){
 
 /* ---- 08 Log ---- */
 function tLog(el){
-  el.innerHTML = head('Action log','Keep this log with your report. Recording row counts before and after each step is how you prove you did not quietly delete half your sample, and it is what makes the cleaning reproducible in your methodology section.')
+  el.innerHTML = head('Action log','Keep this log with your report. The row counts before and after each step show what was removed and let you describe the cleaning in your method section.')
   + `<div class="strip"><div class="sb"><div class="v">${S.origRows} → ${S.rows.length}</div><div class="k">rows</div></div>
      <div class="sb"><div class="v">${S.origCols} → ${S.cols.length}</div><div class="k">columns</div></div>
      <div class="sb"><div class="v">${S.log.length}</div><div class="k">logged actions</div></div>
      <div class="sb"><div class="v">${S.origRows?((S.rows.length/S.origRows)*100).toFixed(1):'0'}%</div><div class="k">of rows retained</div></div></div>`
   + (S.origRows && S.rows.length/S.origRows < 0.8
-     ? `<div class="warn">You have removed over 20% of the original rows. That is a large share to drop — make sure the exclusions are defensible and stated in your write-up.</div>`:'')
+     ? `<div class="warn">You have removed over 20% of the original rows. That is a large share to drop. State and justify the exclusions in your write-up.</div>`:'')
   + `<div class="ctl"><button class="btn sm" id="lcopy">Copy log</button>
      <button class="btn sm" id="lcsv">Download CSV of cleaned data</button>
      <button class="btn sm dgr" id="lclr">Clear log</button></div>`

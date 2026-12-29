@@ -186,6 +186,7 @@ button.tag:hover { background: color-mix(in srgb, var(--color-accent) 10%, trans
 .output pre { margin: 0; padding: var(--space-3) var(--space-4); font-family: var(--mono); font-size: 13px; line-height: 1.5; white-space: pre; overflow-x: auto; }
 .output pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .output .stderr { color: var(--error); }
+.output .cmd { font-weight: 700; }
 .plots { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
 .plots:empty, .output pre:empty { display: none; }
 .plots img, .plots canvas { max-width: 100%; height: auto; background: #fff; border: 1px solid var(--color-divider); align-self: flex-start; }

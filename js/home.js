@@ -18,6 +18,7 @@ const APPS = [
   { href: 'eda-tool.html', ico: 'chart', name: 'EDA Tool' },
   { href: 'sql-joins.html', ico: 'join', name: 'SQL Joins' },
   { href: 'citations.html', ico: 'quote', name: 'Citation Builder' },
+  { href: 'uncertainty.html', ico: 'error', name: 'Uncertainty Calculator' },
 ];
 const HELP = [
   { href: '#/about', ico: 'info', name: 'About' },
@@ -114,8 +115,8 @@ export function renderHub(view, force) {
   view.innerHTML = shell(`<main class="hub">
     <header class="hub-hero">
       <h1 aria-label="Studybox"><span class="logo">studybox<i aria-hidden="true"></i></span></h1>
-      <p class="hub-lead">Free study tools for university students. Keep your own reference for how things work, explore the maths behind your units, and revise for the tests where you are on your own.</p>
-      <p class="hub-why">AI can write code and solve problems for you, but it will not be there in a closed-book exam, a timed lab test or a technical interview. Studybox is for learning it yourself, so the knowledge sticks.</p>
+      <p class="hub-lead">Free study tools for university students: your own programming reference, and tools for statistics, data, SQL, referencing and lab uncertainty.</p>
+      <p class="hub-why">Use Studybox to practise what you need to know without AI in closed-book exams, lab tests and technical interviews.</p>
       ${signedOut ? `<div class="hub-actions">${join}<span class="hint">Every tool works without an account. An account keeps your guides on any device.</span></div>`
         : state.user ? `<p class="hint">Signed in as ${esc(state.user.email)}.</p>` : ''}
     </header>
@@ -144,16 +145,22 @@ export function renderHub(view, force) {
         <article class="app-card blueprint" style="--tile:${PALETTE[5].value}">
           <span class="app-ico">${icon('join')}</span>
           <h3><a href="sql-joins.html">SQL Join Visualiser</a></h3>
-          <p>See exactly which rows INNER, LEFT, RIGHT and FULL joins keep, and why.</p>
+          <p>See which rows INNER, LEFT, RIGHT and FULL joins keep, and why.</p>
           <div class="app-foot"><span class="app-tag">No account needed</span><button type="button" class="app-more" data-go="joins">How it works ↓</button></div>
         </article>
         <article class="app-card blueprint" style="--tile:${PALETTE[4].value}">
           <span class="app-ico">${icon('quote')}</span>
           <h3><a href="citations.html">Citation Builder</a></h3>
-          <p>Consistent IEEE and APA 7 references.</p>
+          <p>Create IEEE and APA 7 references.</p>
           <div class="app-foot"><span class="app-tag">No account needed</span><button type="button" class="app-more" data-go="cite">How it works ↓</button></div>
         </article>
-        <div class="app-card app-soon"><h3>More on the way</h3><p>New tools are added over time. Ideas are welcome on the About page.</p></div>
+        <article class="app-card blueprint" style="--tile:${PALETTE[7].value}">
+          <span class="app-ico">${icon('error')}</span>
+          <h3><a href="uncertainty.html">Uncertainty Calculator</a></h3>
+          <p>Calculate the uncertainty of a lab result, with working.</p>
+          <div class="app-foot"><span class="app-tag">No account needed</span><button type="button" class="app-more" data-go="error">How it works ↓</button></div>
+        </article>
+        <div class="app-card app-soon"><h3>More on the way</h3><p>Send ideas for new tools from the About page.</p></div>
       </div>
     </section>
 
@@ -161,12 +168,11 @@ export function renderHub(view, force) {
       <div class="app-desc-text">
         <p class="app-kicker">App</p>
         <h2 id="guides-h">Programming Guides</h2>
-        <p class="app-lead">Store what you learn about programming in one easy-to-search place, written in your own words.</p>
+        <p class="app-lead">Write down what you learn about programming in your own words, then search it later.</p>
         <ul class="app-points">
-          <li><strong>Write it once.</strong> Each entry has the syntax, a description and examples.</li>
-          <li><strong>Find it fast.</strong> Search by name or by what you are trying to do.</li>
-          <li><strong>Run it here.</strong> Try Python, R, SQL, Java and C examples in your browser.</li>
-          <li><strong>Recall by Functionality:</strong> Can't recall the exact command? Search what you want to achieve (e.g. append) and see what suits your requirements best.</li>
+          <li><strong>Entries.</strong> Each one has the syntax, a description and examples.</li>
+          <li><strong>Search.</strong> Search by name, or by what you want to do (for example, “append”).</li>
+          <li><strong>Run examples.</strong> Try Python, R, SQL, Java, C and Git examples in your browser.</li>
         </ul>
         <div class="hub-actions"><a class="btn btn-primary" href="#/guides">Open Programming Guides</a></div>
         ${signedOut ? '<p class="hint">Without an account, your dictionaries are saved only in this browser.</p>' : ''}
@@ -178,12 +184,12 @@ export function renderHub(view, force) {
       <div class="app-desc-text">
         <p class="app-kicker">App</p>
         <h2 id="curves-h">Curve Workshop</h2>
-        <p class="app-lead">See how probability distributions behave, and check the answers to the questions statistics units ask.</p>
+        <p class="app-lead">Plot probability distributions and check answers to statistics questions.</p>
         <ul class="app-points">
-          <li><strong>Plot it.</strong> Normal, binomial, Poisson, t, chi-squared and more, with a slider for every parameter.</li>
-          <li><strong>Find a chance.</strong> Questions like P(X ≤ 1.96) or P(3 ≤ X ≤ 7), worked out and shaded on the graph.</li>
+          <li><strong>Plot.</strong> Normal, binomial, Poisson, t, chi-squared and more, with a slider for every parameter.</li>
+          <li><strong>Find a probability.</strong> Questions like P(X ≤ 1.96) or P(3 ≤ X ≤ 7), worked out and shaded on the graph.</li>
           <li><strong>Find a cut-off.</strong> The value with 95% below it, or the middle 95%, for any of the distributions.</li>
-          <li><strong>See correlation.</strong> Paint points, or paste your own data, to see r and the line of best fit.</li>
+          <li><strong>Correlation.</strong> Paint points, or paste your own data, to see r and the line of best fit.</li>
         </ul>
         <div class="hub-actions"><a class="btn btn-primary" href="curve-workshop.html">Open Curve Workshop</a></div>
         <p class="hint">Nothing is saved, so no account is needed.</p>
@@ -195,12 +201,12 @@ export function renderHub(view, force) {
       <div class="app-desc-text">
         <p class="app-kicker">App</p>
         <h2 id="eda-h">EDA Tool</h2>
-        <p class="app-lead">Exploratory data analysis, one step at a time: the checks to run on a dataset before you trust any result from it.</p>
+        <p class="app-lead">Exploratory data analysis (EDA): the checks to run on a dataset before you rely on results from it.</p>
         <ul class="app-points">
-          <li><strong>Check the columns.</strong> See which are numbers, categories or text, and convert the ones read wrongly.</li>
-          <li><strong>Clean it up.</strong> Find missing values and duplicate rows, and choose how to deal with them.</li>
-          <li><strong>Look at it.</strong> Histograms, boxplots, bar charts, scatter plots and a correlation heatmap.</li>
-          <li><strong>Learn the R.</strong> Every step shows the matching R code, which you can edit and run in the page.</li>
+          <li><strong>Columns.</strong> See which are numbers, categories or text, and convert any read incorrectly.</li>
+          <li><strong>Cleaning.</strong> Find missing values and duplicate rows, and choose how to deal with them.</li>
+          <li><strong>Plots.</strong> Histograms, boxplots, bar charts, scatter plots and a correlation heatmap.</li>
+          <li><strong>R code.</strong> Every step shows the matching R code, which you can edit and run in the page.</li>
         </ul>
         <div class="hub-actions"><a class="btn btn-primary" href="eda-tool.html">Open EDA Tool</a></div>
         <p class="hint">Your file stays in your browser and is never uploaded. A sample dataset is included to practise on.</p>
@@ -212,12 +218,12 @@ export function renderHub(view, force) {
       <div class="app-desc-text">
         <p class="app-kicker">App</p>
         <h2 id="joins-h">SQL Join Visualiser</h2>
-        <p class="app-lead">Joins are easy to mix up under exam pressure. See them happen, row by row.</p>
+        <p class="app-lead">See which rows each SQL join keeps.</p>
         <ul class="app-points">
           <li><strong>Pick a join.</strong> INNER, LEFT, RIGHT or FULL, with the matching Venn diagram and SQL.</li>
-          <li><strong>See why.</strong> Every result row says which rows matched, or why it is padded with NULL.</li>
-          <li><strong>Use your own data.</strong> Edit any cell, or paste in two tables of your own.</li>
-          <li><strong>Write your own SQL.</strong> Run queries on the tables, right in your browser.</li>
+          <li><strong>Reasons.</strong> Every result row says which rows matched, or why it is padded with NULL.</li>
+          <li><strong>Your own data.</strong> Edit any cell, or paste in two tables of your own.</li>
+          <li><strong>SQL.</strong> Run your own queries on the tables.</li>
         </ul>
         <div class="hub-actions"><a class="btn btn-primary" href="sql-joins.html">Open SQL Join Visualiser</a></div>
       </div>
@@ -228,10 +234,25 @@ export function renderHub(view, force) {
       <div class="app-desc-text">
         <p class="app-kicker">App</p>
         <h2 id="cite-h">Citation Builder</h2>
-        <p class="app-lead">Consistent IEEE and APA 7 references. Paste a DOI or fill in the details, then copy your list.</p>
+        <p class="app-lead">Create IEEE and APA 7 references. Paste a DOI or fill in the details, then copy your list.</p>
         <div class="hub-actions"><a class="btn btn-primary" href="citations.html">Open Citation Builder</a></div>
       </div>
       <figure class="app-desc-art"><div class="cite-art">[1] A. B. Author and C. Author, “Title of the article,” <i>Abbrev. Title of Journal</i>, vol. 3, no. 2, pp. 45–67, Mar. 2024, doi: 10.xxxx/xxxxx.</div></figure>
+    </section>
+
+    <section class="app-desc" id="app-error" aria-labelledby="error-h">
+      <div class="app-desc-text">
+        <p class="app-kicker">App</p>
+        <h2 id="error-h">Uncertainty Calculator</h2>
+        <p class="app-lead">Calculate the uncertainty of a lab result and see which measurement contributes most.</p>
+        <ul class="app-points">
+          <li><strong>Common cases.</strong> Several readings, one instrument reading, sums, products and powers.</li>
+          <li><strong>Your own formula.</strong> Enter it and save it for later.</li>
+          <li><strong>Working.</strong> Each step, with derivations.</li>
+        </ul>
+        <div class="hub-actions"><a class="btn btn-primary" href="uncertainty.html">Open Uncertainty Calculator</a></div>
+      </div>
+      <figure class="app-desc-art"><div class="cite-art">ρ = m / (π r² h) = (2.70 ± 0.04) × 10³ kg/m³</div></figure>
     </section>
   </main>`);
   mountShell(view);
@@ -249,7 +270,7 @@ export function renderHome(view) {
   view.innerHTML = `<main class="home">
     <a class="app-back" href="#/">← Studybox</a>
     <header class="home-head"><h1>Programming Guides</h1><div class="account">
-      <a class="btn btn-ghost" href="#/tutorial">Tutorial</a><a class="btn btn-ghost" href="#/samples">Samples</a>${acct}
+      <button type="button" class="btn btn-ghost" data-help="guides">Help</button><a class="btn btn-ghost" href="#/tutorial">Tutorial</a><a class="btn btn-ghost" href="#/samples">Samples</a>${acct}
       <button class="btn btn-ghost icon-btn" data-act="settings" aria-label="Settings" title="Settings">${icon('gear')}</button></div></header>
     <div class="grid">
       ${state.dicts.length ? '' : `<div class="first-hint"><h2>Make your first dictionary</h2>
@@ -316,7 +337,8 @@ export function renderTutorial(view) {
     <h2>Run examples</h2>
     <p>Examples run inside your browser. The first run downloads the language, which can take a minute. Press <code>Ctrl</code> + <code>Enter</code> to run and <strong>Stop</strong> to end code that is taking too long.</p>
     <p>Each Java or C example runs as its own program. You can write a whole program with <code>main</code>, or just a few statements. Programs cannot read typed input or open files.</p>
-    <p>SQL runs on SQLite, with <code>customers</code> and <code>orders</code> tables ready to query. Every run starts with a fresh copy of them, so you can safely try <code>UPDATE</code> or <code>DELETE</code>. Add your own tables in <strong>Setup</strong>.</p>
+    <p>Git examples run in a practice terminal that imitates Git, so nothing on your computer or GitHub is changed. Every run starts from a small project with two commits, a <code>new-feature</code> branch, an unsaved edit to <code>notes.txt</code> and a pretend GitHub copy. Before the first <code>git pull</code> or <code>git fetch</code>, a pretend classmate pushes a commit. Examples that use <code>git init</code> or <code>git clone</code> start in an empty folder. Less common commands, such as <code>rebase</code>, are not included.</p>
+    <p>SQL runs on SQLite, with <code>customers</code> and <code>orders</code> tables ready to query. Every run starts with a fresh copy of them, so you can try <code>UPDATE</code> or <code>DELETE</code>. Add your own tables in <strong>Setup</strong>.</p>
     <h2>Use your own data</h2>
     <p>Every dictionary comes with practice datasets. Press <strong>View data</strong> to see them, with code to load each one. To add your own, open <strong>Setup</strong> and press <strong>Add data</strong>. It takes .csv and .txt files, up to 5 MB each and 20 MB in total. In SQL each file becomes a table. In Python and R you read it from <code>/data/</code>, for example <code>pd.read_csv("/data/myfile.csv")</code>, and <strong>Insert</strong> writes that code for you. Setup also holds imports, and runs before your examples.</p>
     <h2>Move entries in and out</h2>
@@ -324,7 +346,7 @@ export function renderTutorial(view) {
 }
 
 export function renderSamples(view) {
-  const about = { Python: 'numpy, pandas and scikit-learn entries, with small practice datasets.', R: 'Vectors, data frames, distributions, hypothesis tests, plots and linear models.', Java: 'Loops, strings, collections, methods and classes, using a small table of students.', C: 'Arrays, strings, structs, pointers and memory, using the same table of students.', SQL: 'Filtering, sorting, grouping, joins and subqueries, using the customers and orders tables.' };
+  const about = { Git: 'Commits, branches, remotes and undoing changes. Runs in a practice terminal.', Python: 'numpy, pandas and scikit-learn entries, with small practice datasets.', R: 'Vectors, data frames, distributions, hypothesis tests, plots and linear models.', Java: 'Loops, strings, collections, methods and classes, using a small table of students.', C: 'Arrays, strings, structs, pointers and memory, using the same table of students.', SQL: 'Filtering, sorting, grouping, joins and subqueries, using the customers and orders tables.' };
   view.innerHTML = guidesPage('Samples', `<p>Each sample is added as a new, separate dictionary in Programming Guides. Your existing dictionaries are not changed.</p>
     ${Object.keys(about).map(l => `<section class="sample"><div><h2>${l}</h2><p>${about[l]}</p></div>
       <button class="btn btn-primary" data-sample="${l}">Add a copy</button></section>`).join('')}`);
@@ -344,11 +366,11 @@ export function renderSamples(view) {
 export function renderPrivacy(view) {
   queueMicrotask(() => mountShell(view));
   view.innerHTML = page('Privacy', `
-    <p>This page explains what Studybox keeps about you, and why.</p>
+    <p>What Studybox stores about you, and why.</p>
     <h2>Without an account</h2>
     <p>Your dictionaries, settings and any files you add are stored only in this browser. Nothing is sent to the site. Clearing the browser's data for this site deletes them.</p>
     <h2>With an account</h2>
-    <p>The site stores your email address, your password (scrambled, so it cannot be read back) and your dictionaries in an online database run by <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a>. The database only lets you read or change your own dictionaries. Files you add are never uploaded.</p>
+    <p>The site stores your email address, your password (scrambled, so it cannot be read back), your dictionaries and any formulas you save in the Uncertainty Calculator in an online database run by <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a>. The database only lets you read or change your own. Files you add are never uploaded.</p>
     <p>Your email is used to confirm your account and to send password reset links. It is not used for marketing or shared with anyone.</p>
     <h2>Code you run</h2>
     <p>Examples run inside your browser. The language tools are downloaded from public services such as jsDelivr when you first run code, but your code and data are not sent to them.</p>
@@ -361,9 +383,9 @@ export function renderPrivacy(view) {
 export function renderAbout(view) {
   queueMicrotask(() => mountShell(view));
   view.innerHTML = page('About', `
-    <p>Despite rapid advances in AI programming, many computer science students still need to learn to code themselves, not just for assessments and exams, but also to better understand what they are building.</p>
-    <p>The purpose of Studybox is to store new knowledge in one easy-to-search site, so you rely less on complicated language documentation and poorly formatted notes.</p>
-    <p>You write each entry in your own words, and search it later by name or by what you are trying to do.</p>
+    <p>Computer science students still need to write code themselves, for assessments and to understand what they are building.</p>
+    <p>Studybox keeps what you learn in one searchable place, so you rely less on language documentation and scattered notes.</p>
+    <p>You write each entry in your own words and search it later by name or by what it does.</p>
     <h2>Where your work is kept</h2>
     <p>${accountsOn
     ? 'Without an account, your dictionaries are stored only in this browser, and clearing its data removes them. With an account, they are stored in an online database under your email address, and other users cannot see them.'
@@ -377,9 +399,9 @@ export function renderAbout(view) {
     <div class="maker"><p>Created by Ethan Chin.</p>
       <a class="btn btn-secondary" href="https://www.linkedin.com/in/ethan-chin-4a8456398/" target="_blank" rel="noopener"><svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a>
       <a class="btn btn-secondary" href="${KOFI}" target="_blank" rel="noopener">${icon('cup')}Support on Ko-fi</a></div>
-    <p>Studybox is free. If it helps you, you can support it on Ko-fi. It is optional, and nothing is locked behind it.</p>
+    <p>Studybox is free. Support on Ko-fi is optional and unlocks nothing.</p>
     ${accountsOn ? `<h2 id="feedback">Send feedback</h2>
-    <p>Found a mistake, or have an idea? Tell me here. You do not need an account.</p>
+    <p>Report a mistake or suggest an idea. No account is needed.</p>
     <form class="feedback stack" novalidate>
       <div class="field"><label for="fb-msg">Your message</label>
         <textarea class="input" id="fb-msg" name="message" rows="5" maxlength="2000" required></textarea></div>

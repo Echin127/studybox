@@ -4,8 +4,9 @@ export const uid = (p = 'f') => p + Date.now().toString(36) + Math.random().toSt
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
-export const LANGUAGES = ['Python', 'R', 'SQL', 'Java', 'C'];
-/* Java and C examples are whole programs, so there is no shared Setup to run first. */
+export const LANGUAGES = ['Python', 'R', 'SQL', 'Java', 'C', 'Git'];
+/* Java and C examples are whole programs, so there is no shared Setup to run first.
+   Git examples each start from a fresh practice project (js/git-sim.js). */
 export const HAS_SETUP = new Set(['Python', 'R', 'SQL']);
 export const PALETTE = [
   { name: 'Sky', value: '#cfe3f2' },

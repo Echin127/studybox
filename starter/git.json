@@ -1,0 +1,336 @@
+{
+ "language": "git",
+ "version": 1,
+ "setup": "",
+ "functions": [
+  {
+   "id": "fg01",
+   "name": "git config",
+   "category": "1. Setup",
+   "syntax": "git config --global <key> \"<value>\"",
+   "desc": "Sets your name and email, which are recorded on every commit. Do this **once** on each computer. `--global` applies it to all your repositories.",
+   "keywords": [
+    "setup",
+    "name",
+    "email"
+   ],
+   "examples": [
+    {
+     "code": "git config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\ngit config --list",
+     "note": "Set who you are"
+    }
+   ]
+  },
+  {
+   "id": "fg02",
+   "name": "git init",
+   "category": "1. Setup",
+   "syntax": "git init",
+   "desc": "Turns the current folder into a **repository** (a folder whose history Git tracks). It creates a hidden `.git` folder that holds the history.",
+   "keywords": [
+    "new repository",
+    "start"
+   ],
+   "examples": [
+    {
+     "code": "mkdir my-project\ncd my-project\ngit init\ngit status",
+     "note": "Start a new project"
+    }
+   ]
+  },
+  {
+   "id": "fg03",
+   "name": "git clone",
+   "category": "1. Setup",
+   "syntax": "git clone <url> [folder]",
+   "desc": "Copies an existing repository, including its history, onto your computer. Use this instead of `git init` when the project already exists online.",
+   "keywords": [
+    "download",
+    "copy repository"
+   ],
+   "examples": [
+    {
+     "code": "git clone https://github.com/user/project.git\ncd project\nls\ngit log --oneline",
+     "note": "Copy a repository"
+    }
+   ]
+  },
+  {
+   "id": "fg04",
+   "name": "git status",
+   "category": "2. Saving changes",
+   "syntax": "git status",
+   "desc": "Shows which files have changed and which are **staged** (chosen for the next commit). It changes nothing, so run it whenever you are unsure.",
+   "keywords": [
+    "check",
+    "what changed"
+   ],
+   "examples": [
+    {
+     "code": "git status",
+     "note": "Check the current state"
+    }
+   ]
+  },
+  {
+   "id": "fg05",
+   "name": "git add",
+   "category": "2. Saving changes",
+   "syntax": "git add <file>",
+   "desc": "Stages changes for the next commit. Saving work takes two steps: `git add` chooses what goes in, then `git commit` records it.",
+   "keywords": [
+    "stage",
+    "staging area"
+   ],
+   "examples": [
+    {
+     "code": "git add notes.txt\ngit status",
+     "note": "Stage one file"
+    },
+    {
+     "code": "git add .\ngit status",
+     "note": "Stage everything in the current folder"
+    }
+   ]
+  },
+  {
+   "id": "fg06",
+   "name": "git commit",
+   "category": "2. Saving changes",
+   "syntax": "git commit -m \"<message>\"",
+   "desc": "Records the staged changes as a snapshot in the history. Write a short message that says what changed.",
+   "keywords": [
+    "save",
+    "snapshot",
+    "message"
+   ],
+   "examples": [
+    {
+     "code": "git add notes.txt\ngit commit -m \"Add eggs to the list\"\ngit log --oneline",
+     "note": "Stage and commit one file"
+    }
+   ]
+  },
+  {
+   "id": "fg07",
+   "name": ".gitignore",
+   "category": "2. Saving changes",
+   "syntax": "<pattern>   # one per line, in a file named .gitignore",
+   "desc": "A text file that lists what Git should not track, such as passwords, large data and generated files. It does not affect files that are already tracked.",
+   "keywords": [
+    "ignore",
+    "secrets",
+    "exclude"
+   ],
+   "examples": [
+    {
+     "code": "echo \"SECRET=1234\" > .env\necho \"Started\" > run.log\ngit status --short\n\necho \".env\" > .gitignore\necho \"*.log\" >> .gitignore\ngit status --short",
+     "note": "Ignore a password file and all logs"
+    },
+    {
+     "code": "echo \".env\n__pycache__/\n.Rhistory\n*.log\" > .gitignore\ncat .gitignore",
+     "note": "Patterns worth ignoring"
+    }
+   ]
+  },
+  {
+   "id": "fg08",
+   "name": "git diff",
+   "category": "3. History",
+   "syntax": "git diff [--staged]",
+   "desc": "Shows line-by-line changes. Plain `git diff` shows what is not staged yet. `--staged` shows what the next commit will contain.",
+   "keywords": [
+    "compare",
+    "changes"
+   ],
+   "examples": [
+    {
+     "code": "git diff\n\ngit add notes.txt\ngit diff --staged",
+     "note": "Review before committing"
+    }
+   ]
+  },
+  {
+   "id": "fg09",
+   "name": "git log",
+   "category": "3. History",
+   "syntax": "git log [--oneline]",
+   "desc": "Lists past commits, newest first. Each commit has an ID called a **hash**. Press `q` to leave a long list.",
+   "keywords": [
+    "history",
+    "commits",
+    "hash"
+   ],
+   "examples": [
+    {
+     "code": "git log --oneline",
+     "note": "One line per commit"
+    }
+   ]
+  },
+  {
+   "id": "fg10",
+   "name": "git switch",
+   "category": "4. Branches",
+   "syntax": "git switch [-c] <branch>",
+   "desc": "Moves to another **branch** (a separate line of work). `-c` creates it first. This needs Git 2.23 or later. Older guides use `git checkout`.",
+   "keywords": [
+    "branch",
+    "create",
+    "checkout"
+   ],
+   "examples": [
+    {
+     "code": "git switch -c my-idea\necho \"Try a new layout\" > idea.txt\ngit add idea.txt\ngit commit -m \"Add layout idea\"\ngit switch main\nls",
+     "note": "Create a branch, then go back"
+    }
+   ]
+  },
+  {
+   "id": "fg11",
+   "name": "git branch",
+   "category": "4. Branches",
+   "syntax": "git branch [-d <branch>]",
+   "desc": "Lists branches, with `*` beside the current one. `-d` deletes a branch that has already been merged.",
+   "keywords": [
+    "list branches",
+    "delete branch"
+   ],
+   "examples": [
+    {
+     "code": "git branch\ngit merge new-feature\ngit branch -d new-feature\ngit branch",
+     "note": "List, then delete a merged branch"
+    }
+   ]
+  },
+  {
+   "id": "fg12",
+   "name": "git merge",
+   "category": "4. Branches",
+   "syntax": "git merge <branch>",
+   "desc": "Brings the commits from another branch into the current one. If both changed the same lines, Git reports a **conflict**. Edit the file, remove the `<<<<<<<`, `=======` and `>>>>>>>` markers, then add and commit.",
+   "keywords": [
+    "combine",
+    "conflict"
+   ],
+   "examples": [
+    {
+     "code": "git switch main\ngit merge new-feature",
+     "note": "Merge a feature into main"
+    },
+    {
+     "code": "# change the same line on two branches\ngit switch -c my-idea\necho \"Meet on Monday\" > plan.txt\ngit add plan.txt\ngit commit -m \"Move meeting to Monday\"\n\ngit switch main\necho \"Meet on Friday\" > plan.txt\ngit add plan.txt\ngit commit -m \"Move meeting to Friday\"\n\ngit merge my-idea\ncat plan.txt\n\n# write the version you want, then finish the merge\necho \"Meet on Friday\" > plan.txt\ngit add plan.txt\ngit commit -m \"Merge my-idea\"",
+     "note": "Cause a conflict, then fix it"
+    }
+   ]
+  },
+  {
+   "id": "fg13",
+   "name": "git remote",
+   "category": "5. Remote repositories",
+   "syntax": "git remote add <name> <url>",
+   "desc": "Links your repository to a copy hosted elsewhere, such as GitHub. The usual name is `origin`. A cloned repository already has it.",
+   "keywords": [
+    "github",
+    "origin",
+    "link"
+   ],
+   "examples": [
+    {
+     "code": "git init\ngit remote add origin https://github.com/user/project.git\ngit remote -v",
+     "note": "Connect to GitHub"
+    }
+   ]
+  },
+  {
+   "id": "fg14",
+   "name": "git push",
+   "category": "5. Remote repositories",
+   "syntax": "git push [-u] <remote> <branch>",
+   "desc": "Uploads your commits to the remote. `-u` remembers the destination, so later you can type just `git push`.",
+   "keywords": [
+    "upload",
+    "publish"
+   ],
+   "examples": [
+    {
+     "code": "git add notes.txt\ngit commit -m \"Add eggs to the list\"\ngit push -u origin main",
+     "note": "Commit, then push"
+    }
+   ]
+  },
+  {
+   "id": "fg15",
+   "name": "git pull",
+   "category": "5. Remote repositories",
+   "syntax": "git pull",
+   "desc": "Downloads new commits from the remote and combines them with your branch. Pull before you start work, especially in a shared project.",
+   "keywords": [
+    "download",
+    "update",
+    "sync"
+   ],
+   "examples": [
+    {
+     "code": "git pull",
+     "note": "Get the latest changes"
+    }
+   ]
+  },
+  {
+   "id": "fg16",
+   "name": "git restore",
+   "category": "6. Undoing changes",
+   "syntax": "git restore [--staged] <file>",
+   "desc": "Undoes changes that are not committed. **Warning:** without `--staged`, your edits to the file are thrown away and cannot be recovered.",
+   "keywords": [
+    "undo",
+    "discard",
+    "unstage"
+   ],
+   "examples": [
+    {
+     "code": "git add notes.txt\ngit restore --staged notes.txt\ngit status --short",
+     "note": "Unstage a file but keep the edits"
+    },
+    {
+     "code": "cat notes.txt\ngit restore notes.txt\ncat notes.txt",
+     "note": "Discard the edits (permanent)"
+    }
+   ]
+  },
+  {
+   "id": "fg17",
+   "name": "git revert",
+   "category": "6. Undoing changes",
+   "syntax": "git revert <hash>",
+   "desc": "Makes a new commit that reverses an earlier one. `--no-edit` accepts the ready-made message instead of opening a text editor. The history is kept, so it is safe for commits you have already pushed.",
+   "keywords": [
+    "undo commit"
+   ],
+   "examples": [
+    {
+     "code": "git log --oneline\ngit revert --no-edit HEAD\ngit log --oneline",
+     "note": "Undo the latest commit"
+    }
+   ]
+  },
+  {
+   "id": "fg18",
+   "name": "git stash",
+   "category": "6. Undoing changes",
+   "syntax": "git stash [pop]",
+   "desc": "Puts uncommitted changes aside so you can switch tasks, then brings them back with `pop`. New untracked files are left out unless you add `-u`.",
+   "keywords": [
+    "set aside",
+    "temporary"
+   ],
+   "examples": [
+    {
+     "code": "git stash\ngit switch new-feature\nls\n\n# later, back on the original branch\ngit switch main\ngit stash pop",
+     "note": "Set work aside and return to it"
+    }
+   ]
+  }
+ ]
+}

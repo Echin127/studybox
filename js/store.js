@@ -53,7 +53,7 @@ export async function loadSample(language) {
   const j = await r.json(), now = Date.now();
   return cleanDict({
     id: uid('d'), title: language, language, setup: j.setup,
-    color: PALETTE[{ R: 3, SQL: 1, Java: 5, C: 7 }[language] ?? 0].value,
+    color: PALETTE[{ R: 3, SQL: 1, Java: 5, C: 7, Git: 6 }[language] ?? 0].value,
     createdAt: now, updatedAt: now, entries: j.functions,
   });
 }

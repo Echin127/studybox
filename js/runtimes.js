@@ -1,6 +1,7 @@
 /* One shared session per language. Globals persist between runs, so a
    dictionary's Setup and earlier examples stay available. */
 import { idbGet, idbSet } from './util.js';
+import { gitEngine } from './git-sim.js';
 import { sqlTables, ownTables, fileProblem, toUtf8 } from './datasets.js';
 
 const WEBR = 'https://webr.r-wasm.org/v0.6.1/';
@@ -238,4 +239,4 @@ function session(engine, language) {
     async removeFile(name) { await idbSet(key, (await files()).filter(f => f.name !== name)); },
   };
 }
-export const sessions = { Python: session(python, 'Python'), R: session(r, 'R'), SQL: session(sql, 'SQL'), Java: session(java, 'Java'), C: session(c, 'C') };
+export const sessions = { Python: session(python, 'Python'), R: session(r, 'R'), SQL: session(sql, 'SQL'), Java: session(java, 'Java'), C: session(c, 'C'), Git: session(gitEngine, 'Git') };

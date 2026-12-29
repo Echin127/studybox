@@ -200,7 +200,7 @@
         "create",
         "concatenate"
       ],
-      "desc": "Combines values into a vector — the building block of everything in R. All elements are coerced to one type, so mixing numbers and text gives you a character vector.",
+      "desc": "Combines values into a vector, the basic structure block of everything in R. All elements are coerced to one type, so mixing numbers and text gives you a character vector.",
       "examples": [
         {
           "note": "A numeric vector, then some quick things to do with it",
@@ -252,7 +252,7 @@
         "variance",
         "summary stat"
       ],
-      "desc": "The everyday summaries. Every one of them returns NA if x contains a missing value — pass na.rm = TRUE to drop them first. Note sd() and var() use the n − 1 divisor (the sample versions).",
+      "desc": "The everyday summaries. Every one of them returns NA if x contains a missing value. Pass na.rm = TRUE to drop them first. Note sd() and var() use the n − 1 divisor (the sample versions).",
       "examples": [
         {
           "note": "Centre and spread of a built-in variable",
@@ -279,7 +279,7 @@
         "row",
         "extract"
       ],
-      "desc": "Two ways in. $ pulls a single column out as a vector. [ , ] takes rows before the comma and columns after it; leaving a side blank keeps everything on that side. A logical vector in the row slot is how you filter.",
+      "desc": "There are two ways to select data. $ pulls a single column out as a vector. [ , ] takes rows before the comma and columns after it; leaving a side blank keeps everything on that side. A logical vector in the row slot is how you filter.",
       "examples": [
         {
           "note": "Columns, rows, and both at once",
@@ -305,7 +305,7 @@
         "where",
         "select"
       ],
-      "desc": "A readable alternative to df[cond, ]: you name columns directly, without the df$ prefix, and select = picks the columns to keep. Combine conditions with & (and) and | (or).",
+      "desc": "An alternative to df[cond, ]: you name columns directly, without the df$ prefix, and select = picks the columns to keep. Combine conditions with & (and) and | (or).",
       "examples": [
         {
           "note": "Filter rows and keep one column",
@@ -326,7 +326,7 @@
         "quartile",
         "overview"
       ],
-      "desc": "Generic: what you get back depends on what you put in. On a numeric vector it gives min, quartiles, mean and max; on a data frame it does that column by column; on a factor it counts the levels; on a fitted model it prints the whole coefficient table.",
+      "desc": "The output depends on the type of input. On a numeric vector it gives min, quartiles, mean and max; on a data frame it does that column by column; on a factor it counts the levels; on a fitted model it prints the whole coefficient table.",
       "examples": [
         {
           "note": "The same function, three different objects",
@@ -379,7 +379,7 @@
         "overlay",
         "line"
       ],
-      "desc": "Draws a function of x over a range — the quickest way to put a theoretical density or a fitted curve on screen. add = TRUE overlays it on the plot that is already there.",
+      "desc": "Draws a function of x over a range. Use it to put a theoretical density or a fitted curve on screen. add = TRUE overlays it on the plot that is already there.",
       "examples": [
         {
           "note": "A standard normal density, with a second curve laid over it",
@@ -401,7 +401,7 @@
         "least squares",
         "slope"
       ],
-      "desc": "Fits a linear model by least squares. Read the formula as \"y explained by x\". Printing the fit alone shows only the coefficients — pass it to summary() for standard errors, t-tests and R². Always assign it to a name so you can keep using it.",
+      "desc": "Fits a linear model by least squares. Read the formula as \"y explained by x\". Printing the fit alone shows only the coefficients. Pass it to summary() for standard errors, t-tests and R². Always assign it to a name so you can keep using it.",
       "examples": [
         {
           "note": "Simple regression on the built-in cars data",
