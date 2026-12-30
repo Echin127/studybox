@@ -955,6 +955,7 @@ export function runScript(code, opts = {}) {
     R.remotes.set('origin', MINE); R.remoteRefs.set('origin/main', c2); R.upstream.set('main', 'origin/main');
     R.index = new Map(b); b.forEach((t, p) => write(p, t));
     write('notes.txt', 'Milk\nBread\nEggs\n'); write('todo.txt', 'Buy stamps\n');
+    write('docs/guide.txt', 'How to use this project\nStart with src/main.py\n'); write('data/guide.txt', 'What each data file holds\n');
   }
 
   /* The folders, files, branches and commits as they stand, for the Git Directory popup. */

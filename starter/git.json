@@ -90,6 +90,10 @@
     {
      "code": "git add .\ngit status",
      "note": "Stage everything in the current folder"
+    },
+    {
+     "code": "git add data/guide.txt\ngit add docs/guide.txt\ngit status",
+     "note": "Stage files inside subfolders"
     }
    ]
   },
