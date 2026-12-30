@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.2 (30 December 2026)
+
+### Added
+- Set Up Repo on each Git entry: give it its own practice files, by hand, from the base repo, copied from another entry, or generated with AI.
+- Base Repo button at the top of a Git guide.
+- The `repo-layout` Edge Function (needs the `OPENROUTER_API_KEY` secret) and `supabase/repo-layouts.sql`.
+
+### Changed
+- The base repo has subfolders, a `data` folder, `.gitignore`, `README.md` and an ignored `debug.log`.
+- The `git add` sample shows staging files inside subfolders.
+
+### Fixed
+- The Git Directory popup's Close button stays at the top.
+
 ## v0.1.1 (30 December 2026)
 
 ### Added
