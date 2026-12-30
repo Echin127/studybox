@@ -941,7 +941,9 @@ export function runScript(code, opts = {}) {
   /* ----------------------------------------------------- the practice project */
   function world() {
     const day = 86400, who = ['Student', 'student@example.com'];
-    const a = new Map([['notes.txt', 'Milk\nBread\n']]), b = new Map(a).set('plan.txt', 'Meet on Tuesday\n');
+    const a = new Map([['docs/guide.txt', 'How to use this project\n'], ['notes.txt', 'Milk\nBread\n'],
+      ['src/main.py', 'print("Hello")\n'], ['src/utils/helpers.py', 'def double(x):\n    return x * 2\n']]);
+    const b = new Map(a).set('docs/images/readme.txt', 'Pictures go here\n').set('plan.txt', 'Meet on Tuesday\n');
     const c1 = commitOf(a, [], 'Add notes file', now - 3 * day, who), c2 = commitOf(b, [c1], 'Add meeting plan', now - 2 * day, who);
     const c3 = commitOf(new Map(b).set('recipe.txt', 'Pancakes\n'), [c2], 'Add recipe', now - day, who);
     servers.set(MINE, new Map([['main', c2]]));
