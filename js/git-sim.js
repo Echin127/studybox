@@ -955,7 +955,35 @@ export function runScript(code, opts = {}) {
     write('notes.txt', 'Milk\nBread\nEggs\n'); write('todo.txt', 'Buy stamps\n');
   }
 
+  /* The folders, files, branches and commits as they stand, for the Git Directory popup. */
+  const history = refs => [...refs].map(([name, c]) => {
+    const all = [...ancestors(c)].sort((a, b) => b.time - a.time);
+    return { name, commits: all.slice(0, 5).map(x => ({ hash: short(x), msg: subject(x) })), more: Math.max(0, all.length - 5) };
+  });
+  function snap() {
+    const rel = p => p === HOME ? '~' : p.startsWith(HOME + '/') ? '~/' + p.slice(HOME.length + 1) : p;
+    const tags = new Map(), gone = [], kept = [R, top];
+    const repoList = [...repos].map(([d, r]) => {
+      R = r; top = d;
+      const at = p => d + '/' + p, tag = (p, t) => tags.set(at(p), t);
+      untracked().forEach(p => tag(p, 'untracked'));
+      staged().forEach(c => tag(c.path, c.st === 'D' ? 'deletion staged' : 'staged'));
+      unstaged().forEach(c => { tag(c.path, tags.get(at(c.path)) === 'staged' ? 'staged + modified' : c.st === 'D' ? 'deleted' : 'modified'); });
+      R.conflicts.forEach(p => tag(p, 'conflict'));
+      [...work().keys()].filter(p => ignored(p) && !R.index.has(p)).forEach(p => tag(p, 'ignored'));
+      tags.forEach((t, p) => { if (inside(p, d) && !files.has(p)) gone.push(p); });
+      return { folder: rel(d), head: R.head.branch, branches: history(R.refs), merging: !!R.merging, stash: R.stash.length };
+    });
+    [R, top] = kept;
+    const paths = [...[...dirs].map(p => [p, true]), ...[...repos.keys()].map(d => [d + '/.git', true]), ...[...files.keys(), ...gone].map(p => [p, false])];
+    const items = paths.filter(([p]) => p.startsWith(HOME + '/'))
+      .map(([p, dir]) => ({ path: p.slice(HOME.length + 1), dir, tag: tags.get(p) || '' }))
+      .sort((a, b) => a.path < b.path ? -1 : 1);
+    return { here: rel(cwd), items, repos: repoList, remotes: [...servers].filter(([url]) => [...repos.values()].some(r => [...r.remotes.values()].includes(url))).map(([url, b]) => ({ url, branches: history(b) })) };
+  }
+
   world();
+  const before = snap();
   const steps = [];
   let ok = true;
   for (const cmd of parseScript(code)) {
@@ -993,7 +1021,7 @@ export function runScript(code, opts = {}) {
       ok = false; step.error = e.message;
     }
   }
-  return steps;
+  return Object.assign(steps, { before, after: snap() });
 }
 
 /* The same shape as the other languages' engines in runtimes.js. */

@@ -386,3 +386,6 @@ button.tag:hover { background: color-mix(in srgb, var(--color-accent) 10%, trans
 .jp-c { fill: none; stroke: var(--color-text); stroke-width: 2; }
 .jp-on { fill: var(--color-accent-600); opacity: .4; }
 .cite-art { background: var(--color-bg); border: 1px solid var(--color-divider); border-left: 4px solid var(--color-accent-600); box-shadow: 0 18px 40px -18px rgb(0 0 0 / .28); padding: 22px 24px; font: 17px/1.6 var(--font-read); }
+
+/* Names are often commands, so two hyphens must look like two. */
+#e-name { font-family: ui-monospace, Consolas, "Cascadia Mono", Menlo, monospace; font-variant-ligatures: none; letter-spacing: 0.02em; }

@@ -1,3 +1,4 @@
+import { showGitDirectory } from './git-tree.js';
 /* One dictionary: the category list, search, entries and running examples. */
 import { $, $$, esc, uid, plural, toast, cleanEntry, HAS_SETUP } from './util.js';
 import { state, getDict, saveDict, saveEntries, deleteEntry, flush } from './store.js';
@@ -124,7 +125,7 @@ function drawEntry() {
         <a class="btn btn-ghost only-small" href="#/d/${dict.id}">${icon('back')}All entries</a>
         <h2 class="entry-name">${esc(e.name)}</h2>
         <div class="tags"><span class="tag tag-cat">${esc(e.category)}</span>${e.keywords.map(k => `<span class="tag">${esc(k)}</span>`).join('')}</div></div>
-      <button class="btn btn-secondary" data-edit>Edit</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">${dict.language === 'Git' ? '<button class="btn btn-secondary" data-gitdir>Git Directory</button>' : ''}<button class="btn btn-secondary" data-edit>Edit</button></div></div>
     ${e.syntax ? `<section><h3>Syntax</h3><pre class="syntax">${esc(e.syntax)}</pre></section>` : ''}
     ${e.desc ? `<section><h3>Description</h3><div class="desc">${renderMarkdown(e.desc)}</div></section>` : ''}
     <section><h3>Examples</h3>${e.examples.map((x, i) => `<div class="example">
@@ -141,6 +142,8 @@ function drawEntry() {
   main.scrollTop = 0;
   typesetMath(main);
   $('[data-edit]', main).onclick = () => editEntry(e);
+  const gitDir = $('[data-gitdir]', main);
+  if (gitDir) gitDir.onclick = () => showGitDirectory($$('.example textarea', main).map(t => t.value));
   $$('[data-gap]', main).forEach(b => { b.onclick = () => editEntry(null, b.dataset.gap); });
   $$('.example', main).forEach((box, i) => wireExample(box, e, i));
 }
