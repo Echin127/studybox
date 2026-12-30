@@ -14,7 +14,8 @@ style.textContent = `.gd-pair { display: grid; grid-template-columns: repeat(aut
 .gd-new { background: rgb(230 180 0 / .25); }
 .gd-log { list-style: none; margin: 4px 0 8px 6px; padding: 0 0 0 14px; border-left: 2px solid currentColor; font-size: 14px; }
 .gd-log li::before { content: "●"; margin: 0 6px 0 -20px; }
-.gd-pick { display: flex; flex-wrap: wrap; gap: 8px; }`;
+.gd-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.gd-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: calc(-1 * var(--space-6)); margin-top: calc(-1 * var(--space-6)); padding: var(--space-4) 0; background: var(--color-bg); z-index: 1; }`;
 document.head.append(style);
 
 /* Turns a list of paths into nested lists. `seen` marks what was already there before. */
@@ -63,6 +64,12 @@ export function showGitDirectory(codes) {
     title: 'Git Directory', wide: true,
     html: `${codes.length > 1 ? `<div class="gd-pick">${codes.map((c, i) => `<button type="button" class="btn btn-secondary" data-ex="${i}" aria-pressed="${!i}">Example ${i + 1}</button>`).join('')}</div>` : ''}<div data-view></div>`,
     onOpen(dlg) {
+      // Close sits beside the title, so it can be reached without scrolling.
+      const head = document.createElement('div');
+      head.className = 'gd-head';
+      head.append($('.dialog-title', dlg), $('[data-close]', dlg));
+      $('form', dlg).prepend(head);
+      $('.dialog-actions', dlg).remove();
       const show = i => {
         $('[data-view]', dlg).innerHTML = view(codes[i] ?? '');
         $$('[data-ex]', dlg).forEach(b => { const on = +b.dataset.ex === i; b.setAttribute('aria-pressed', on); b.className = 'btn ' + (on ? 'btn-primary' : 'btn-secondary'); });
