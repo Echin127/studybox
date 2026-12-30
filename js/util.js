@@ -33,6 +33,31 @@ const str = (v, max) => String(v ?? '').slice(0, max);
 const ms = v => { const n = typeof v === 'number' ? v : Date.parse(v); return Number.isFinite(n) ? n : Date.now(); };
 const safeId = (v, p) => /^[\w-]{1,64}$/.test(v || '') ? v : uid(p);
 
+/* A Git entry's own practice repo. Returns null (use the base repo) if nothing usable. */
+export const REPO_STATES = ['committed', 'modified', 'staged', 'added', 'untracked'];
+export const repoPath = p => {
+  const parts = String(p ?? '').trim().replace(/^\.\//, '').replace(/\/+$/, '').split('/');
+  const ok = parts.length <= 6 && parts.every(s => /^[\w. -]{1,40}$/.test(s) && !['.', '..', '.git'].includes(s));
+  return ok ? parts.join('/') : '';
+};
+export function cleanRepo(r) {
+  if (!r || typeof r !== 'object') return null;
+  const files = [], taken = new Set(), folders = new Set();
+  const above = p => p.split('/').slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join('/'));
+  for (const f of (Array.isArray(r.files) ? r.files : []).slice(0, 40)) {
+    const path = repoPath(f?.path);
+    // A name cannot be both a file and a folder.
+    if (!path || taken.has(path) || folders.has(path) || above(path).some(d => taken.has(d))) continue;
+    taken.add(path); above(path).forEach(d => folders.add(d));
+    const state = REPO_STATES.includes(f.state) ? f.state : 'committed';
+    const out = { path, state, text: str(f.text, 2000) };
+    if (state === 'modified' || state === 'staged') out.now = str(f.now, 2000);
+    files.push(out);
+  }
+  const empty = (Array.isArray(r.folders) ? r.folders : []).slice(0, 20).map(repoPath)
+    .filter(d => d && !taken.has(d) && !above(d).some(x => taken.has(x)));
+  return files.length || empty.length ? { files, folders: [...new Set(empty)] } : null;
+}
 export function cleanEntry(e) {
   return {
     id: safeId(e.id, 'f'),
@@ -43,6 +68,7 @@ export function cleanEntry(e) {
     keywords: (Array.isArray(e.keywords) ? e.keywords : []).slice(0, 50).map(k => str(k, 100)).filter(Boolean),
     examples: (Array.isArray(e.examples) ? e.examples : []).slice(0, 30)
       .map(x => ({ code: str(x?.code, 20000), note: str(x?.note, 2000) })),
+    repo: cleanRepo(e.repo),
     createdAt: ms(e.createdAt),
     updatedAt: ms(e.updatedAt),
   };

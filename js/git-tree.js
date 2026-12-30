@@ -53,9 +53,27 @@ function pane(title, s, seen) {
   </div>`;
 }
 
-export function showGitDirectory(codes) {
+/* The base repo on its own, from the button at the top of a Git guide. */
+export function showBaseRepo() {
+  openDialog({
+    title: 'Base Repo', wide: true,
+    html: `<p>Every entry starts from this repo unless you give it its own with Set Up Repo.</p>${pane('Starting state', runScript('').before)}`,
+    onOpen: headClose,
+  });
+}
+
+/* Close sits beside the title, so it can be reached without scrolling. */
+function headClose(dlg) {
+  const head = document.createElement('div');
+  head.className = 'gd-head';
+  head.append($('.dialog-title', dlg), $('[data-close]', dlg));
+  $('form', dlg).prepend(head);
+  $('.dialog-actions', dlg).remove();
+}
+
+export function showGitDirectory(codes, repo) {
   const view = code => {
-    const run = runScript(code), seen = new Map(run.before.items.map(i => [i.path, i.tag || '']));
+    const run = runScript(code, { repo }), seen = new Map(run.before.items.map(i => [i.path, i.tag || '']));
     const failed = run.some(s => s.error);
     return `<div class="gd-pair">${pane('Before', run.before)}${pane('After', run.after, seen)}</div>
       <p class="hint">Highlighted items are new or have a new status.${failed ? ' Some commands in this example failed. Press Run to see why.' : ''}</p>`;
@@ -64,12 +82,7 @@ export function showGitDirectory(codes) {
     title: 'Git Directory', wide: true,
     html: `${codes.length > 1 ? `<div class="gd-pick">${codes.map((c, i) => `<button type="button" class="btn btn-secondary" data-ex="${i}" aria-pressed="${!i}">Example ${i + 1}</button>`).join('')}</div>` : ''}<div data-view></div>`,
     onOpen(dlg) {
-      // Close sits beside the title, so it can be reached without scrolling.
-      const head = document.createElement('div');
-      head.className = 'gd-head';
-      head.append($('.dialog-title', dlg), $('[data-close]', dlg));
-      $('form', dlg).prepend(head);
-      $('.dialog-actions', dlg).remove();
+      headClose(dlg);
       const show = i => {
         $('[data-view]', dlg).innerHTML = view(codes[i] ?? '');
         $$('[data-ex]', dlg).forEach(b => { const on = +b.dataset.ex === i; b.setAttribute('aria-pressed', on); b.className = 'btn ' + (on ? 'btn-primary' : 'btn-secondary'); });

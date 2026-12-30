@@ -188,10 +188,10 @@ function session(engine, language) {
   })();
   const reset = why => { gen++; engine.stop(why); booting = null; setupFor = null; queue = Promise.resolve(); onBanner(''); };
 
-  async function job(code, setup, isSetup) {
+  async function job(code, setup, isSetup, opts) {
     try { await boot(); }
     catch (e) { reset(e.message); throw e; }
-    if (engine.fresh) return engine.run(code, isSetup ? '' : setup, await files());
+    if (engine.fresh) return engine.run(code, isSetup ? '' : setup, await files(), opts);
     const before = [];
     if (isSetup) setupFor = code;
     else if (setup.trim() && setupFor !== setup) {
@@ -204,13 +204,13 @@ function session(engine, language) {
     return out;
   }
   return {
-    run(code, setup = '', isSetup = false) {
+    run(code, setup = '', isSetup = false, opts) {
       const mine = gen;
       let cancel;
       const stopped = new Promise(res => { cancel = res; });
       cancels.add(cancel);
       const work = queue
-        .then(() => mine === gen ? job(code, setup, isSetup) : fail('Stopped.'))
+        .then(() => mine === gen ? job(code, setup, isSetup, opts) : fail('Stopped.'))
         .catch(e => fail(`${language} could not run this: ${e.message}`));
       queue = work;
       return Promise.race([work, stopped]).finally(() => cancels.delete(cancel));

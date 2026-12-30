@@ -68,7 +68,7 @@ const dictRow = (d, u) => ({
 });
 const entryRow = (dictId, e, u) => ({
   user_id: u, dict_id: dictId, id: e.id, name: e.name, category: e.category, syntax: e.syntax,
-  description: e.desc, keywords: e.keywords, examples: e.examples,
+  description: e.desc, keywords: e.keywords, examples: e.examples, repo: e.repo,
   created_at: new Date(e.createdAt).toISOString(), updated_at: new Date(e.updatedAt).toISOString(),
 });
 

@@ -208,6 +208,26 @@ export function parseScript(code) {
 const HOME = '/home/you';
 const MINE = 'https://github.com/you/project.git';
 
+/* The base repo every entry starts from unless it has a layout of its own.
+   FIRST and SECOND are its two commits, CHANGES is the work not yet committed. */
+const FIRST = [['.gitignore', '*.log\n'], ['README.md', '# Practice project\n'], ['docs/guide.txt', 'How to use this project\n'],
+  ['notes.txt', 'Milk\nBread\n'], ['src/main.py', 'print("Hello")\n'], ['src/utils/helpers.py', 'def double(x):\n    return x * 2\n']];
+const SECOND = [['docs/images/readme.txt', 'Pictures go here\n'], ['plan.txt', 'Meet on Tuesday\n']];
+const CHANGES = [
+  { path: 'notes.txt', state: 'modified', now: 'Milk\nBread\nEggs\n' },
+  { path: 'docs/guide.txt', state: 'modified', now: 'How to use this project\nStart with src/main.py\n' },
+  { path: 'todo.txt', state: 'untracked', text: 'Buy stamps\n' },
+  { path: 'data/guide.txt', state: 'untracked', text: 'What each data file holds\n' },
+  { path: 'debug.log', state: 'untracked', text: 'Started the program\n' },
+];
+
+/* The base repo in the layout editor's form, so a new layout can start from it. */
+export function baseLayout() {
+  const files = new Map([...FIRST, ...SECOND].map(([path, text]) => [path, { path, state: 'committed', text }]));
+  CHANGES.forEach(c => files.set(c.path, { ...files.get(c.path), ...c }));
+  return { files: [...files.values()].sort((a, b) => a.path < b.path ? -1 : 1), folders: [] };
+}
+
 export function runScript(code, opts = {}) {
   const now = opts.now ?? Math.floor(Date.now() / 1000);
   const tz = opts.tz ?? -new Date().getTimezoneOffset();
@@ -940,22 +960,32 @@ export function runScript(code, opts = {}) {
 
   /* ----------------------------------------------------- the practice project */
   function world() {
-    const day = 86400, who = ['Student', 'student@example.com'];
-    const a = new Map([['docs/guide.txt', 'How to use this project\n'], ['notes.txt', 'Milk\nBread\n'],
-      ['src/main.py', 'print("Hello")\n'], ['src/utils/helpers.py', 'def double(x):\n    return x * 2\n']]);
-    const b = new Map(a).set('docs/images/readme.txt', 'Pictures go here\n').set('plan.txt', 'Meet on Tuesday\n');
-    const c1 = commitOf(a, [], 'Add notes file', now - 3 * day, who), c2 = commitOf(b, [c1], 'Add meeting plan', now - 2 * day, who);
-    const c3 = commitOf(new Map(b).set('recipe.txt', 'Pancakes\n'), [c2], 'Add recipe', now - day, who);
-    servers.set(MINE, new Map([['main', c2]]));
+    const day = 86400, who = ['Student', 'student@example.com'], own = opts.repo;
+    let tree, tip, extra;
+    if (own) {
+      tree = new Map(own.files.filter(f => ['committed', 'modified', 'staged'].includes(f.state)).map(f => [f.path, f.text]));
+      tip = commitOf(tree, [], 'Start the project', now - day, who);
+    } else {
+      tree = new Map([...FIRST, ...SECOND]);
+      tip = commitOf(tree, [commitOf(new Map(FIRST), [], 'Add notes file', now - 3 * day, who)], 'Add meeting plan', now - 2 * day, who);
+      extra = commitOf(new Map(tree).set('recipe.txt', 'Pancakes\n'), [tip], 'Add recipe', now - day, who);
+    }
+    servers.set(MINE, new Map([['main', tip]]));
     // A script that makes or copies its own repository starts in an empty folder instead.
     if (/^\s*git\s+(init|clone)\b/m.test(code)) return;
     top = cwd = HOME + '/project'; addDirs(top);
     R = newRepo(); repos.set(top, R);
-    R.refs.set('main', c2).set('new-feature', c3);
-    R.remotes.set('origin', MINE); R.remoteRefs.set('origin/main', c2); R.upstream.set('main', 'origin/main');
-    R.index = new Map(b); b.forEach((t, p) => write(p, t));
-    write('notes.txt', 'Milk\nBread\nEggs\n'); write('todo.txt', 'Buy stamps\n');
-    write('docs/guide.txt', 'How to use this project\nStart with src/main.py\n'); write('data/guide.txt', 'What each data file holds\n');
+    R.refs.set('main', tip);
+    if (extra) R.refs.set('new-feature', extra);
+    R.remotes.set('origin', MINE); R.remoteRefs.set('origin/main', tip); R.upstream.set('main', 'origin/main');
+    R.index = new Map(tree); tree.forEach((t, p) => write(p, t));
+    for (const f of own ? own.files : CHANGES) {
+      if (f.state === 'modified') write(f.path, f.now);
+      if (f.state === 'staged') { write(f.path, f.now); R.index.set(f.path, f.now); }
+      if (f.state === 'added') { write(f.path, f.text); R.index.set(f.path, f.text); }
+      if (f.state === 'untracked') write(f.path, f.text);
+    }
+    own?.folders.forEach(d => addDirs(top + '/' + d));
   }
 
   /* The folders, files, branches and commits as they stand, for the Git Directory popup. */
@@ -1031,9 +1061,9 @@ export function runScript(code, opts = {}) {
 export const gitEngine = {
   fresh: true,
   async start() {}, samples: async () => [], async writeFiles() {}, stop() {},
-  async run(code) {
+  async run(code, setup, files, opts) {
     const blocks = [];
-    for (const s of runScript(code)) {
+    for (const s of runScript(code, opts)) {
       blocks.push({ type: 'cmd', text: s.cmd.split('\n').map((l, i) => (i ? '> ' : '$ ') + l).join('\n') });
       if (s.out.length) blocks.push({ type: 'stdout', text: s.out.join('\n') });
       if (s.error) blocks.push({ type: 'stderr', text: s.error });

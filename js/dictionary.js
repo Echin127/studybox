@@ -1,4 +1,5 @@
-import { showGitDirectory } from './git-tree.js';
+import { showGitDirectory, showBaseRepo } from './git-tree.js';
+import { editRepo } from './git-layout.js';
 /* One dictionary: the category list, search, entries and running examples. */
 import { $, $$, esc, uid, plural, toast, cleanEntry, HAS_SETUP } from './util.js';
 import { state, getDict, saveDict, saveEntries, deleteEntry, flush } from './store.js';
@@ -43,6 +44,7 @@ function drawFrame(view) {
       <span class="spacer"></span>
       <span class="save" role="status"></span>
       ${HAS_SETUP.has(dict.language) ? '<button class="btn btn-secondary extra" data-b="setup">Setup</button>' : ''}
+      ${dict.language === 'Git' ? '<button class="btn btn-secondary extra" data-b="base">Base Repo</button>' : ''}
       <button class="btn btn-secondary extra" data-b="import">Import Existing</button><button class="btn btn-secondary extra" data-b="export">Export Guide</button>
       ${dict.language !== 'Git' ? '<button class="btn btn-secondary extra" data-b="view">View data</button>' : ''}
       <button class="btn btn-secondary only-small" data-b="more" aria-haspopup="true" aria-label="More actions">${icon('more')}More</button>
@@ -54,6 +56,7 @@ function drawFrame(view) {
   on('setup', editSetup);
   on('settings', openSettings);
   on('view', async () => { const d = dict, s = sessions[d.language]; showData(d.language, s ? await s.files() : []); });
+  on('base', showBaseRepo);
   on('import', importEntries);
   on('export', () => exportDict(dict));
   // On phones the buttons above are hidden and offered from one menu instead.
@@ -125,7 +128,7 @@ function drawEntry() {
         <a class="btn btn-ghost only-small" href="#/d/${dict.id}">${icon('back')}All entries</a>
         <h2 class="entry-name">${esc(e.name)}</h2>
         <div class="tags"><span class="tag tag-cat">${esc(e.category)}</span>${e.keywords.map(k => `<span class="tag">${esc(k)}</span>`).join('')}</div></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">${dict.language === 'Git' ? '<button class="btn btn-secondary" data-gitdir>Git Directory</button>' : ''}<button class="btn btn-secondary" data-edit>Edit</button></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">${dict.language === 'Git' ? `<button class="btn btn-secondary" data-repo>Set Up Repo${e.repo ? ' (custom)' : ''}</button><button class="btn btn-secondary" data-gitdir>Git Directory</button>` : ''}<button class="btn btn-secondary" data-edit>Edit</button></div></div>
     ${e.syntax ? `<section><h3>Syntax</h3><pre class="syntax">${esc(e.syntax)}</pre></section>` : ''}
     ${e.desc ? `<section><h3>Description</h3><div class="desc">${renderMarkdown(e.desc)}</div></section>` : ''}
     <section><h3>Examples</h3>${e.examples.map((x, i) => `<div class="example">
@@ -143,7 +146,9 @@ function drawEntry() {
   typesetMath(main);
   $('[data-edit]', main).onclick = () => editEntry(e);
   const gitDir = $('[data-gitdir]', main);
-  if (gitDir) gitDir.onclick = () => showGitDirectory($$('.example textarea', main).map(t => t.value));
+  if (gitDir) gitDir.onclick = () => showGitDirectory($$('.example textarea', main).map(t => t.value), e.repo);
+  const repoBtn = $('[data-repo]', main);
+  if (repoBtn) repoBtn.onclick = () => editRepo(dict, e, $$('.example textarea', main).map(t => t.value));
   $$('[data-gap]', main).forEach(b => { b.onclick = () => editEntry(null, b.dataset.gap); });
   $$('.example', main).forEach((box, i) => wireExample(box, e, i));
 }
@@ -172,7 +177,7 @@ async function runInto(btn, out, code, isSetup) {
   const label = btn.textContent, pre = $('pre', out), plots = $('.plots', out);
   btn.dataset.busy = '1'; btn.textContent = 'Stop';
   out.hidden = false; pre.className = 'wrap'; pre.textContent = 'Running…'; plots.replaceChildren();
-  const res = await s.run(code, dict.setup, isSetup);
+  const res = await s.run(code, dict.setup, isSetup, { repo: dict.entries.find(x => x.id === entryId)?.repo });
   delete btn.dataset.busy; btn.textContent = label;
   pre.className = res.failed ? 'wrap' : '';
   pre.replaceChildren(...res.blocks.flatMap((b, i) => {
@@ -218,6 +223,7 @@ function editEntry(e, name = '') {
         category: f.category.value || f.newCategory.value.trim(), syntax: f.syntax.value.trimEnd(), desc: f.desc.value.trim(),
         keywords: f.keywords.value.split(',').map(s => s.trim()).filter(Boolean),
         examples: examples.map(x => ({ code: x.code.trimEnd(), note: x.note.trim() })).filter(x => x.code || x.note),
+        repo: e?.repo,
       });
       saveEntries(d.id, [next]);
       location.hash = `#/d/${d.id}/${next.id}`;
